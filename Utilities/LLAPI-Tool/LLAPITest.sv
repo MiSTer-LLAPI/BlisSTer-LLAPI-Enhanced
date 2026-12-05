@@ -18,7 +18,7 @@ module emu (
         pll_locked_sync <= {pll_locked_sync[0], pll_locked};
 
     assign ADC_BUS = 'Z;
-    assign {UART_RTS, UART_TXD, UART_DTR} = 0;
+    assign {UART_RTS, UART_DTR} = 0;
     assign {SD_SCK, SD_MOSI, SD_CS} = 'Z;
     assign {SDRAM_DQ, SDRAM_A, SDRAM_BA, SDRAM_CLK, SDRAM_CKE,
             SDRAM_DQML, SDRAM_DQMH, SDRAM_nWE, SDRAM_nCAS, SDRAM_nRAS, SDRAM_nCS} = 'Z;
@@ -69,7 +69,8 @@ module emu (
         "P1,Port 1 controls;",
         "P1O[3],Port 1,On,Off;",
         "P1O[72],Source,BlisSTer LLAPI,MiSTer USB;",
-        "P1O[6],Driver,Enhanced 1.2,Legacy + Josh rumble;",
+        "P1O[6],Driver,Enhanced,Legacy + Josh rumble;",
+        "P1O[80],Enhanced version,1.2,1.3 EXP;",
         "P1O[8],Enhanced polling,Immediate,Frame sync;",
         "P1O[10],Enhanced ACK,Extended,Standard;",
         "P1O[44:39],Guide,",PROFILE_OPTIONS,";",
@@ -80,7 +81,8 @@ module emu (
         "P2,Port 2 controls;",
         "P2O[4],Port 2,On,Off;",
         "P2O[73],Source,BlisSTer LLAPI,MiSTer USB;",
-        "P2O[7],Driver,Enhanced 1.2,Legacy + Josh rumble;",
+        "P2O[7],Driver,Enhanced,Legacy + Josh rumble;",
+        "P2O[81],Enhanced version,1.2,1.3 EXP;",
         "P2O[9],Enhanced polling,Immediate,Frame sync;",
         "P2O[11],Enhanced ACK,Extended,Standard;",
         "P2O[50:45],Guide,",PROFILE_OPTIONS,";",
@@ -125,11 +127,25 @@ module emu (
         "P5-,Enhanced: params/start/stop;",
         "P5-,USB: 250ms Main request;",
         "P5-,Sent does not prove motion;",
+        "P6,Firmware update;",
+        "P6O[82],Firmware mode,Off,On;",
+        "P6O[84:83],Target port,Port 1,Port 2,Both ports;",
+        "P6D3T[85],Check firmware package;",
+        "P6D0T[86],Prepare firmware update;",
+        "P6D1T[87],Confirm RESET step;",
+        "P6D2T[88],Cancel operation;",
+        "P6-;",
+        "P6-,Target 3.0.034.1 / EXP;",
+        "P6-,Installed firmware: unknown;",
+        "P6-,Hold target RESET to flash;",
+        "P6-,Release RESET when prompted;",
+        "P6-,Use keyboard or USB pad;",
+        "P6-,Tests pause in this mode;",
         "-;",
         "R[0],Reset laboratory;",
         "J1,South,East,West,North,L1,R1,Select,Start,L3,R3,L2,R2;",
         "v,1;",
-        "V,LLAPI Tool 0.2 ",`BUILD_DATE
+        "V,LLAPI Tool 0.3 ",`BUILD_DATE
     };
 
     wire [127:0] status;
@@ -139,10 +155,15 @@ module emu (
     wire [1:0][8:0] usb_spinner;
     wire [1:0] hps_buttons;
     wire forced_scandoubler;
+    wire firmware_hold_tests,firmware_linked,firmware_pending,firmware_ports_quiet;
+    wire [3:0] firmware_state;
+    wire [1:0] firmware_active_port;
+    wire [7:0] firmware_progress,firmware_flags,firmware_error;
+    wire [3:0] firmware_menu_disable;
     hps_io #(.CONF_STR(CONF_STR)) hps_io (
         .clk_sys(clk_sys), .HPS_BUS(HPS_BUS), .EXT_BUS(), .gamma_bus(),
         .buttons(hps_buttons), .status(status), .status_in(128'd0),
-        .status_set(1'b0), .status_menumask(16'd0),
+        .status_set(1'b0), .status_menumask({12'd0,firmware_menu_disable}),
         .forced_scandoubler(forced_scandoubler), .ps2_key(),
         .info_req(1'b0), .info(8'd0), .ioctl_wait(1'b0),
         .new_vmode(1'b0), .video_rotated(1'b0),
@@ -206,7 +227,7 @@ module emu (
     wire [1:0][191:0] cable_name;
     wire [1:0] mapping_known;
     wire [1:0][5:0] effective_profile, mapped_profile;
-    wire [1:0] port_enabled, legacy_mode, immediate_mode, extended_ack_mode;
+    wire [1:0] port_enabled, legacy_mode, v13_mode, immediate_mode, extended_ack_mode;
     wire [1:0] switch_pending, profile_changed;
     wire [1:0] latch_out, data_out;
     wire [1:0][7:0] controller_type, modes;
@@ -295,7 +316,7 @@ module emu (
     generate for(p=0;p<2;p=p+1) begin: ports
         localparam integer LATCH_PIN = p==0 ? 0 : 4;
         localparam integer DATA_PIN = p==0 ? 1 : 5;
-        wire slot_enabled = !status[1] && !status[3+p];
+        wire slot_enabled = !status[1] && !status[3+p] && !firmware_hold_tests;
         wire requested_enable = slot_enabled && !source_usb[p] &&
                                 !(status[55] && OSD_STATUS);
         wire input_reset = core_reset || source_changed[p] ||
@@ -344,13 +365,14 @@ module emu (
         );
         llapi_test_port transport (
             .clk(clk_sys),.reset(core_reset),.requested_enable(requested_enable),
-            .requested_legacy(status[6+p]),.requested_immediate(!status[8+p]),
+            .requested_legacy(status[6+p]),.requested_v13(status[80+p] && !source_usb[p]),
+            .requested_immediate(!status[8+p]),
             .requested_extended_ack(!status[10+p]),.poll_sync(poll_sync),
             .io_latch_in(USER_IN[LATCH_PIN]),.io_data_in(USER_IN[DATA_PIN]),
             .rumble_busy(llapi_rumble_busy[p]),.legacy_rumble_enable(legacy_rumble_enable[p]),
             .cmd_valid(cmd_valid[p]),.cmd_opcode(cmd_opcode[p]),.cmd_payload(cmd_payload[p]),
             .io_latch_out(latch_out[p]),.io_data_out(data_out[p]),
-            .transport_enabled(port_enabled[p]),.active_legacy(legacy_mode[p]),
+            .transport_enabled(port_enabled[p]),.active_legacy(legacy_mode[p]),.active_v13(v13_mode[p]),
             .active_immediate(immediate_mode[p]),.active_extended_ack(extended_ack_mode[p]),
             .switch_pending(switch_pending[p]),.profile_changed(profile_changed[p]),
             .controller_type(controller_type[p]),.modes(modes[p]),
@@ -427,6 +449,9 @@ module emu (
         );
         assign transport_name[p] = source_usb[p] ? "USB / HPS INPUT " :
             legacy_mode[p] ? "LEGACY + JOSH   " :
+            v13_mode[p] ?
+                (immediate_mode[p] ? (extended_ack_mode[p] ? "ENH1.3X IMM/EXT " : "ENH1.3X IMM/STD ") :
+                                    (extended_ack_mode[p] ? "ENH1.3X FRM/EXT " : "ENH1.3X FRM/STD ")) :
             immediate_mode[p] ? (extended_ack_mode[p] ? "ENH1.2 IMM/EXT  " : "ENH1.2 IMM/STD  ") :
                                 (extended_ack_mode[p] ? "ENH1.2 FRM/EXT  " : "ENH1.2 FRM/STD  ");
         llapi_rumble_test enhanced_rumble (
@@ -464,6 +489,21 @@ module emu (
         end
     end endgenerate
 
+    // The existing Linux programmer remains responsible for USB flashing.
+    // Firmware mode first stops both test sources and waits for LLAPI's
+    // ordinary rumble drain and pin release before any action can be sent.
+    assign firmware_ports_quiet = !(|port_enabled) && !(|llapi_rumble_busy) &&
+        !(|usb_rumble_busy) && usb_rumble_request == 32'd0;
+    llapi_firmware_update firmware_update (
+        .clk(clk_sys),.reset(!pll_locked_sync[1] || !(&startup)),
+        .request_mode(status[82]),.actions(status[88:85]),.target(status[84:83]),
+        .ports_quiet(firmware_ports_quiet),.uart_rx(UART_RXD),.uart_tx(UART_TXD),
+        .hold_tests(firmware_hold_tests),.linked(firmware_linked),.pending(firmware_pending),
+        .state(firmware_state),.active_port(firmware_active_port),
+        .progress(firmware_progress),.flags(firmware_flags),.error(firmware_error),
+        .menu_disable(firmware_menu_disable)
+    );
+
     // Official USER_OUT is open-drain: high means release. P1 uses 0/1,
     // P2 uses 4/5. USER2 remains LLAPI-active during an ordinary OSD session.
     // Deliberate suspension or disabling both ports releases the mode line.
@@ -499,6 +539,10 @@ module emu (
         .input_interval_us(auto_interval_us),.rumble_busy(rumble_busy),.rumble_active(rumble_active),
         .rumble_stop_pending(rumble_stop_pending),.rumble_result(rumble_result),.rumble_error(rumble_error),
         .rumble_duration(rumble_duration),.rumble_level(rumble_level),.rumble_count(displayed_rumble_count),
+        .firmware_hold(firmware_hold_tests),.firmware_linked(firmware_linked),
+        .firmware_pending(firmware_pending),.firmware_state(firmware_state),
+        .firmware_active_port(firmware_active_port),.firmware_progress(firmware_progress),
+        .firmware_flags(firmware_flags),.firmware_error(firmware_error),
         .ce_pixel(CE_PIXEL),.hsync(VGA_HS),.vsync(VGA_VS),.de(VGA_DE),
         .vblank(video_vblank),.frame_start(video_frame_start),.red(VGA_R),.green(VGA_G),.blue(VGA_B)
     );

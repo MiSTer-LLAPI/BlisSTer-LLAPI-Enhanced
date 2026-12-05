@@ -2,7 +2,9 @@
 
 The standalone diagnostic core and its combined distribution are provided under
 GPL-3.0-or-later. Individual files carrying MIT notices retain those permissions.
-The Enhanced driver at `../../rtl/llapi_enhanced.sv` remains unchanged and MIT licensed.
+The Enhanced 1.2 driver at `../../rtl/llapi_enhanced.sv` remains unchanged and MIT licensed.
+The separate 1.3 candidate retains the same MIT notices. The Legacy diagnostic
+source is unchanged from Tool 0.2.
 
 ## Original LLAPI and Josh's N64 rumble
 
@@ -55,8 +57,7 @@ limitations are recorded in [docs/OSD_PREVIEWS.md](docs/OSD_PREVIEWS.md).
 
 `profiles.json` records factual controller ID/name assignments, cross-checked
 against the vendor documentation and the vendor-linked PadForge implementation
-at commit `3195095b3aa5270ce809db5c5bd98bf6cc951bee`. No PadForge implementation
-or vendor firmware is included. Conflicting firmware IDs remain explicit in
+at commit `3195095b3aa5270ce809db5c5bd98bf6cc951bee`. No PadForge implementation is included in the controller-profile catalogue. Conflicting firmware IDs remain explicit in
 the display; choosing a manual guide never claims automatic detection.
 
 ## Controller mapping facts and DeviceBuddy references
@@ -84,10 +85,21 @@ an automatic identification of an adapter's firmware. Modern USB guide names
 describe the explicit MiSTer Main/J1 logical mapping and do not reuse native
 DeviceBuddy HID offsets. See
 [the coverage report](docs/CABLE_PROFILE_COVERAGE.md) for the complete matrix,
-pinning details and unknown fields. No vendor firmware binary is distributed.
+pinning details and unknown fields. The separate firmware updater includes a
+pinned vendor image with its own provenance and license boundary.
 
 ## Build gate
 
 The multicorner timing-report reader is adapted from this organization's
 N64 LLAPI build tooling. It requires finite, nonnegative setup, hold, recovery,
 removal and minimum pulse width evidence for every reported operating corner.
+
+## BlisSTer firmware companion
+
+`rtl/bu_link.sv` and `rtl/bu_uart.sv` are unchanged from the prepared BlisSTer
+Updater source at commit `dc186e4a736ef28dc7af6c59814260fc1d6555ed`. The helper
+and installer are adapted for the shared service and LLAPI Tool installation.
+Their GPL-3.0-or-later notices, original source reference, USB programmer
+sources/notices and vendor firmware provenance are retained under `firmware/`.
+See [firmware/NOTICE.md](firmware/NOTICE.md). The firmware image is not relicensed
+as GPL and is not modified. No physical flashing claim follows from inclusion.

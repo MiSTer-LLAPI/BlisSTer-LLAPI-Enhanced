@@ -2,6 +2,10 @@ set_global_assignment -name SDC_FILE LLAPITest.sdc
 set_global_assignment -name QIP_FILE rtl/llapi_test_pll.qip
 set_global_assignment -name SYSTEMVERILOG_FILE LLAPITest.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_enhanced.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_enhanced_v13.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/bu_uart.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/bu_link.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_firmware_update.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_legacy_josh.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_test_port.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_port_diagnostics.sv

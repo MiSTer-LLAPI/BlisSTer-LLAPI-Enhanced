@@ -1,9 +1,9 @@
-# LLAPI Tool — standalone MiSTer controller laboratory
+# LLAPI Tool 0.3 — standalone MiSTer controller laboratory
 
 This experimental core puts **two controller slots on one 640×480 dashboard**.
 Each slot selects **BlisSTer/LLAPI** or the corresponding **USB/HPS input slot
-from MiSTer Main**. LLAPI can run **Legacy with Josh's rumble** or **Enhanced 1.2
-with the new rumble test sequencer**, independently for P1 and P2. The normal
+from MiSTer Main**. LLAPI can run **Legacy with Josh's rumble**, the preserved
+**Enhanced 1.2**, or **Enhanced 1.3 EXP**, independently for P1 and P2. The normal
 MiSTer OSD configures tests; all diagnostic results stay on the main screen.
 No game ROM or SDRAM is required.
 
@@ -14,7 +14,7 @@ This describes the test interface and documented mappings. It does not certify
 that every physical cable, firmware, accessory or third-party controller has
 passed a hardware test. See the [coverage matrix](docs/CABLE_PROFILE_COVERAGE.md).
 
-![Actual simulated dashboard](docs/dashboard-simulation.png)
+![Actual simulated dashboard with Enhanced 1.3 selected](docs/dashboard-v13-simulation.png)
 
 *This is a testbench raster with synthetic controller data, not a photograph of
 connected hardware. The FPGA build and hardware checks have separate status.*
@@ -53,19 +53,20 @@ the screen does not mix half-updated reports.
 | --- | --- |
 | Legacy + Josh | Original LLAPI poll/status flow, including Josh's `N64_RUMBLE` command `0x1A`; diagnostic reset and passive telemetry are added around it |
 | Enhanced 1.2 | Unchanged reviewed `rtl/llapi_enhanced.sv`, coherent snapshots, automatic modes, link diagnostics and typed rumble commands |
+| Enhanced 1.3 EXP | Separate candidate with a continuous bus-idle check before every opcode/parameter frame and bounded blocked-bus recovery |
 | Enhanced polling | Immediate or frame-synchronized, independently per port |
 | Enhanced ACK | Extended or standard, independently per port |
 | Test sync | 60 Hz, 50 Hz, the video frame (~59.52 Hz), or no sync |
 | USB/HPS | Standard Main input and rumble interface; independent of LLAPI driver selection |
 
-P1 can use Legacy while P2 uses Enhanced. Four parameterized Enhanced instances
-per port preserve the released driver's source while making its timing profiles
-selectable at run time. Exactly one host drives a given port. A change requests
+P1 and P2 can use different driver revisions. Four parameterized instances
+for each Enhanced revision plus Legacy make nine selectable hosts per port.
+The original 1.2 and Legacy source files remain byte-for-byte unchanged. Exactly one host drives a given port. A change requests
 rumble stop, allows up to 300 ms for the active sequence to drain, releases the pins and waits
 for both input lines to remain high for 10 ms before enabling the next host.
 An unresponsive line can keep the port in its displayed switching state.
 
-Changing driver/poll/ACK profile resets that port's measurements. Disabling,
+Changing driver/revision/poll/ACK profile resets that port's measurements. Disabling,
 enabling or suspending a port preserves its counters but invalidates the live
 snapshot and the interval baseline. Reconnection cannot replay a rumble test
 or start autofire from a button that was already held.
@@ -87,10 +88,11 @@ settings and reproduction instructions.
 
 | Group | Options |
 | --- | --- |
-| Port 1 / Port 2 | Enable, input source, driver, polling, ACK, guide, ID interpretation, firmware 3.x/4.x or Unknown map |
+| Port 1 / Port 2 | Enable, input source, driver family, Enhanced revision 1.2/1.3 EXP, polling, ACK, guide, ID interpretation, firmware 3.x/4.x or Unknown map |
 | Autofire | Off/Hold, any of the 32 raw button bits, 5/10/15/20/30 Hz, independently per port |
 | Analog controls | Raw/calibrated view, explicit center capture, deadzones 0/2/4/8/16, X/Y inversion, swap sticks, independently per port |
 | Rumble | Raw duration/level presets, explicit P1/P2 test actions and Stop Both; USB selects Both/Large/Small motors through the standard Main request |
+| Firmware update | Enter/leave update mode; P1/P2/both; package check, prepare, confirm RESET step and cancel; requires the installed ARM helper |
 
 Opening the OSD defaults to **Continue tests** so measurements remain active.
 The optional Suspend ports policy quiesces the ports first. `USER_OUT[2]` stays
@@ -177,7 +179,7 @@ The [coverage matrix](docs/CABLE_PROFILE_COVERAGE.md) details exact coverage,
 manual fallbacks and firmware restrictions.
 
 **Detected ID/name, selected guide, firmware map and transport driver are
-independent.** Legacy does not imply firmware 3.x; Enhanced 1.2 does not imply
+independent.** Legacy does not imply firmware 3.x; Enhanced 1.2/1.3 does not imply
 firmware 4.x. The Unknown firmware-map default preserves raw labels until the
 operator selects a known mapping. The optional old ID namespace remains a
 separate setting. Firmware conflicts at IDs `12` and `66` stay explicit. Type
@@ -197,9 +199,35 @@ requires autofire release/repress. A reconnect never replays rumble. Two command
 reporting the same type can only be distinguished when an intervening loss is
 observed. These are protocol observations, not physical plug sensors.
 
-Pressure queries, memory-card tools, EEPROM/firmware updates and DeviceBuddy's
-USB configuration windows are not implemented by this core. Their existence in
-DeviceBuddy is not advertised as LLAPI functionality.
+Pressure queries, memory-card tools, EEPROM tools and DeviceBuddy's USB
+configuration windows are not implemented. Firmware updating is a separate
+ARM/Linux companion using the existing BlisSTer USB programmer, described below.
+It is not a new LLAPI firmware-write opcode.
+
+## Integrated BlisSTer firmware update
+
+The **Firmware update** OSD page and five dashboard footer rows expose the
+prepared updater inside the same Tool. It uses the official Main and internal
+FPGA/HPS UART; the Linux companion performs USB programming. The controller
+panels remain visible. Tests and rumble are suspended and all USER pins are
+released before the helper link can accept an action.
+
+Install the bundled companion once from **Scripts → llapi_tool_firmware_install**.
+The shared helper defaults to **CHECK-ONLY**: opening the core, entering firmware
+mode or checking the package never flashes. The existing pinned image is
+**3.0.034.1**; the installed version is **UNKNOWN**. Actual flashing remains
+behind the explicit `--enable-flash` helper launch option and fresh confirmation
+for each RESET hold/release step. The helper also supports the separate
+BlisSTerUpdater frontend, with one shared process/UART owner.
+
+An accepted prepare/confirm action keeps the tests held through a mode-switch
+change, link loss and ordinary core/OSD reset. Only an acknowledged terminal
+helper state can release a possible operation. The USB programmer is allowed
+to finish if the interface disappears, and the next port is never started
+automatically. Use a keyboard or independently connected USB pad.
+
+[Installation, requirements, package checks and controlled update procedure](firmware/README.md).
+Physical flashing and cable/controller compatibility remain unvalidated.
 
 ## Build and verification
 
@@ -216,6 +244,7 @@ asserted until the PLL lock indication has crossed its synchronizer.
 git clone https://github.com/MiSTer-devel/Template_MiSTer.git template-checkout
 git -C template-checkout checkout d6324f239f43d3b357ddcd82326e10533e32af6e
 bash tests/run.sh
+bash tests/run_v13.sh
 bash Utilities/LLAPI-Tool/tests/run.sh "$PWD/template-checkout"
 python3 Utilities/LLAPI-Tool/build.py --template "$PWD/template-checkout" --compile
 ```
@@ -227,7 +256,7 @@ and USB state/rumble tests, real serial fixture tests, profile-switch tests, a c
 test and a top-level test with the official port ABI and a simulation-only HPS
 stub. The stub is never part of the FPGA build.
 
-The build records the source commit, template pin, tool version and driver hash,
+The build records the source commit, template pin, tool version and all three driver hashes,
 and packages staged sources, raw reports and a machine-readable timing summary.
 It copies an RBF into the artifact only if compilation and all required
 multicorner setup/hold/recovery/removal/pulse-width checks pass. Both simulation
@@ -235,12 +264,13 @@ and FPGA jobs must pass for a qualified candidate. Build success is still
 separate from physical BlisSTer/gamepad validation.
 
 The published package places its experimental RBF in
-`_SNAC+LLAPI Enhanced/_Utilities/LLAPI_Tool_20261205.rbf`.
+`_SNAC+LLAPI Enhanced/_Utilities/LLAPI_Tool_13_Experimental_20261205.rbf`.
 Launch it directly from **SNAC+LLAPI Enhanced → Utilities → LLAPI Tool**.
 For manual installation, extract the package at the root of the MiSTer SD card.
 The Update All distribution uses the same binary and keeps its source and build
-evidence in `docs/LLAPI-Tool`. It is a standalone diagnostic core; it does not
-replace a console core or update adapter firmware. Keep the matching source
+evidence in a separate channel directory. The previous Tool 0.2 with Legacy/1.2
+remains in Utilities. Firmware programming requires the separately installed
+companion and explicit user steps; loading the RBF does not update firmware. Keep the matching source
 archive and identity file with any shared candidate.
 
 The initial test-suite correction in `../../tests/features_tb.sv` changes one stale

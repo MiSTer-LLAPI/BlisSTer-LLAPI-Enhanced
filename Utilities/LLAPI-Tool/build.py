@@ -21,6 +21,7 @@ ROOT = Path(subprocess.check_output(
 ).strip())
 TEMPLATE_COMMIT = "d6324f239f43d3b357ddcd82326e10533e32af6e"
 DRIVER_SHA256 = "b03acafd0f92f50ce86f5c838a8c5bf5f6a4474bab43e2cb3181b28a9aadaf02"
+LEGACY_SHA256 = "2406eaefbb70e9b03e830ceafca8411b0c466545cce79f5979837eb50865ab10"
 EXPECTED_QUARTUS = "Version 20.1.1 Build 720"
 REPORT_SUFFIXES = {".rpt", ".summary", ".smsg", ".pin", ".done"}
 
@@ -60,6 +61,9 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
         raise ValueError("Commit the diagnostic source before creating a build")
     if sha256(ROOT / "rtl/llapi_enhanced.sv") != DRIVER_SHA256:
         raise ValueError("Enhanced 1.2 source differs from the reviewed driver")
+    if sha256(TOOL_ROOT / "rtl/llapi_legacy_josh.sv") != LEGACY_SHA256:
+        raise ValueError("Legacy + Josh source differs from the preserved driver")
+    v13_hash = sha256(ROOT / "rtl/llapi_enhanced_v13.sv")
     if destination.exists():
         raise ValueError(f"Build directory already exists: {destination}")
     destination.mkdir(parents=True)
@@ -67,6 +71,7 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
     shutil.copy(template / "LICENSE", destination / "MISTER_LICENSE")
     shutil.copytree(TOOL_ROOT / "rtl", destination / "rtl")
     shutil.copy(ROOT / "rtl/llapi_enhanced.sv", destination / "rtl/llapi_enhanced.sv")
+    shutil.copy(ROOT / "rtl/llapi_enhanced_v13.sv", destination / "rtl/llapi_enhanced_v13.sv")
     for name in ("LLAPITest.sv", "LLAPITest.sdc", "files.qip"):
         shutil.copy(TOOL_ROOT / name, destination / name)
     for name in ("README.md", "NOTICE.md", "LICENSE", "profiles.json", "controller_maps.json"):
@@ -75,6 +80,8 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
             shutil.copy(source, destination / name)
     shutil.copy(ROOT / "LICENSE", destination / "DRIVER_LICENSE")
     shutil.copytree(TOOL_ROOT / "reference", destination / "reference")
+    shutil.copytree(TOOL_ROOT / "firmware", destination / "firmware",
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     provenance = destination / "provenance"
     provenance.mkdir()
     for name in ("build.py", "timing.py"):
@@ -112,6 +119,11 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
         "source_branch": git(ROOT, "rev-parse", "--abbrev-ref", "HEAD"),
         "source_dirty": bool(dirty), "template_commit": TEMPLATE_COMMIT,
         "enhanced_driver_sha256": DRIVER_SHA256, "quartus_expected": EXPECTED_QUARTUS,
+        "enhanced_v13_driver_sha256": v13_hash,
+        "legacy_driver_sha256": LEGACY_SHA256,
+        "driver_versions": ["legacy-josh", "1.2", "1.3-experimental"],
+        "firmware_updater": {"target": "3.0.034.1", "installed_version": None,
+                             "default_mode": "check-only", "physical_flash_validated": False},
         "experimental": True, "physical_hardware_validated": False,
         "created_utc": datetime.now(timezone.utc).isoformat(),
         "timing_accepted": False,
