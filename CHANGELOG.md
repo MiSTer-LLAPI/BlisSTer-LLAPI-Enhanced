@@ -1,5 +1,18 @@
 # BlisSTer LLAPI Enhanced changelog
 
+## v1.3 experimental — qualified idle before every transmit frame
+
+The candidate lives in `rtl/llapi_enhanced_v13.sv`, module `LLAPI_Enhanced_v13`.
+A common 3 µs continuous sampled-idle guard prevents starting an opcode or
+parameter frame while either line is occupied. Existing bounded recovery and
+no-replay command semantics remain. No new firmware opcodes or nominal wire
+bit timings are introduced. See [V13.md](V13.md) for precise scope and evidence.
+
+The reviewed 1.2 source and Legacy + Josh source are preserved exactly.
+The Tool keeps 1.2 as its default and adds 1.3 EXP independently per port.
+The previous release asset and Utilities binary remain available. Driver
+versions and adapter firmware versions remain independent.
+
 ## Driver v1.2
 
 A core using the optional command interface can retry immediately after a descriptor is rejected with `E1`. The rejection sends no bytes and leaves the post-report command slot available. An accepted request consumes the slot. If the adapter starts replying before the driver has finished sending a payload, the driver reports `E2` for both typed and raw requests. Previously a typed request could appear to succeed despite an incomplete transmission.

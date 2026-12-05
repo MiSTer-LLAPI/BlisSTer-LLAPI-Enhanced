@@ -1,5 +1,18 @@
 # Driver version history
 
+## v1.3 experimental — separate candidate, preserved 1.2
+
+The candidate lives in `rtl/llapi_enhanced_v13.sv`, module `LLAPI_Enhanced_v13`.
+A common 3 µs continuous sampled-idle guard prevents starting an opcode or
+parameter frame while either line is occupied. Existing bounded recovery and
+no-replay command semantics remain. No new firmware opcodes or nominal wire
+bit timings are introduced. See [V13.md](V13.md) for precise scope and evidence.
+
+The reviewed 1.2 source and Legacy + Josh source are preserved exactly.
+The Tool keeps 1.2 as its default and adds 1.3 EXP independently per port.
+The previous release asset and Utilities binary remain available. Driver
+versions and adapter firmware versions remain independent.
+
 Historical tags alpha.1–alpha.4 are assigned retrospectively on 2026-11-02 to actual immutable commit snapshots. They were not numbered releases on their original development dates. v0.1.0 was already published and is preserved unchanged. All are experimental source releases, not core/RBF releases.
 
 ## Driver v1.2

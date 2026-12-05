@@ -1,5 +1,14 @@
 # Optional command interface
 
+## Experimental 1.3 compatibility
+
+The separate `LLAPI_Enhanced_v13` implementation retains this command contract.
+It qualifies both sampled bus lines continuously high for 3 µs before taking
+ownership for every opcode and parameter frame. Its existing transaction
+watchdog includes this wait: a blocked bus cannot leave a command waiting
+forever. E0/E1/E2 meanings and no automatic replay remain unchanged. The
+released 1.2 file is not modified. See [V13.md](V13.md).
+
 Experimental FPGA-side implementation for existing BlisSTer LLAPI firmware. No firmware modification is required by the interface design; operation on physical hardware has not yet been validated.
 
 ## Integration

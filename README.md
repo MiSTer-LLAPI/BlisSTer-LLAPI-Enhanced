@@ -6,7 +6,7 @@ A compact, robust LLAPI driver for MiSTer, with coherent controller readings, bo
 
 The experimental [LLAPI Tool core](Utilities/LLAPI-Tool/README.md) provides one
 640×480 dashboard for two independently selected BlisSTer/LLAPI or MiSTer USB
-slots. LLAPI offers Legacy + Josh rumble and Enhanced 1.2. The interface includes
+slots. LLAPI offers Legacy + Josh rumble, Enhanced 1.2 and a separate experimental 1.3. The interface includes
 63 manual guides plus Auto, firmware-specific button labels where documented,
 raw inputs, calibration, autofire, link/state-change statistics and explicit
 rumble tests, including separate USB motors. USB model and presence information
@@ -14,8 +14,11 @@ are not exposed by the standard Main interface; manual guides remain explicit.
 
 Source, simulations, visual previews, the complete cable/profile coverage matrix
 and the reproducible Quartus build are in `Utilities/LLAPI-Tool/`. The utility's
-distribution target is `_SNAC+LLAPI Enhanced/_Utilities/LLAPI_Tool_20261205.rbf`.
-The released Enhanced driver remains unchanged. Hardware validation is pending.
+distribution target is `_SNAC+LLAPI Enhanced/_Utilities/LLAPI_Tool_13_Experimental_20261205.rbf`.
+The previous Tool 0.2 binary remains available alongside it. The released 1.2
+and Legacy drivers remain unchanged. The integrated BlisSTer firmware helper
+uses the official Main and defaults to package checks only. Hardware validation
+is pending; see [firmware integration](Utilities/LLAPI-Tool/firmware/README.md).
 
 ## How the driver evolved
 
@@ -33,6 +36,26 @@ The released Enhanced driver remains unchanged. Hardware validation is pending.
 | 1.0.0 | Added the optional extended Poll ACK release window for Gamer-Pro adapters. |
 | 1.1 | Required a continuous high DATA interval before starting receive. |
 | 1.2 | Preserved the command slot on E1 rejection and detected premature replies during typed and raw payload writes. |
+
+## Experimental driver v1.3
+
+`rtl/llapi_enhanced_v13.sv` is a separately selectable candidate. Before each
+outgoing opcode or parameter byte, it requires both sampled bus lines to remain
+high continuously for the existing 3 µs settling interval. The existing bounded
+transaction watchdog remains active while waiting. A persistent blockage
+releases the outputs, invalidates the affected snapshot where required and
+waits for recovery without replaying an actuator command.
+
+Wire-level tests reproduce a 1.2 failure in frame-synchronized polling and
+other transmit entry paths: elapsed turnaround alone did not establish that
+DATA had been released. The 1.3 common transmit guard covers polls, status,
+automatic modes, accepted optional commands and parameter frames. This is a
+robustness change; no lower physical input latency is claimed.
+
+The named interface, opcodes, ordinary bit timing, rumble sequences and extended
+ACK behavior are retained. The stable source path `rtl/llapi_enhanced.sv` still
+contains **1.2**, byte-for-byte unchanged. No existing game-core driver pin or
+binary is advanced automatically. [Detailed contract and validation](V13.md).
 
 ## Driver v1.2
 
@@ -87,7 +110,7 @@ The [Contra build](https://github.com/MiSTer-LLAPI/jtcores/actions/runs/44514130
 
 ## Versions
 
-Current driver source: **v1.2**.
+Preserved driver source: **v1.2**. Separate candidate: **v1.3 experimental** (`rtl/llapi_enhanced_v13.sv`).
 
 See [CHANGELOG.md](CHANGELOG.md) for changes and [VERSIONS.md](VERSIONS.md) for version history. Driver versions are independent of core release numbers. Each core release records its exact driver revision and file hash.
 
