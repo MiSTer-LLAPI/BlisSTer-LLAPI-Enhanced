@@ -2,6 +2,21 @@
 
 A compact, robust LLAPI driver for MiSTer, with coherent controller readings, bounded communication recovery and optional interfaces for pressure and rumble. The project supports integrations using two independent LLAPI ports and the official MiSTer Main.
 
+## Standalone LLAPI Tool core
+
+The experimental [LLAPI Tool core](Utilities/LLAPI-Tool/README.md) provides one
+640×480 dashboard for two independently selected BlisSTer/LLAPI or MiSTer USB
+slots. LLAPI offers Legacy + Josh rumble and Enhanced 1.2. The interface includes
+63 manual guides plus Auto, firmware-specific button labels where documented,
+raw inputs, calibration, autofire, link/state-change statistics and explicit
+rumble tests, including separate USB motors. USB model and presence information
+are not exposed by the standard Main interface; manual guides remain explicit.
+
+Source, simulations, visual previews, the complete cable/profile coverage matrix
+and the reproducible Quartus build are in `Utilities/LLAPI-Tool/`. The utility's
+distribution target is `_SNAC+LLAPI Enhanced/_Utilities/LLAPI_Tool_20261205.rbf`.
+The released Enhanced driver remains unchanged. Hardware validation is pending.
+
 ## How the driver evolved
 
 | Revision | What changed for a core or its player |

@@ -1,0 +1,131 @@
+name: LLAPI Tool core
+
+on:
+  push:
+    branches: [main, feature/llapi-test-core, llapi-tool]
+    paths: ['Utilities/LLAPI-Tool/**', 'rtl/**', 'tests/**', '.github/workflows/llapi-test.yml']
+  pull_request:
+    paths: ['Utilities/LLAPI-Tool/**', 'rtl/**', 'tests/**', '.github/workflows/llapi-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: llapi-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MiSTer-devel/Template_MiSTer
+          ref: d6324f239f43d3b357ddcd82326e10533e32af6e
+          path: template-checkout
+          persist-credentials: false
+      - name: Install simulator
+        run: sudo apt-get update && sudo apt-get install -y iverilog python3-pil
+      - name: Existing Enhanced 1.2 regression
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p artifacts/simulation
+          bash tests/run.sh 2>&1 | tee artifacts/simulation/enhanced-regression.log
+      - name: Standalone diagnostic tests and raster
+        shell: bash
+        run: |
+          set -o pipefail
+          bash Utilities/LLAPI-Tool/tests/run.sh "$PWD/template-checkout" artifacts/simulation 2>&1 | tee artifacts/simulation/diagnostic.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: llapi-test-simulation-${{ github.sha }}
+          path: artifacts/simulation/
+          if-no-files-found: error
+
+  fpga:
+    needs: simulation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    env:
+      BUILD_IMAGE: jotego/jtcore20@sha256:a0397645aeac483f90718c89e5fd491c4889db6e4202bcba7f7f7770e14beb6b
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MiSTer-devel/Template_MiSTer
+          ref: d6324f239f43d3b357ddcd82326e10533e32af6e
+          path: template-checkout
+          persist-credentials: false
+      - name: Verify isolated Quartus synthesis startup
+        shell: bash
+        run: |
+          docker pull "$BUILD_IMAGE"
+          # Test startup without Docker's bridge/veth before the full build.
+          # This probe performs synthesis only; it cannot qualify an RBF.
+          mkdir -p artifacts/quartus-preflight
+          docker run --rm -i --network none --entrypoint /bin/bash \
+            -v "$PWD/artifacts/quartus-preflight:/probe" -w /probe \
+            "$BUILD_IMAGE" -seuo pipefail <<'PREFLIGHT'
+          {
+            uname -a
+            getconf GNU_LIBC_VERSION
+            quartus_sh --version
+            free -m
+            ulimit -a
+          } > runtime-summary.txt
+          cat runtime-summary.txt
+          cat > quartus_probe.qpf <<'QPF'
+          QUARTUS_VERSION = "20.1"
+          PROJECT_REVISION = "quartus_probe"
+          QPF
+          cat > quartus_probe.qsf <<'QSF'
+          set_global_assignment -name FAMILY "Cyclone V"
+          set_global_assignment -name DEVICE 5CSEBA6U23I7
+          set_global_assignment -name TOP_LEVEL_ENTITY quartus_probe
+          set_global_assignment -name VERILOG_FILE quartus_probe.v
+          set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+          set_global_assignment -name NUM_PARALLEL_PROCESSORS 1
+          QSF
+          cat > quartus_probe.v <<'VERILOG'
+          module quartus_probe(input clk, input d, output reg q);
+          always @(posedge clk) q <= d;
+          endmodule
+          VERILOG
+          if timeout 90s quartus_map --read_settings_files=on --write_settings_files=off \
+            quartus_probe -c quartus_probe > quartus-map.log 2>&1; then
+            map_exit=0
+          else
+            map_exit=$?
+          fi
+          cat quartus-map.log
+          printf '%s\n' "$map_exit" > quartus-map.exit
+          exit "$map_exit"
+          PREFLIGHT
+      - name: Compile with pinned Quartus and require multicorner timing
+        shell: bash
+        run: |
+          docker run --rm --network none --entrypoint /bin/bash \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e 'GIT_CONFIG_VALUE_0=*' \
+            -v "$PWD:/repo" -w /repo "$BUILD_IMAGE" \
+            -ec 'python3 Utilities/LLAPI-Tool/build.py --template /repo/template-checkout --compile'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: llapi-test-fpga-${{ github.sha }}
+          path: artifacts/LLAPITest/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: llapi-test-quartus-preflight-${{ github.sha }}
+          path: artifacts/quartus-preflight/
+          if-no-files-found: warn

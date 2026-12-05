@@ -186,9 +186,12 @@ module features_tb;
   if(PAYLOAD_FAULTS)begin
    for(integer boundary=0;boundary<2;boundary=boundary+1)begin
     payload_stall_after=boundary;done_before=completions;
-    request('h1c,16'hb407,'he0);
+    // The fixture asserts LATCH as well as DATA while parameters remain.
+    // In v1.2 that is a premature adapter reply (E2), detected before the
+    // watchdog timeout (E0). Keep the blocked-bus/recovery assertions below.
+    request('h1c,16'hb407,'he2);
     if(params!==boundary)$fatal(1,"payload sent beyond blocked boundary %0d params=%0d",boundary,params);
-    if(completions!==done_before+1)$fatal(1,"timeout completion count");
+    if(completions!==done_before+1)$fatal(1,"premature-reply completion count");
     if(active || kind!==0 || buttons!==0 || mvalid || lo!==1 || dout!==1)
      $fatal(1,"blocked payload did not disconnect/release bus");
     held_frames=wire_frames;ticks(60000);
@@ -203,7 +206,7 @@ module features_tb;
     if(remaining || params!=2 || parameter_bytes[0]!==7 || parameter_bytes[1]!==180)
      $fatal(1,"payload recovery incorrect");
    end
-   $display("PASS payload faults: stalls after opcode/first parameter, one timeout, no writes while blocked, neutral inputs, recovery after modeled adapter reset");
+   $display("PASS payload faults: LATCH/DATA stalls after opcode/first parameter, one E2 completion, no writes while blocked, neutral inputs, recovery after modeled adapter reset");
    $finish;
   end
   if(PRESSURE_FAULTS)begin

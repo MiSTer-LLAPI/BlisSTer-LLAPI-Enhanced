@@ -1,0 +1,1363 @@
+{
+  "schema_version": 2,
+  "purpose": "Controller identity facts and explicit visual-guide selection. Button/axis descriptions are separately documented in controller_maps.json. No transport command or firmware detection.",
+  "sources": [
+    {
+      "url": "https://docs.google.com/document/d/12XpxrmKYx_jgfEPyw-O2zex1kTQZZ-NSBdLO2RQPRzM/edit",
+      "role": "Vendor API controller enumeration; HTML columns contain blank entries and out-of-order PlayStation IDs."
+    },
+    {
+      "url": "https://github.com/hifihedgehog/PadForge/blob/3195095b3aa5270ce809db5c5bd98bf6cc951bee/PadForge.Engine/Common/BlissBox/BlissBoxControllers.cs",
+      "role": "Independent API implementation linked by Bliss-Box's Integration page; factual ID/name cross-check for the newer tail and omitted enum entries. No implementation code copied."
+    },
+    {
+      "url": "https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/blob/main/rtl/llapi_enhanced.sv",
+      "role": "Original explicit legacy-ID comments, used only when the user selects legacy_ids."
+    }
+  ],
+  "notes": [
+    "Auto names describe the received ID in the chosen ID namespace. Manual selection changes the visual guide only; the raw ID and detected name never change.",
+    "legacy_ids is a user-selected interpretation, independent of the selected Legacy/Enhanced transport. It is not firmware auto-detection.",
+    "IDs 12 and 66 differ by firmware generation. Without a verified firmware ID, Auto displays a firmware-dependent identifier and the raw view.",
+    "IDs 0 and 255 are no-detection/searching or no-report values in this LLAPI context. Do not infer an Atari joystick from the USB API fallback for those values.",
+    "Atari 2600 is available as a manual visual guide; guide ID 0 is not a detected controller.",
+    "Layout classes are presentation choices. They do not establish controller button-bit mappings, rumble capability or tested hardware support.",
+    "The current enumeration uses NES17, N6419, Genesis3=20 and Genesis6=21. Older driver header comments contain different, stale assignments.",
+    "Blank/undocumented ID76 is deliberately left unknown. Unlisted IDs remain raw and retain their number.",
+    "Selections 57-63 are manual USB visual families. They never become LLAPI auto IDs or establish a VID/PID/device model.",
+    "effective_profile selects a description; detected_name and known_id always describe the actual raw ID namespace.",
+    "There are 63 explicit guides including RAW, plus Auto. Coverage and partial mappings are recorded in controller_maps.json and docs/CABLE_PROFILE_COVERAGE.md."
+  ],
+  "layout_kinds": {
+    "0": "raw",
+    "1": "digital_gamepad",
+    "2": "analog_gamepad",
+    "3": "keypad_controller",
+    "4": "joystick",
+    "5": "wheel",
+    "6": "light_gun",
+    "7": "paddles",
+    "8": "special_peripheral",
+    "9": "twin_stick"
+  },
+  "auto_ids": [
+    {
+      "id": 0,
+      "hex": "0x00",
+      "vendor_symbol": "NO_DETECTION",
+      "detected_name": "NO DETECTION",
+      "profile_name": "RAW",
+      "layout_kind": 0,
+      "known_id": false,
+      "effective_profile": 1
+    },
+    {
+      "id": 1,
+      "hex": "0x01",
+      "vendor_symbol": "COL",
+      "detected_name": "COLECOVISION",
+      "profile_name": "COLECOVISION",
+      "layout_kind": 3,
+      "known_id": true,
+      "effective_profile": 18
+    },
+    {
+      "id": 2,
+      "hex": "0x02",
+      "vendor_symbol": "gx4000",
+      "detected_name": "AMSTRAD GX4000",
+      "profile_name": "GX4000",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 25
+    },
+    {
+      "id": 3,
+      "hex": "0x03",
+      "vendor_symbol": "SATURN_DIGITAL",
+      "detected_name": "SATURN DIGITAL",
+      "profile_name": "SATURN DIGITAL",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 8
+    },
+    {
+      "id": 4,
+      "hex": "0x04",
+      "vendor_symbol": "A7800",
+      "detected_name": "ATARI 7800",
+      "profile_name": "ATARI 7800",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 22
+    },
+    {
+      "id": 5,
+      "hex": "0x05",
+      "vendor_symbol": "VEC",
+      "detected_name": "VECTREX",
+      "profile_name": "VECTREX",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 33
+    },
+    {
+      "id": 6,
+      "hex": "0x06",
+      "vendor_symbol": "A5200",
+      "detected_name": "ATARI 5200",
+      "profile_name": "ATARI 5200",
+      "layout_kind": 3,
+      "known_id": true,
+      "effective_profile": 21
+    },
+    {
+      "id": 7,
+      "hex": "0x07",
+      "vendor_symbol": "HPD",
+      "detected_name": "SMS HPD-200 PADDLE",
+      "profile_name": "SMS PADDLE",
+      "layout_kind": 7,
+      "known_id": true,
+      "effective_profile": 39
+    },
+    {
+      "id": 8,
+      "hex": "0x08",
+      "vendor_symbol": "SATURN_ANALOG",
+      "detected_name": "SATURN 3D CONTROL PAD",
+      "profile_name": "SATURN ANALOG",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 9
+    },
+    {
+      "id": 9,
+      "hex": "0x09",
+      "vendor_symbol": "GC",
+      "detected_name": "NINTENDO GAMECUBE",
+      "profile_name": "GAMECUBE",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 13
+    },
+    {
+      "id": 10,
+      "hex": "0x0a",
+      "vendor_symbol": "ATMARK",
+      "detected_name": "PIPPIN ATMARK",
+      "profile_name": "PIPPIN ATMARK",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 34
+    },
+    {
+      "id": 11,
+      "hex": "0x0b",
+      "vendor_symbol": "JAG",
+      "detected_name": "ATARI JAGUAR",
+      "profile_name": "JAGUAR",
+      "layout_kind": 3,
+      "known_id": true,
+      "effective_profile": 17
+    },
+    {
+      "id": 12,
+      "hex": "0x0c",
+      "vendor_symbol": "DRV_CNT",
+      "detected_name": "FW-DEPENDENT ID 12",
+      "profile_name": "RAW / FW VARIANT",
+      "layout_kind": 0,
+      "known_id": false,
+      "effective_profile": 1
+    },
+    {
+      "id": 13,
+      "hex": "0x0d",
+      "vendor_symbol": "WII_NUNCHUK",
+      "detected_name": "WII NUNCHUK",
+      "profile_name": "WII NUNCHUK",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 36
+    },
+    {
+      "id": 14,
+      "hex": "0x0e",
+      "vendor_symbol": "INTELI",
+      "detected_name": "INTELLIVISION",
+      "profile_name": "INTELLIVISION",
+      "layout_kind": 3,
+      "known_id": true,
+      "effective_profile": 20
+    },
+    {
+      "id": 15,
+      "hex": "0x0f",
+      "vendor_symbol": "DC_ASCI",
+      "detected_name": "DREAMCAST ASCII PAD",
+      "profile_name": "DC ASCII PAD",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 29
+    },
+    {
+      "id": 16,
+      "hex": "0x10",
+      "vendor_symbol": "DC_PAD",
+      "detected_name": "DREAMCAST",
+      "profile_name": "DREAMCAST",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 29
+    },
+    {
+      "id": 17,
+      "hex": "0x11",
+      "vendor_symbol": "NES",
+      "detected_name": "NINTENDO NES",
+      "profile_name": "NES",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 2
+    },
+    {
+      "id": 18,
+      "hex": "0x12",
+      "vendor_symbol": "GC_WHEEL",
+      "detected_name": "GAMECUBE WHEEL",
+      "profile_name": "GAMECUBE WHEEL",
+      "layout_kind": 5,
+      "known_id": true,
+      "effective_profile": 48
+    },
+    {
+      "id": 19,
+      "hex": "0x13",
+      "vendor_symbol": "N64",
+      "detected_name": "NINTENDO 64",
+      "profile_name": "NINTENDO 64",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 12
+    },
+    {
+      "id": 20,
+      "hex": "0x14",
+      "vendor_symbol": "GEN_3",
+      "detected_name": "MEGA DRIVE 3 BUTTON",
+      "profile_name": "MEGA DRIVE 3BTN",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 5
+    },
+    {
+      "id": 21,
+      "hex": "0x15",
+      "vendor_symbol": "GEN_6",
+      "detected_name": "MEGA DRIVE 6 BUTTON",
+      "profile_name": "MEGA DRIVE 6BTN",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 6
+    },
+    {
+      "id": 22,
+      "hex": "0x16",
+      "vendor_symbol": "SMS",
+      "detected_name": "SEGA MASTER SYSTEM",
+      "profile_name": "MASTER SYSTEM",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 7
+    },
+    {
+      "id": 23,
+      "hex": "0x17",
+      "vendor_symbol": "TG16",
+      "detected_name": "PC ENGINE 2 BUTTON",
+      "profile_name": "PCE / TG16 2BTN",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 14
+    },
+    {
+      "id": 24,
+      "hex": "0x18",
+      "vendor_symbol": "CD32",
+      "detected_name": "AMIGA CD32",
+      "profile_name": "AMIGA CD32",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 26
+    },
+    {
+      "id": 25,
+      "hex": "0x19",
+      "vendor_symbol": "THREE_DO",
+      "detected_name": "3DO",
+      "profile_name": "3DO",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 27
+    },
+    {
+      "id": 26,
+      "hex": "0x1a",
+      "vendor_symbol": "PC_FX",
+      "detected_name": "PC-FX",
+      "profile_name": "PC-FX",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 28
+    },
+    {
+      "id": 27,
+      "hex": "0x1b",
+      "vendor_symbol": "SNES",
+      "detected_name": "NINTENDO SNES",
+      "profile_name": "SNES",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 3
+    },
+    {
+      "id": 28,
+      "hex": "0x1c",
+      "vendor_symbol": "NES_GUN",
+      "detected_name": "NES ZAPPER",
+      "profile_name": "NES ZAPPER",
+      "layout_kind": 6,
+      "known_id": true,
+      "effective_profile": 50
+    },
+    {
+      "id": 29,
+      "hex": "0x1d",
+      "vendor_symbol": "V_BOY",
+      "detected_name": "VIRTUAL BOY",
+      "profile_name": "VIRTUAL BOY",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 32
+    },
+    {
+      "id": 30,
+      "hex": "0x1e",
+      "vendor_symbol": "NES_ARKANOID",
+      "detected_name": "NES ARKANOID PADDLE",
+      "profile_name": "NES ARKANOID",
+      "layout_kind": 7,
+      "known_id": true,
+      "effective_profile": 40
+    },
+    {
+      "id": 31,
+      "hex": "0x1f",
+      "vendor_symbol": "WII_CLASSIC",
+      "detected_name": "WII CLASSIC",
+      "profile_name": "WII CLASSIC",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 30
+    },
+    {
+      "id": 32,
+      "hex": "0x20",
+      "vendor_symbol": "WII_MPLUS",
+      "detected_name": "WII MOTIONPLUS",
+      "profile_name": "WII MOTIONPLUS",
+      "layout_kind": 8,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 33,
+      "hex": "0x21",
+      "vendor_symbol": "CDI",
+      "detected_name": "PHILIPS CD-I",
+      "profile_name": "PHILIPS CD-I",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 44
+    },
+    {
+      "id": 34,
+      "hex": "0x22",
+      "vendor_symbol": "SAC",
+      "detected_name": "COLECO SUPER ACTION",
+      "profile_name": "COLECO SAC",
+      "layout_kind": 3,
+      "known_id": true,
+      "effective_profile": 19
+    },
+    {
+      "id": 35,
+      "hex": "0x23",
+      "vendor_symbol": "DC_TWIN",
+      "detected_name": "DREAMCAST TWIN STICK",
+      "profile_name": "DC TWIN STICK",
+      "layout_kind": 9,
+      "known_id": true,
+      "effective_profile": 46
+    },
+    {
+      "id": 36,
+      "hex": "0x24",
+      "vendor_symbol": "NES_POWERPAD",
+      "detected_name": "NES POWER PAD",
+      "profile_name": "NES POWER PAD",
+      "layout_kind": 8,
+      "known_id": true,
+      "effective_profile": 51
+    },
+    {
+      "id": 37,
+      "hex": "0x25",
+      "vendor_symbol": "THREE_DO_ANALOG",
+      "detected_name": "3DO ANALOG",
+      "profile_name": "3DO ANALOG",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 38,
+      "hex": "0x26",
+      "vendor_symbol": "GRAVIS_EX",
+      "detected_name": "GRAVIS XTERMINATOR",
+      "profile_name": "GRAVIS XTERM",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 39,
+      "hex": "0x27",
+      "vendor_symbol": "MSSW",
+      "detected_name": "MICROSOFT SIDEWINDER",
+      "profile_name": "SIDEWINDER",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 40,
+      "hex": "0x28",
+      "vendor_symbol": "HAMMERHEAD",
+      "detected_name": "INTERACT HAMMERHEADFX",
+      "profile_name": "HAMMERHEADFX",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 41,
+      "hex": "0x29",
+      "vendor_symbol": "PADDLES",
+      "detected_name": "ATARI PADDLES",
+      "profile_name": "ATARI PADDLES",
+      "layout_kind": 7,
+      "known_id": true,
+      "effective_profile": 37
+    },
+    {
+      "id": 42,
+      "hex": "0x2a",
+      "vendor_symbol": "BALLY",
+      "detected_name": "BALLY ASTROCADE",
+      "profile_name": "BALLY ASTROCADE",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 41
+    },
+    {
+      "id": 43,
+      "hex": "0x2b",
+      "vendor_symbol": "ATARI_KEYPAD",
+      "detected_name": "ATARI KEYPAD",
+      "profile_name": "ATARI KEYPAD",
+      "layout_kind": 3,
+      "known_id": true,
+      "effective_profile": 23
+    },
+    {
+      "id": 44,
+      "hex": "0x2c",
+      "vendor_symbol": "ZXSINC",
+      "detected_name": "ZX SPECTRUM JOYSTICK",
+      "profile_name": "ZX SPECTRUM",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 45,
+      "hex": "0x2d",
+      "vendor_symbol": "SPEEK",
+      "detected_name": "SPEEK (VENDOR ID)",
+      "profile_name": "SPEEK / RAW",
+      "layout_kind": 0,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 46,
+      "hex": "0x2e",
+      "vendor_symbol": "PC_GAMEPAD",
+      "detected_name": "PC GAMEPORT JOYSTICK",
+      "profile_name": "PC GAMEPORT",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 35
+    },
+    {
+      "id": 47,
+      "hex": "0x2f",
+      "vendor_symbol": "SNESS_NTT",
+      "detected_name": "SNES NTT DATA KEYPAD",
+      "profile_name": "SNES NTT KEYPAD",
+      "layout_kind": 3,
+      "known_id": true,
+      "effective_profile": 4
+    },
+    {
+      "id": 48,
+      "hex": "0x30",
+      "vendor_symbol": "COL_FLASH_BACK",
+      "detected_name": "COLECOVISION FLASHBACK",
+      "profile_name": "COLECO FLASHBACK",
+      "layout_kind": 3,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 49,
+      "hex": "0x31",
+      "vendor_symbol": "NEO",
+      "detected_name": "NEO GEO",
+      "profile_name": "NEO GEO",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 16
+    },
+    {
+      "id": 50,
+      "hex": "0x32",
+      "vendor_symbol": "A5200_TB",
+      "detected_name": "ATARI 5200 TRAK-BALL",
+      "profile_name": "A5200 TRAK-BALL",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 51,
+      "hex": "0x33",
+      "vendor_symbol": "PSX_NEGCON",
+      "detected_name": "NAMCO NEGCON",
+      "profile_name": "NEGCON",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 31
+    },
+    {
+      "id": 52,
+      "hex": "0x34",
+      "vendor_symbol": "FC_NES",
+      "detected_name": "FAMICOM CONTROLLER",
+      "profile_name": "FAMICOM",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 53,
+      "hex": "0x35",
+      "vendor_symbol": "FC_ARKANOID",
+      "detected_name": "FAMICOM ARKANOID",
+      "profile_name": "FC ARKANOID",
+      "layout_kind": 7,
+      "known_id": true,
+      "effective_profile": 40
+    },
+    {
+      "id": 54,
+      "hex": "0x36",
+      "vendor_symbol": "TG16_6BUTTON",
+      "detected_name": "PC ENGINE 6 BUTTON",
+      "profile_name": "PCE / TG16 6BTN",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 15
+    },
+    {
+      "id": 55,
+      "hex": "0x37",
+      "vendor_symbol": "WII_DRUM",
+      "detected_name": "WII DRUMS",
+      "profile_name": "WII DRUMS",
+      "layout_kind": 8,
+      "known_id": true,
+      "effective_profile": 53
+    },
+    {
+      "id": 56,
+      "hex": "0x38",
+      "vendor_symbol": "ARCADE",
+      "detected_name": "ARCADE STICK",
+      "profile_name": "ARCADE STICK",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 57,
+      "hex": "0x39",
+      "vendor_symbol": "SUPERGUN",
+      "detected_name": "SUPER SCOPE / GUN",
+      "profile_name": "SUPER SCOPE",
+      "layout_kind": 6,
+      "known_id": true,
+      "effective_profile": 50
+    },
+    {
+      "id": 58,
+      "hex": "0x3a",
+      "vendor_symbol": "SATURN_GUN",
+      "detected_name": "SATURN VIRTUA GUN",
+      "profile_name": "SATURN GUN",
+      "layout_kind": 6,
+      "known_id": true,
+      "effective_profile": 50
+    },
+    {
+      "id": 59,
+      "hex": "0x3b",
+      "vendor_symbol": "SMS_GUN",
+      "detected_name": "SMS LIGHT PHASER",
+      "profile_name": "SMS LIGHT PHASER",
+      "layout_kind": 6,
+      "known_id": true,
+      "effective_profile": 50
+    },
+    {
+      "id": 60,
+      "hex": "0x3c",
+      "vendor_symbol": "DC_GUN",
+      "detected_name": "DREAMCAST LIGHT GUN",
+      "profile_name": "DC LIGHT GUN",
+      "layout_kind": 6,
+      "known_id": true,
+      "effective_profile": 50
+    },
+    {
+      "id": 61,
+      "hex": "0x3d",
+      "vendor_symbol": "PADDLES_GEMINI",
+      "detected_name": "GEMINI PADDLES",
+      "profile_name": "GEMINI PADDLES",
+      "layout_kind": 7,
+      "known_id": true,
+      "effective_profile": 38
+    },
+    {
+      "id": 62,
+      "hex": "0x3e",
+      "vendor_symbol": "DC_PAD_RF",
+      "detected_name": "DREAMCAST WIRELESS PAD",
+      "profile_name": "DC WIRELESS",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 63,
+      "hex": "0x3f",
+      "vendor_symbol": "FC_POWERPAD",
+      "detected_name": "FAMICOM FAMILY TRAINER",
+      "profile_name": "FAMILY TRAINER",
+      "layout_kind": 8,
+      "known_id": true,
+      "effective_profile": 51
+    },
+    {
+      "id": 64,
+      "hex": "0x40",
+      "vendor_symbol": "ATARI_TB",
+      "detected_name": "ATARI TRAK-BALL",
+      "profile_name": "ATARI TRAK-BALL",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 65,
+      "hex": "0x41",
+      "vendor_symbol": "PSX_DIGITAL",
+      "detected_name": "PLAYSTATION DIGITAL",
+      "profile_name": "PSX DIGITAL",
+      "layout_kind": 1,
+      "known_id": true,
+      "effective_profile": 10
+    },
+    {
+      "id": 66,
+      "hex": "0x42",
+      "vendor_symbol": "TOWNS / WII_DRUM",
+      "detected_name": "FW-DEPENDENT ID 66",
+      "profile_name": "RAW / FW VARIANT",
+      "layout_kind": 0,
+      "known_id": false,
+      "effective_profile": 1
+    },
+    {
+      "id": 67,
+      "hex": "0x43",
+      "vendor_symbol": "WII_GUITAR",
+      "detected_name": "WII GUITAR",
+      "profile_name": "WII GUITAR",
+      "layout_kind": 8,
+      "known_id": true,
+      "effective_profile": 52
+    },
+    {
+      "id": 68,
+      "hex": "0x44",
+      "vendor_symbol": "WII_DJHERO",
+      "detected_name": "DJ HERO TURNTABLE",
+      "profile_name": "DJ HERO",
+      "layout_kind": 8,
+      "known_id": true,
+      "effective_profile": 54
+    },
+    {
+      "id": 69,
+      "hex": "0x45",
+      "vendor_symbol": "WII_TABLET",
+      "detected_name": "UDRAW TABLET",
+      "profile_name": "UDRAW TABLET",
+      "layout_kind": 8,
+      "known_id": true,
+      "effective_profile": 55
+    },
+    {
+      "id": 70,
+      "hex": "0x46",
+      "vendor_symbol": "ATARI2600_TB",
+      "detected_name": "ATARI 2600 TRAK-BALL",
+      "profile_name": "A2600 TRAK-BALL",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 71,
+      "hex": "0x47",
+      "vendor_symbol": "FC_NTT",
+      "detected_name": "FAMICOM NTT DATA",
+      "profile_name": "FAMICOM NTT",
+      "layout_kind": 3,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 72,
+      "hex": "0x48",
+      "vendor_symbol": "FAIRC",
+      "detected_name": "FAIRCHILD CHANNEL F",
+      "profile_name": "FAIRCHILD CH F",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 73,
+      "hex": "0x49",
+      "vendor_symbol": "DC_FP",
+      "detected_name": "DREAMCAST FISHING ROD",
+      "profile_name": "DC FISHING ROD",
+      "layout_kind": 8,
+      "known_id": true,
+      "effective_profile": 47
+    },
+    {
+      "id": 74,
+      "hex": "0x4a",
+      "vendor_symbol": "DC_MARACA",
+      "detected_name": "SAMBA DE AMIGO MARACAS",
+      "profile_name": "DC MARACAS",
+      "layout_kind": 8,
+      "known_id": true,
+      "effective_profile": 45
+    },
+    {
+      "id": 75,
+      "hex": "0x4b",
+      "vendor_symbol": "PSX_GUITAR",
+      "detected_name": "PLAYSTATION GUITAR",
+      "profile_name": "PSX GUITAR",
+      "layout_kind": 8,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 77,
+      "hex": "0x4d",
+      "vendor_symbol": "A7800FB",
+      "detected_name": "ATARI 7800 FLASHBACK",
+      "profile_name": "ATARI 7800 FB",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 78,
+      "hex": "0x4e",
+      "vendor_symbol": "XE1_AP",
+      "detected_name": "XE-1 AP",
+      "profile_name": "XE-1 AP",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 42
+    },
+    {
+      "id": 79,
+      "hex": "0x4f",
+      "vendor_symbol": "COL_WHEEL",
+      "detected_name": "COLECOVISION WHEEL",
+      "profile_name": "COLECO WHEEL",
+      "layout_kind": 5,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 83,
+      "hex": "0x53",
+      "vendor_symbol": "PSX_FS",
+      "detected_name": "PLAYSTATION FLIGHT STICK",
+      "profile_name": "PSX FLIGHT STICK",
+      "layout_kind": 4,
+      "known_id": true,
+      "effective_profile": 1
+    },
+    {
+      "id": 115,
+      "hex": "0x73",
+      "vendor_symbol": "PSX_DS",
+      "detected_name": "PLAYSTATION DUALSHOCK",
+      "profile_name": "PSX DUALSHOCK",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 10
+    },
+    {
+      "id": 119,
+      "hex": "0x77",
+      "vendor_symbol": "PSX_DS_GS",
+      "detected_name": "PLAYSTATION ALT ANALOG",
+      "profile_name": "PSX ALT ANALOG",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 10
+    },
+    {
+      "id": 121,
+      "hex": "0x79",
+      "vendor_symbol": "PSX_DS2",
+      "detected_name": "PLAYSTATION DUALSHOCK 2",
+      "profile_name": "PSX DUALSHOCK 2",
+      "layout_kind": 2,
+      "known_id": true,
+      "effective_profile": 11
+    },
+    {
+      "id": 127,
+      "hex": "0x7f",
+      "vendor_symbol": "PSX_JOGCON",
+      "detected_name": "NAMCO JOGCON",
+      "profile_name": "JOGCON",
+      "layout_kind": 5,
+      "known_id": true,
+      "effective_profile": 49
+    },
+    {
+      "id": 255,
+      "hex": "0xff",
+      "vendor_symbol": "SEARCHING",
+      "detected_name": "SEARCHING / NO REPORT",
+      "profile_name": "RAW",
+      "layout_kind": 0,
+      "known_id": false,
+      "effective_profile": 1
+    }
+  ],
+  "legacy_aliases": [
+    {
+      "id": 11,
+      "detected_name": "PSX DUALSHOCK (LEGACY)",
+      "profile_name": "PSX DS LEGACY",
+      "display_type": 115,
+      "layout_kind": 2,
+      "effective_profile": 10
+    },
+    {
+      "id": 12,
+      "detected_name": "PSX DS2 (LEGACY)",
+      "profile_name": "PSX DS2 LEGACY",
+      "display_type": 121,
+      "layout_kind": 2,
+      "effective_profile": 11
+    }
+  ],
+  "manual_profiles": [
+    {
+      "selection": 0,
+      "profile_name": "AUTO",
+      "display_type": null,
+      "layout_kind": null,
+      "source_kind": "raw"
+    },
+    {
+      "selection": 1,
+      "profile_name": "RAW",
+      "display_type": 0,
+      "layout_kind": 0,
+      "source_kind": "raw"
+    },
+    {
+      "selection": 2,
+      "profile_name": "NES",
+      "display_type": 17,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 3,
+      "profile_name": "SNES",
+      "display_type": 27,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 4,
+      "profile_name": "SNES NTT KEYPAD",
+      "display_type": 47,
+      "layout_kind": 3,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 5,
+      "profile_name": "MEGA DRIVE 3BTN",
+      "display_type": 20,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 6,
+      "profile_name": "MEGA DRIVE 6BTN",
+      "display_type": 21,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 7,
+      "profile_name": "MASTER SYSTEM",
+      "display_type": 22,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 8,
+      "profile_name": "SATURN DIGITAL",
+      "display_type": 3,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 9,
+      "profile_name": "SATURN ANALOG",
+      "display_type": 8,
+      "layout_kind": 2,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 10,
+      "profile_name": "PSX / DUALSHOCK",
+      "display_type": 115,
+      "layout_kind": 2,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 11,
+      "profile_name": "PSX DUALSHOCK 2",
+      "display_type": 121,
+      "layout_kind": 2,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 12,
+      "profile_name": "NINTENDO 64",
+      "display_type": 19,
+      "layout_kind": 2,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 13,
+      "profile_name": "GAMECUBE",
+      "display_type": 9,
+      "layout_kind": 2,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 14,
+      "profile_name": "PCE / TG16 2BTN",
+      "display_type": 23,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 15,
+      "profile_name": "PCE / TG16 6BTN",
+      "display_type": 54,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 16,
+      "profile_name": "NEO GEO",
+      "display_type": 49,
+      "layout_kind": 4,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 17,
+      "profile_name": "JAGUAR",
+      "display_type": 11,
+      "layout_kind": 3,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 18,
+      "profile_name": "COLECOVISION",
+      "display_type": 1,
+      "layout_kind": 3,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 19,
+      "profile_name": "COLECO SAC",
+      "display_type": 34,
+      "layout_kind": 3,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 20,
+      "profile_name": "INTELLIVISION",
+      "display_type": 14,
+      "layout_kind": 3,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 21,
+      "profile_name": "ATARI 5200",
+      "display_type": 6,
+      "layout_kind": 3,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 22,
+      "profile_name": "ATARI 7800",
+      "display_type": 4,
+      "layout_kind": 4,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 23,
+      "profile_name": "ATARI KEYPAD",
+      "display_type": 43,
+      "layout_kind": 3,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 24,
+      "profile_name": "ATARI 2600",
+      "display_type": 0,
+      "layout_kind": 4,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 25,
+      "profile_name": "GX4000",
+      "display_type": 2,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 26,
+      "profile_name": "AMIGA CD32",
+      "display_type": 24,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 27,
+      "profile_name": "3DO",
+      "display_type": 25,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 28,
+      "profile_name": "PC-FX",
+      "display_type": 26,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 29,
+      "profile_name": "DREAMCAST",
+      "display_type": 16,
+      "layout_kind": 2,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 30,
+      "profile_name": "WII CLASSIC",
+      "display_type": 31,
+      "layout_kind": 2,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 31,
+      "profile_name": "NEGCON",
+      "display_type": 51,
+      "layout_kind": 2,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 32,
+      "profile_name": "VIRTUAL BOY",
+      "display_type": 29,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 33,
+      "profile_name": "VECTREX",
+      "display_type": 5,
+      "layout_kind": 4,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 34,
+      "profile_name": "PIPPIN ATMARK",
+      "display_type": 10,
+      "layout_kind": 2,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 35,
+      "profile_name": "PC GAMEPORT",
+      "display_type": 46,
+      "layout_kind": 4,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 36,
+      "profile_name": "WII NUNCHUK",
+      "display_type": 13,
+      "layout_kind": 2,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 37,
+      "profile_name": "ATARI PADDLES",
+      "display_type": 41,
+      "layout_kind": 7,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 38,
+      "profile_name": "GEMINI PADDLES",
+      "display_type": 61,
+      "layout_kind": 7,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 39,
+      "profile_name": "SMS PADDLE",
+      "display_type": 7,
+      "layout_kind": 7,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 40,
+      "profile_name": "ARKANOID / VAUS",
+      "display_type": 30,
+      "layout_kind": 7,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 41,
+      "profile_name": "BALLY ASTROCADE",
+      "display_type": 42,
+      "layout_kind": 4,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 42,
+      "profile_name": "XE-1 AP",
+      "display_type": 78,
+      "layout_kind": 4,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 43,
+      "profile_name": "FM TOWNS",
+      "display_type": 66,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 44,
+      "profile_name": "PHILIPS CD-I",
+      "display_type": 33,
+      "layout_kind": 1,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 45,
+      "profile_name": "DC MARACAS",
+      "display_type": 74,
+      "layout_kind": 8,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 46,
+      "profile_name": "DC TWIN STICK",
+      "display_type": 35,
+      "layout_kind": 9,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 47,
+      "profile_name": "DC FISHING ROD",
+      "display_type": 73,
+      "layout_kind": 8,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 48,
+      "profile_name": "GAMECUBE WHEEL",
+      "display_type": 18,
+      "layout_kind": 5,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 49,
+      "profile_name": "JOGCON",
+      "display_type": 127,
+      "layout_kind": 5,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 50,
+      "profile_name": "LIGHT GUN",
+      "display_type": 28,
+      "layout_kind": 6,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 51,
+      "profile_name": "POWER PAD / FC",
+      "display_type": 36,
+      "layout_kind": 8,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 52,
+      "profile_name": "WII GUITAR",
+      "display_type": 67,
+      "layout_kind": 8,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 53,
+      "profile_name": "WII DRUMS",
+      "display_type": 55,
+      "layout_kind": 8,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 54,
+      "profile_name": "DJ HERO",
+      "display_type": 68,
+      "layout_kind": 8,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 55,
+      "profile_name": "UDRAW TABLET",
+      "display_type": 69,
+      "layout_kind": 8,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 56,
+      "profile_name": "ATARI DRIVING",
+      "display_type": 12,
+      "layout_kind": 7,
+      "source_kind": "llapi_family"
+    },
+    {
+      "selection": 57,
+      "profile_name": "USB PLAYSTATION4",
+      "display_type": 0,
+      "layout_kind": 2,
+      "source_kind": "usb_manual"
+    },
+    {
+      "selection": 58,
+      "profile_name": "USB PLAYSTATION5",
+      "display_type": 0,
+      "layout_kind": 2,
+      "source_kind": "usb_manual"
+    },
+    {
+      "selection": 59,
+      "profile_name": "USB XBOX OG",
+      "display_type": 0,
+      "layout_kind": 2,
+      "source_kind": "usb_manual"
+    },
+    {
+      "selection": 60,
+      "profile_name": "USB XBOX 360",
+      "display_type": 0,
+      "layout_kind": 2,
+      "source_kind": "usb_manual"
+    },
+    {
+      "selection": 61,
+      "profile_name": "USB XBOX ONE",
+      "display_type": 0,
+      "layout_kind": 2,
+      "source_kind": "usb_manual"
+    },
+    {
+      "selection": 62,
+      "profile_name": "USB SWITCH",
+      "display_type": 0,
+      "layout_kind": 2,
+      "source_kind": "usb_manual"
+    },
+    {
+      "selection": 63,
+      "profile_name": "USB MF GAMECUBE",
+      "display_type": 0,
+      "layout_kind": 2,
+      "source_kind": "usb_manual"
+    }
+  ]
+}
