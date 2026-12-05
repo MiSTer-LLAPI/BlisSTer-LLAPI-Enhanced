@@ -71,10 +71,14 @@ jobs:
           docker pull "$BUILD_IMAGE"
           # Test startup without Docker's bridge/veth before the full build.
           # This probe performs synthesis only; it cannot qualify an RBF.
+          # Preload system libudev before Quartus' deep-bound host-ID lookup
+          # so allocation and reallocation use a consistent symbol scope.
           mkdir -p artifacts/quartus-preflight
           docker run --rm -i --network none --entrypoint /bin/bash \
+            -e LD_PRELOAD=/lib/x86_64-linux-gnu/libudev.so.1 \
             -v "$PWD/artifacts/quartus-preflight:/probe" -w /probe \
             "$BUILD_IMAGE" -seuo pipefail <<'PREFLIGHT'
+          test -r "$LD_PRELOAD"
           {
             uname -a
             getconf GNU_LIBC_VERSION
@@ -114,6 +118,7 @@ jobs:
         shell: bash
         run: |
           docker run --rm --network none --entrypoint /bin/bash \
+            -e LD_PRELOAD=/lib/x86_64-linux-gnu/libudev.so.1 \
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e 'GIT_CONFIG_VALUE_0=*' \
             -v "$PWD:/repo" -w /repo "$BUILD_IMAGE" \
             -ec 'python3 Utilities/LLAPI-Tool/build.py --template /repo/template-checkout --compile'
