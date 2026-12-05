@@ -53,6 +53,8 @@ jobs:
     needs: simulation
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    env:
+      BUILD_IMAGE: jotego/jtcore20@sha256:a0397645aeac483f90718c89e5fd491c4889db6e4202bcba7f7f7770e14beb6b
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -63,13 +65,55 @@ jobs:
           ref: d6324f239f43d3b357ddcd82326e10533e32af6e
           path: template-checkout
           persist-credentials: false
-      - name: Compile with pinned Quartus and require multicorner timing
+      - name: Verify isolated Quartus synthesis startup
         shell: bash
-        env:
-          BUILD_IMAGE: jotego/jtcore20@sha256:a0397645aeac483f90718c89e5fd491c4889db6e4202bcba7f7f7770e14beb6b
         run: |
           docker pull "$BUILD_IMAGE"
-          docker run --rm --entrypoint /bin/bash \
+          # Test startup without Docker's bridge/veth before the full build.
+          # This probe performs synthesis only; it cannot qualify an RBF.
+          mkdir -p artifacts/quartus-preflight
+          docker run --rm -i --network none --entrypoint /bin/bash \
+            -v "$PWD/artifacts/quartus-preflight:/probe" -w /probe \
+            "$BUILD_IMAGE" -seuo pipefail <<'PREFLIGHT'
+          {
+            uname -a
+            getconf GNU_LIBC_VERSION
+            quartus_sh --version
+            free -m
+            ulimit -a
+          } > runtime-summary.txt
+          cat runtime-summary.txt
+          cat > quartus_probe.qpf <<'QPF'
+          QUARTUS_VERSION = "20.1"
+          PROJECT_REVISION = "quartus_probe"
+          QPF
+          cat > quartus_probe.qsf <<'QSF'
+          set_global_assignment -name FAMILY "Cyclone V"
+          set_global_assignment -name DEVICE 5CSEBA6U23I7
+          set_global_assignment -name TOP_LEVEL_ENTITY quartus_probe
+          set_global_assignment -name VERILOG_FILE quartus_probe.v
+          set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+          set_global_assignment -name NUM_PARALLEL_PROCESSORS 1
+          QSF
+          cat > quartus_probe.v <<'VERILOG'
+          module quartus_probe(input clk, input d, output reg q);
+          always @(posedge clk) q <= d;
+          endmodule
+          VERILOG
+          if timeout 90s quartus_map --read_settings_files=on --write_settings_files=off \
+            quartus_probe -c quartus_probe > quartus-map.log 2>&1; then
+            map_exit=0
+          else
+            map_exit=$?
+          fi
+          cat quartus-map.log
+          printf '%s\n' "$map_exit" > quartus-map.exit
+          exit "$map_exit"
+          PREFLIGHT
+      - name: Compile with pinned Quartus and require multicorner timing
+        shell: bash
+        run: |
+          docker run --rm --network none --entrypoint /bin/bash \
             -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e 'GIT_CONFIG_VALUE_0=*' \
             -v "$PWD:/repo" -w /repo "$BUILD_IMAGE" \
             -ec 'python3 Utilities/LLAPI-Tool/build.py --template /repo/template-checkout --compile'
@@ -78,4 +122,10 @@ jobs:
         with:
           name: llapi-test-fpga-${{ github.sha }}
           path: artifacts/LLAPITest/
+          if-no-files-found: warn
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: llapi-test-quartus-preflight-${{ github.sha }}
+          path: artifacts/quartus-preflight/
           if-no-files-found: warn
