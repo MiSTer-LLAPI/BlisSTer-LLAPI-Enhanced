@@ -42,6 +42,11 @@ module emu_smoke_tb;
         end
     endtask
     reg [15:0] expected_usb_motors;
+    integer p1_profile_changes=0,p2_profile_changes=0,old_p1_changes,old_p2_changes;
+    always @(posedge clk)begin
+        if(dut.profile_changed[0])p1_profile_changes<=p1_profile_changes+1;
+        if(dut.profile_changed[1])p2_profile_changes<=p2_profile_changes+1;
+    end
     always @(negedge clk) if(!reset) begin
         if((^{user_out,red,green,blue,hs,vs,de,ce_pixel})===1'bx)
             $fatal(1,"top exposes unknown control/video output");
@@ -70,8 +75,22 @@ module emu_smoke_tb;
         if(dut.pll_locked_sync!==2'b11 || dut.core_reset!==0)
             $fatal(1,"qualified PLL lock did not release reset");
         expect_ports(2'b11);
-        if(dut.legacy_mode!=0 || dut.immediate_mode!=3 || dut.extended_ack_mode!=3)
+        if(dut.legacy_mode!=0 || dut.v13_mode!=0 || dut.immediate_mode!=3 || dut.extended_ack_mode!=3)
             $fatal(1,"default Enhanced profile differs");
+        // The released status bits remain unchanged. Revision selection uses
+        // new bits, and the dashboard names the applied host during handoff.
+        dut.hps_io.set_option(80,1);#1;
+        if(!dut.switch_pending[0] || dut.v13_mode!=0 ||
+           dut.transport_name[0]!=="ENH1.2 IMM/EXT  ")
+            $fatal(1,"dashboard prematurely claimed the requested 1.3 driver");
+        expect_ports(2'b11);
+        if(dut.v13_mode!==2'b01 || dut.transport_name[0]!=="ENH1.3X IMM/EXT " ||
+           dut.transport_name[1]!=="ENH1.2 IMM/EXT  ")
+            $fatal(1,"P1 revision selection/experimental label affected P2");
+        dut.hps_io.set_option(81,1);expect_ports(2'b11);
+        if(dut.v13_mode!==2'b11)$fatal(1,"P2 revision selection missing");
+        dut.hps_io.set_option(80,0);dut.hps_io.set_option(81,0);expect_ports(2'b11);
+        if(dut.v13_mode!=0)$fatal(1,"Enhanced 1.2 could not be restored");
         // Inject a logical lock-loss indication to exercise the reset path.
         // This is a control-path test, not a model of reference-clock loss.
         force dut.pll_locked=1'b0;
@@ -89,10 +108,17 @@ module emu_smoke_tb;
         dut.hps_io.set_option(6,1);expect_ports(2'b01);
         if(dut.legacy_mode[0]!==1 || dut.legacy_mode[1]!==0)
             $fatal(1,"P1 mode change affected P2 selection");
+        old_p1_changes=p1_profile_changes;
+        dut.hps_io.set_option(80,1);expect_ports(2'b01);
+        if(dut.v13_mode[0] || dut.switch_pending[0] || p1_profile_changes!=old_p1_changes ||
+           dut.transport_name[0]!=="LEGACY + JOSH   ")
+            $fatal(1,"Enhanced revision setting disturbed Legacy");
         // Holding a Test setting while switching/resetting must not produce
         // speculative traffic in the absence of a complete controller report.
         dut.hps_io.set_option(30,1);
         dut.hps_io.set_option(6,0);expect_ports(2'b01);
+        if(!dut.v13_mode[0])$fatal(1,"leaving Legacy did not restore selected Enhanced revision");
+        dut.hps_io.set_option(80,0);expect_ports(2'b01);
         dut.hps_io.set_option(0,1);ticks(10);
         dut.hps_io.set_option(0,0);expect_ports(2'b01);
         dut.hps_io.set_option(32,1);ticks(10);
@@ -124,6 +150,12 @@ module emu_smoke_tb;
         if(dut.usb_change_count[1] || dut.selected_buttons[1]!==32'h20 ||
            dut.usb_change_count[0]!=1 || user_out!==7'h7f)
             $fatal(1,"USB slot selection/isolation or LLAPI release failed");
+        old_p1_changes=p1_profile_changes;old_p2_changes=p2_profile_changes;
+        dut.hps_io.set_option(80,1);dut.hps_io.set_option(81,1);expect_ports(2'b00);
+        if(dut.v13_mode!=0 || p1_profile_changes!=old_p1_changes ||
+           p2_profile_changes!=old_p2_changes || dut.transport_name[0]!=="USB / HPS INPUT ")
+            $fatal(1,"LLAPI revision change disturbed USB or mislabelled its source");
+        dut.hps_io.set_option(80,0);dut.hps_io.set_option(81,0);expect_ports(2'b00);
 
         // OSD-induced Main neutralization must not count as controller motion.
         // The separate explicit USB rumble path remains usable from that OSD.
@@ -193,7 +225,30 @@ module emu_smoke_tb;
         dut.hps_io.set_option(4,1);ticks(2);dut.hps_io.set_option(4,0);ticks(5);
         if(dut.hps_io.joystick_1_rumble!==0)$fatal(1,"disable/reenable replayed P2 USB Test");
         dut.hps_io.set_option(31,0);
-        $display("PASS emu: PLL/reset, LLAPI profiles/OSD, USB state/autofire/rumble, source isolation, no replay");
+
+        // Firmware mode pauses both sources before the UART helper may act.
+        // With no helper on the RX line, every action stays unavailable.
+        dut.hps_io.set_option(30,1);ticks(2);
+        if(dut.hps_io.joystick_0_rumble!==16'h1010)
+            $fatal(1,"firmware pause fixture did not start its USB request");
+        dut.hps_io.set_option(82,1);ticks(2);expect_ports(2'b00);
+        if(!dut.firmware_hold_tests || !dut.firmware_ports_quiet ||
+           dut.usb_rumble_request!=0 || dut.firmware_linked || dut.firmware_menu_disable!==4'hf)
+            $fatal(1,"firmware mode did not quiesce tests or gate absent-helper actions");
+        dut.hps_io.set_option(0,1);ticks(10);
+        if(!dut.firmware_hold_tests)$fatal(1,"ordinary core reset released firmware mode");
+        dut.hps_io.set_option(0,0);ticks(10);
+        dut.hps_io.set_option(82,0);expect_ports(2'b00);
+        if(dut.firmware_hold_tests || dut.usb_rumble_request!=0)
+            $fatal(1,"firmware-mode exit replayed a held USB Test");
+        dut.hps_io.set_option(30,0);
+
+        dut.hps_io.set_option(72,0);dut.hps_io.set_option(73,0);expect_ports(2'b11);
+        dut.hps_io.set_option(82,1);expect_ports(2'b00);
+        if(!dut.firmware_ports_quiet || user_out!==7'h7f)
+            $fatal(1,"firmware mode did not release all LLAPI USER pins");
+        dut.hps_io.set_option(82,0);expect_ports(2'b11);
+        $display("PASS emu: PLL/reset, saved driver bits, 1.2/1.3/Legacy labels, USB isolation, firmware-mode pin release and held-Test no replay");
         $finish;
     end
     initial begin #2000000;$fatal(1,"emu smoke timed out");end

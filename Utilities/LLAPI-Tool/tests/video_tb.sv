@@ -59,6 +59,10 @@ module video_tb;
     reg [1:0][3:0] rumble_result=0;
     reg [1:0][7:0] rumble_error=0,rumble_duration=0,rumble_level=0;
     reg [1:0][31:0] rumble_count=0;
+    reg firmware_hold=0,firmware_linked=0,firmware_pending=0;
+    reg [3:0] firmware_state=0;
+    reg [1:0] firmware_active_port=0;
+    reg [7:0] firmware_progress=0,firmware_flags=0,firmware_error=0;
     wire ce_pixel,hsync,vsync,de,vblank,frame_start;
     wire [7:0] red,green,blue;
     llapi_test_video dut(.*);
@@ -67,6 +71,7 @@ module video_tb;
     integer active_pixels=0,hs_low=0,vs_low=0;
     integer card_pixels=0,title_pixels=0,button_pixels=0,axis_pixels=0;
     reg [63:0] left_hash=0,right_hash=0;
+    reg [63:0] firmware_hash=0,baseline_firmware=0;
     reg [63:0] baseline_left=0,baseline_right=0,changed_left=0;
     reg [23:0] previous_rgb=0;
     reg previous_hs=1,previous_vs=1,previous_de=0;
@@ -102,6 +107,12 @@ module video_tb;
             report_count[1]=57;
             analog[1]=72'h080000008080008080;
             minimum_analog[1]=analog[1];maximum_analog[1]=analog[1];
+        end
+        if ($test$plusargs("V13_FIRST")) profile_name[0]="ENH1.3X IMM/EXT ";
+        if ($test$plusargs("FIRMWARE_UPDATE") || $test$plusargs("FIRMWARE_PREVIEW")) begin
+            firmware_hold=1;firmware_linked=1;firmware_state=3;
+            firmware_active_port=1;firmware_flags=8'h0f;
+            enabled=0;valid=0;
         end
         if ($value$plusargs("CAPTURE=%s",capture_path)) begin
             ppm=$fopen(capture_path,"wb");
@@ -139,6 +150,8 @@ module video_tb;
                 active_pixels=active_pixels+1;
                 if(frame==1 && ppm!=0)$fwrite(ppm,"%c%c%c",red,green,blue);
                 if(frame>=1) begin
+                    if(y>=432 && y<472 && x>=16 && x<632)
+                        firmware_hash=(firmware_hash*64'd1099511628211)^{40'd0,red,green,blue};
                     if(y>=40 && y<424 && x>=8 && x<312) begin
                         left_hash=(left_hash*64'd1099511628211)^{40'd0,red,green,blue};
                         if({red,green,blue}!=24'h182634)card_pixels=card_pixels+1;
@@ -158,6 +171,9 @@ module video_tb;
                 buttons[1]=32'h04000001;
                 analog[1]=72'h08000080808080ff00;
                 report_count[1]=32'd4294967295;
+                if(firmware_hold)begin
+                    firmware_state=4;firmware_progress=37;
+                end
             end
             // Reset the display in vertical blank; timing must keep running.
             if(frame==3 && x==100 && y==500)reset=1;
@@ -172,6 +188,7 @@ module video_tb;
                         $fatal(1,"missing title/card/raw buttons/axes graphics");
                     if(frame==1) begin
                         baseline_left=left_hash;baseline_right=right_hash;
+                        baseline_firmware=firmware_hash;
                         buttons[0]=32'h090003af;
                         analog[0]=72'h08000080c02080ff00;
                         autofire_enabled[0]=1;autofire_armed[0]=1;
@@ -182,17 +199,22 @@ module video_tb;
                         if(left_hash==baseline_left || right_hash!=baseline_right)
                             $fatal(1,"P1 update changed P2 or was not displayed");
                         changed_left=left_hash;
+                        if(firmware_hold && firmware_hash!=baseline_firmware)
+                            $fatal(1,"firmware helper state tore the current display frame");
                     end
                     if(frame==3) begin
                         if(left_hash!=changed_left || right_hash==baseline_right)
                             $fatal(1,"frame snapshot/P2 update isolation failed");
                         if(ppm!=0)$fclose(ppm);
-                        $display("PASS video: 800x525/640x480,25MHz CE,polarity,blanking,stable reset,frame snapshots,P1/P2 isolation");
+                        if(firmware_hold && firmware_hash==baseline_firmware)
+                            $fatal(1,"firmware state/progress change was not displayed");
+                        $display("PASS video: raster,25MHz CE,blanking,reset,frame snapshots,port isolation,firmware footer mode=%b",firmware_hold);
                         $finish;
                     end
                     frame=frame+1;y=0;
                     active_pixels=0;hs_low=0;vs_low=0;
                     left_hash=0;right_hash=0;
+                    firmware_hash=0;
                     card_pixels=0;title_pixels=0;button_pixels=0;axis_pixels=0;
                 end else y=y+1;
             end else x=x+1;

@@ -4,10 +4,10 @@
 module core_link_tb;
     reg clk=0;
     always #10 clk=~clk;
-    reg reset=1,requested_enable=1,requested_legacy=0;
+    reg reset=1,requested_enable=1,requested_legacy=0,requested_v13=0;
     reg requested_immediate=1,requested_extended_ack=1;
     reg slave_latch=1,slave_data=1,hold_bus_low=0;
-    wire io_latch_out,io_data_out,transport_enabled,active_legacy;
+    wire io_latch_out,io_data_out,transport_enabled,active_legacy,active_v13;
     wire active_immediate,active_extended_ack,switch_pending,profile_changed;
     wire [7:0] controller_type,modes;
     wire [31:0] buttons;
@@ -30,13 +30,14 @@ module core_link_tb;
 
     llapi_test_port #(.GUARD_US(2),.DRAIN_MS(10)) dut (
         .clk(clk),.reset(reset),.requested_enable(requested_enable),
-        .requested_legacy(requested_legacy),.requested_immediate(requested_immediate),
+        .requested_legacy(requested_legacy),.requested_v13(requested_v13),
+        .requested_immediate(requested_immediate),
         .requested_extended_ack(requested_extended_ack),.poll_sync(1'b0),
         .io_latch_in(io_latch_in),.io_data_in(io_data_in),
         .rumble_busy(rumble_busy),.legacy_rumble_enable(legacy_gate),
         .cmd_valid(cmd_valid),.cmd_opcode(cmd_opcode),.cmd_payload(cmd_payload),
         .io_latch_out(io_latch_out),.io_data_out(io_data_out),
-        .transport_enabled(transport_enabled),.active_legacy(active_legacy),
+        .transport_enabled(transport_enabled),.active_legacy(active_legacy),.active_v13(active_v13),
         .active_immediate(active_immediate),.active_extended_ack(active_extended_ack),
         .switch_pending(switch_pending),.profile_changed(profile_changed),
         .controller_type(controller_type),.modes(modes),.buttons(buttons),.analog(analog),
@@ -47,7 +48,7 @@ module core_link_tb;
         .cmd_reply(cmd_reply),.cmd_reply_length(cmd_reply_length)
     );
     llapi_rumble_test #(.HOST_TEST_MS(2),.COMMAND_TIMEOUT_MS(10)) enhanced_test (
-        .clk(clk),.reset(reset),.allow_start(!active_legacy && !switch_pending),
+        .clk(clk),.reset(reset|profile_changed),.allow_start(!active_legacy && !switch_pending),
         .transport_enabled(transport_enabled && !active_legacy),
         .snapshot_valid(snapshot_valid),.type_changed(type_changed),
         .test_request(test_request),.stop_request(user_stop|switch_pending),
@@ -73,14 +74,16 @@ module core_link_tb;
         .modes(modes),.modes_valid(modes_valid),.report_count(diagnostic_reports)
     );
     // Observe real instance ENABLE pins; no internal state is changed by tests.
-    wire [4:0] drivers_enabled={dut.legacy.ENABLE,
+    wire [8:0] drivers_enabled={
+        dut.enhanced_v13[3].transport.ENABLE,dut.enhanced_v13[2].transport.ENABLE,
+        dut.enhanced_v13[1].transport.ENABLE,dut.enhanced_v13[0].transport.ENABLE,
+        dut.legacy.ENABLE,
         dut.enhanced[3].transport.ENABLE,dut.enhanced[2].transport.ENABLE,
         dut.enhanced[1].transport.ENABLE,dut.enhanced[0].transport.ENABLE};
     always @(negedge clk) if(!reset) begin
         if(transport_enabled) begin
-            if(drivers_enabled!=5'b00001 && drivers_enabled!=5'b00010 &&
-               drivers_enabled!=5'b00100 && drivers_enabled!=5'b01000 &&
-               drivers_enabled!=5'b10000)$fatal(1,"multiple/no selected hosts %b",drivers_enabled);
+            if(drivers_enabled==0 || (drivers_enabled & (drivers_enabled-9'd1))!=0)
+                $fatal(1,"multiple/no selected hosts %b",drivers_enabled);
         end else if(drivers_enabled!=0 || !io_latch_out || !io_data_out)
             $fatal(1,"disabled host did not release physical pins");
         if((^{io_latch_out,io_data_out,transport_enabled,snapshot_valid})===1'bx)
@@ -126,7 +129,9 @@ module core_link_tb;
         endcase
     end
     always @(posedge clk) if(legacy_jolt_sent)jolt_events<=jolt_events+1;
-    integer old_jolts,old_stops,old_reports;
+    integer old_jolts,old_stops,old_reports,old_starts;
+    integer profile_changes=0;
+    always @(posedge clk) if(profile_changed)profile_changes<=profile_changes+1;
     task automatic wait_report;
         begin
             @(posedge snapshot_update);ticks(1);
@@ -152,6 +157,11 @@ module core_link_tb;
             $fatal(1,"profile switch did not drain Enhanced stops: sent=%d busy=%b params=%d result=%d",
                 stops-old_stops,enhanced_busy,params_left,result);
         wait_report();
+        old_reports=profile_changes;
+        requested_v13=1;ticks(500);
+        if(switch_pending || active_v13 || profile_changes!=old_reports)
+            $fatal(1,"Enhanced revision affected the selected Legacy driver");
+        requested_v13=0;
         if(cmd_ready || cmd_done || modes_valid)$fatal(1,"Legacy claimed Enhanced telemetry");
         // Josh legacy rumble must be an actual 1A transaction, not a local LED.
         old_jolts=jolts;legacy_request=1;ticks(1);legacy_request=0;
@@ -195,7 +205,38 @@ module core_link_tb;
                 $fatal(1,"Enhanced profile bits differ");
         end
         if(starts!=1 || params_left!=0)$fatal(1,"unexpected rumble replay across profiles");
-        $display("PASS core link: five exclusive profiles, real Legacy jolt, Enhanced stop-before-switch, history across suspension, busy-bus guard");
+
+        // Change revision while a real rumble sequence is active, keeping the
+        // Test control held across profile reset. The old transport sends both
+        // stop commands; the newly selected host must not replay that request.
+        for(integer revision=1;revision>=0;revision=revision-1)begin
+            old_starts=starts;
+            test_request=1;
+            wait(test_active);old_stops=stops;
+            requested_v13=revision;
+            wait(switch_pending);
+            if(active_v13===revision[0])$fatal(1,"requested revision reported before handoff");
+            wait(!switch_pending);ticks(1000);
+            if(active_v13!==revision[0] || active_legacy || stops-old_stops!=2 || enhanced_busy)
+                $fatal(1,"revision change did not drain both Enhanced stops");
+            wait_report();ticks(50000);
+            if(starts!=old_starts+1 || params_left!=0)
+                $fatal(1,"revision change replayed a held rumble request");
+            test_request=0;ticks(5);
+        end
+
+        // Every independent 1.3 timing elaboration receives a real report.
+        requested_v13=1;
+        for(integer profile=0;profile<4;profile=profile+1)begin
+            requested_immediate=profile&1;
+            requested_extended_ack=(profile>>1)&1;
+            wait(switch_pending);wait(!switch_pending);wait_report();
+            if(!active_v13 || active_legacy || active_immediate!==(profile&1) ||
+               active_extended_ack!==((profile>>1)&1))
+                $fatal(1,"Enhanced 1.3 profile bits differ");
+        end
+        if(starts!=3 || params_left!=0)$fatal(1,"unexpected rumble replay across revisions");
+        $display("PASS core link: nine exclusive profiles, real reports, Legacy jolt, bidirectional 1.2/1.3 rumble handoff, held-Test no replay, busy-bus guard");
         $finish;
     end
     initial begin #200000000;$fatal(1,"core-link test timed out");end

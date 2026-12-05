@@ -9,10 +9,11 @@ build=$(mktemp -d)
 trap 'rm -rf "$build"' EXIT
 
 python3 -m unittest discover -s Utilities/LLAPI-Tool/tests -p 'test_*.py'
+python3 -m unittest discover -s Utilities/LLAPI-Tool/firmware/tests -p 'test_*.py'
 python3 Utilities/LLAPI-Tool/tools/generate_controller_maps.py --check
 
-for fixture in diagnostics_tb autofire_tb axis_tb profiles_tb controller_maps_tb usb_input_tb usb_rumble_tb rumble_tb legacy_rumble_tb rumble_wire_tb core_link_tb video_tb; do
-    iverilog -g2012 -s "$fixture" -o "$build/$fixture" rtl/llapi_enhanced.sv \
+for fixture in diagnostics_tb autofire_tb axis_tb profiles_tb controller_maps_tb usb_input_tb usb_rumble_tb rumble_tb legacy_rumble_tb rumble_wire_tb core_link_tb firmware_gate_tb video_tb; do
+    iverilog -g2012 -s "$fixture" -o "$build/$fixture" rtl/llapi_enhanced.sv rtl/llapi_enhanced_v13.sv \
         Utilities/LLAPI-Tool/rtl/*.sv "Utilities/LLAPI-Tool/tests/$fixture.sv" 2>"$artifacts/$fixture.compile.log"
     if [ "$fixture" = video_tb ]; then
         vvp -N "$build/$fixture" "+CAPTURE=$artifacts/dashboard.ppm"
@@ -23,7 +24,7 @@ done
 
 # Only this simulation uses the HPS stub; Quartus uses the official system.
 iverilog -g2012 -DLLAPI_TEST_SIMULATION -I "$template" -I Utilities/LLAPI-Tool/tests/fixtures -s emu_smoke_tb \
-    -o "$build/emu_smoke_tb" rtl/llapi_enhanced.sv Utilities/LLAPI-Tool/rtl/*.sv \
+    -o "$build/emu_smoke_tb" rtl/llapi_enhanced.sv rtl/llapi_enhanced_v13.sv Utilities/LLAPI-Tool/rtl/*.sv \
     Utilities/LLAPI-Tool/LLAPITest.sv Utilities/LLAPI-Tool/tests/hps_io_stub.sv Utilities/LLAPI-Tool/tests/emu_smoke_tb.sv \
     2>"$artifacts/emu_smoke_tb.compile.log"
 vvp -N "$build/emu_smoke_tb"
