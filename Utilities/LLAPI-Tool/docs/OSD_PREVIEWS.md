@@ -8,6 +8,11 @@ captured by `tests/video_tb.sv`. Its SNES and N64 identities, timings and
 counters are test inputs, not controller measurements. The `-2x` version is
 an integer nearest-neighbor enlargement.
 
+`dashboard-v13-simulation.png` uses the same RTL fixture with Enhanced 1.3
+selected on P1 and direct MiSTer USB on P2. `dashboard-firmware-simulation.png`
+shows the firmware-mode interlock and a simulated helper waiting for the
+operator's RESET confirmation. No programmer or physical board is involved.
+
 `dashboard-usb-simulation.png` is a second capture of the same renderer, with
 P1 SNES through LLAPI and P2 MiSTer USB/HPS state. The PS5 guide on P2 is selected
 manually: the displayed USB input has no detected model or VID/PID. Its counters
@@ -28,19 +33,22 @@ This Python renderer does not execute Main or the FPGA OSD hardware.
 | --- | --- |
 | [dashboard-simulation-2x.png](dashboard-simulation-2x.png) | SNES/Enhanced and N64/Legacy on the main screen |
 | [dashboard-usb-simulation-2x.png](dashboard-usb-simulation-2x.png) | SNES/LLAPI and USB with a manually selected PS5 guide |
+| [dashboard-v13-simulation-2x.png](dashboard-v13-simulation-2x.png) | Experimental 1.3 on P1 and direct MiSTer USB on P2 |
+| [dashboard-firmware-simulation-2x.png](dashboard-firmware-simulation-2x.png) | Both tests paused; helper waiting for the selected RESET step |
 | [osd-main.png](osd-main.png) | Main controls and submenu entries |
 | [osd-port1.png](osd-port1.png) | Port 1 source, protocol, polling, ACK, guide and firmware map |
 | [osd-port2.png](osd-port2.png) | Port 2 USB source and manual PS5 guide |
 | [osd-autofire.png](osd-autofire.png) | Independent raw bit, rate and generator controls |
 | [osd-analog.png](osd-analog.png) | Calibration, deadzone, inversion and stick swapping |
 | [osd-rumble.png](osd-rumble.png) | Explicit tests, raw parameter bytes, USB motor selection and stop |
+| [osd-firmware.png](osd-firmware.png) | Firmware mode, target port and dynamically disabled actions |
 
 The OSD previews are 1280 × 960 enlargements for reading. Each has a
 corresponding `osd-*-native.png` at 640 × 480. The labels and help lines fit
 Main's 28-character content width, including the longest selectable value.
 The short submenu titles also fit the vertical title stripe.
 
-The OSD sample matches `video_tb +USB_SECOND`: Port 1 Enhanced 1.2/SNES;
+The OSD sample matches `video_tb +V13_FIRST +USB_SECOND`: Port 1 Enhanced 1.3/SNES;
 Port 2 USB/HPS with the PS5 guide selected manually; explicit firmware 4.x maps;
 generators Off at 10/15 Hz; rumble duration byte `20`, level byte `80`, and USB
 motors Both. These are illustrative selections, not power-on defaults.
@@ -48,6 +56,12 @@ The zero-status defaults are LLAPI/Enhanced/Immediate/Extended for both slots,
 Auto guides, an Unknown firmware map, generators Off at 5 Hz, duration `08`,
 level `10`, and USB motors Both. Driver version, controller-ID interpretation
 and firmware button map are independent settings.
+
+The firmware OSD preview uses the `+FIRMWARE_UPDATE` raster and a simulated
+WAIT_RESET state: Check and Prepare are disabled, while Confirm and Cancel
+are available. Disabled text uses Main's alternating stipple mask. This sample
+shows the explicit flashing session; the installed service defaults to
+CHECK-ONLY, which disables Prepare.
 
 USB observation pauses during the OSD to exclude the neutral state inserted by
 Main. Capture Center uses the last saved state before opening the OSD; center
@@ -66,8 +80,14 @@ and the autofire `0X` bit field are hexadecimal.
 From the repository root, with Python and Pillow installed:
 
 ```sh
-python3 Utilities/LLAPI-Tool/tools/render_osd_previews.py
+python3 Utilities/LLAPI-Tool/tools/render_osd_previews.py --v13 \
+  --background Utilities/LLAPI-Tool/docs/dashboard-v13-simulation.png
 ```
+
+For the firmware sample, add `--firmware` and use
+`--background Utilities/LLAPI-Tool/docs/dashboard-firmware-simulation.png`.
+The checked-in firmware image and `osd-firmware-preview-manifest.json` come
+from this second invocation; the other OSD images use the first invocation.
 
 Use `--defaults` to render power-on settings, or `--background FILE` to use
 another native 640 × 480 simulation frame. To reproduce the two-LLAPI example,
