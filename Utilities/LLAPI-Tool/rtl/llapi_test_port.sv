@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MIT
-// LLAPI Test: exclusive per-port selection of Josh Legacy and Enhanced 1.2.
+// LLAPI Test: exclusive per-port selection of Josh Legacy, Enhanced 1.2 and
+// experimental Enhanced 1.3. The released 1.2 and Legacy sources stay intact.
 // Transport implementations keep their wire timing. A requested change first
 // lets the rumble controller finish its stop sequence, then releases both pins
 // and waits for a quiet bus before resetting/re-enabling the selected profile.
@@ -9,7 +10,7 @@ module llapi_test_port #(
     parameter integer DRAIN_MS = 300
 ) (
     input wire clk, reset,
-    input wire requested_enable, requested_legacy,
+    input wire requested_enable, requested_legacy, requested_v13,
     input wire requested_immediate, requested_extended_ack,
     input wire poll_sync, io_latch_in, io_data_in,
     input wire rumble_busy, legacy_rumble_enable,
@@ -17,7 +18,7 @@ module llapi_test_port #(
     input wire [7:0] cmd_opcode,
     input wire [15:0] cmd_payload,
     output wire io_latch_out, io_data_out,
-    output wire transport_enabled, active_legacy,
+    output wire transport_enabled, active_legacy, active_v13,
     output wire active_immediate, active_extended_ack,
     output wire switch_pending,
     output reg profile_changed = 0,
@@ -42,7 +43,7 @@ module llapi_test_port #(
     localparam [1:0] RUN = 0, DRAIN = 1, RELEASE = 2;
     reg [1:0] state = RELEASE;
     reg [TIMER_W-1:0] timer = 0;
-    reg [3:0] selected = 0;
+    reg [4:0] selected = 0;
     // The guard observes the external, asynchronous open-drain lines. Only
     // synchronized samples may reset its multi-bit stable-idle counter.
     (* async_reg = "true" *) reg [1:0] guard_latch_sync = 2'b00;
@@ -56,13 +57,20 @@ module llapi_test_port #(
             guard_data_sync <= {guard_data_sync[0], io_data_in};
         end
     end
-    wire [3:0] requested = {requested_enable, requested_legacy,
+    // Revision is an Enhanced-only choice. Changing it while Legacy runs
+    // must not interrupt that driver's reports or rumble requests.
+    wire [4:0] requested = {requested_enable, requested_legacy,
+                            requested_v13 && !requested_legacy,
                             requested_extended_ack, requested_immediate};
-    wire [2:0] index = selected[2] ? 3'd4 : {1'b0, selected[1:0]};
-    assign active_legacy = selected[2];
-    assign active_extended_ack = selected[1] && !selected[2];
-    assign active_immediate = selected[0] && !selected[2];
-    assign transport_enabled = !reset && state != RELEASE && selected[3];
+    wire [3:0] index = selected[3] ? 4'd4 :
+                       selected[2] ? 4'd5 + {2'b0, selected[1:0]} :
+                                     {2'b0, selected[1:0]};
+    wire [2:0] command_index = {selected[2], selected[1:0]};
+    assign active_legacy = selected[3];
+    assign active_v13 = selected[2] && !selected[3];
+    assign active_extended_ack = selected[1] && !selected[3];
+    assign active_immediate = selected[0] && !selected[3];
+    assign transport_enabled = !reset && state != RELEASE && selected[4];
     assign switch_pending = state != RUN || selected != requested;
 
     // The adapter can finish a delayed response while the old host is disabled.
@@ -92,24 +100,24 @@ module llapi_test_port #(
                     state <= RUN;
                     // Suspending a port is not a new measurement profile.
                     // Preserve its history across ordinary enable/OSD changes.
-                    profile_changed <= selected[2:0] != requested[2:0];
+                    profile_changed <= selected[3:0] != requested[3:0];
                 end else timer <= timer + 1'b1;
             end
             default: begin state <= RELEASE; timer <= 0; end
         endcase
     end
 
-    wire [4:0] latch_out, data_out, enabled, valid, update, fault, changed, mode_ok;
-    wire [7:0] type_bus [0:4];
-    wire [7:0] mode_bus [0:4];
-    wire [31:0] button_bus [0:4];
-    wire [71:0] analog_bus [0:4];
-    wire [1:0] reason_bus [0:4];
-    wire [1:0] last_reason_bus [0:4];
-    wire [3:0] ready_bus, done_bus;
-    wire [7:0] error_bus [0:3];
-    wire [103:0] reply_bus [0:3];
-    wire [3:0] length_bus [0:3];
+    wire [8:0] latch_out, data_out, enabled, valid, update, fault, changed, mode_ok;
+    wire [7:0] type_bus [0:8];
+    wire [7:0] mode_bus [0:8];
+    wire [31:0] button_bus [0:8];
+    wire [71:0] analog_bus [0:8];
+    wire [1:0] reason_bus [0:8];
+    wire [1:0] last_reason_bus [0:8];
+    wire [7:0] ready_bus, done_bus;
+    wire [7:0] error_bus [0:7];
+    wire [103:0] reply_bus [0:7];
+    wire [3:0] length_bus [0:7];
 
     genvar i;
     generate for (i = 0; i < 4; i = i + 1) begin : enhanced
@@ -131,6 +139,29 @@ module llapi_test_port #(
             .STATUS_VALID(valid[i]), .STATUS_UPDATE(update[i]), .LINK_FAULT(fault[i]),
             .FAULT_REASON(reason_bus[i]), .TYPE_CHANGED(changed[i]),
             .LAST_FAULT_REASON(last_reason_bus[i]),
+            .CMD_RAW(1'b0), .CMD_TX_LENGTH(5'd0), .CMD_RX_LENGTH(4'd0), .CMD_TX_DATA(192'd0)
+        );
+    end endgenerate
+
+    generate for (i = 0; i < 4; i = i + 1) begin : enhanced_v13
+        LLAPI_Enhanced_v13 #(
+            .AUTO_MODES(1), .COMMAND_INTERFACE(1), .ALLOW_MODE_WRITES(0),
+            .RAW_COMMANDS(0), .IMMEDIATE_REPOLL(i & 1), .EXTENDED_POLL_ACK((i >> 1) & 1)
+        ) transport (
+            .CLK_50M(clk), .ENABLE(transport_enabled && index == i + 5),
+            .IO_LATCH_IN(io_latch_in), .IO_LATCH_OUT(latch_out[i+5]),
+            .IO_DATA_IN(io_data_in), .IO_DATA_OUT(data_out[i+5]),
+            .LLAPI_SYNC(poll_sync), .LLAPI_EN(enabled[i+5]),
+            .LLAPI_TYPE(type_bus[i+5]), .LLAPI_MODES(mode_bus[i+5]),
+            .LLAPI_BUTTONS(button_bus[i+5]), .LLAPI_ANALOG(analog_bus[i+5]),
+            .CMD_VALID(cmd_valid && transport_enabled && index == i + 5),
+            .CMD_OPCODE(cmd_opcode), .CMD_PAYLOAD(cmd_payload),
+            .CMD_READY(ready_bus[i+4]), .CMD_DONE(done_bus[i+4]),
+            .CMD_ERROR(error_bus[i+4]), .CMD_REPLY(reply_bus[i+4]),
+            .CMD_REPLY_LENGTH(length_bus[i+4]), .MODES_VALID(mode_ok[i+5]),
+            .STATUS_VALID(valid[i+5]), .STATUS_UPDATE(update[i+5]), .LINK_FAULT(fault[i+5]),
+            .FAULT_REASON(reason_bus[i+5]), .TYPE_CHANGED(changed[i+5]),
+            .LAST_FAULT_REASON(last_reason_bus[i+5]),
             .CMD_RAW(1'b0), .CMD_TX_LENGTH(5'd0), .CMD_RX_LENGTH(4'd0), .CMD_TX_DATA(192'd0)
         );
     end endgenerate
@@ -166,9 +197,9 @@ module llapi_test_port #(
     assign type_changed = transport_enabled && changed[index];
     assign last_fault_reason = transport_enabled ? last_reason_bus[index] : 2'd0;
     assign legacy_jolt_sent = transport_enabled && active_legacy && jolt_event;
-    assign cmd_ready = transport_enabled && !active_legacy && ready_bus[index[1:0]];
-    assign cmd_done = transport_enabled && !active_legacy && done_bus[index[1:0]];
-    assign cmd_error = active_legacy ? 8'he1 : error_bus[index[1:0]];
-    assign cmd_reply = active_legacy ? 104'd0 : reply_bus[index[1:0]];
-    assign cmd_reply_length = active_legacy ? 4'd0 : length_bus[index[1:0]];
+    assign cmd_ready = transport_enabled && !active_legacy && ready_bus[command_index];
+    assign cmd_done = transport_enabled && !active_legacy && done_bus[command_index];
+    assign cmd_error = active_legacy ? 8'he1 : error_bus[command_index];
+    assign cmd_reply = active_legacy ? 104'd0 : reply_bus[command_index];
+    assign cmd_reply_length = active_legacy ? 4'd0 : length_bus[command_index];
 endmodule

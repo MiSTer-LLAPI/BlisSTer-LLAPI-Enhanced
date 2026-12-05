@@ -75,6 +75,10 @@ module llapi_test_video (
     input wire [1:0][7:0] rumble_duration,
     input wire [1:0][7:0] rumble_level,
     input wire [1:0][31:0] rumble_count,
+    input wire firmware_hold, firmware_linked, firmware_pending,
+    input wire [3:0] firmware_state,
+    input wire [1:0] firmware_active_port,
+    input wire [7:0] firmware_progress, firmware_flags, firmware_error,
     output wire ce_pixel,
     output reg hsync = 1,
     output reg vsync = 1,
@@ -145,6 +149,11 @@ module llapi_test_video (
     reg [1:0] s_rumble_busy = 0, s_rumble_active = 0, s_rumble_stop = 0;
     reg [1:0][3:0] s_rumble_result = 0;
     reg [1:0][7:0] s_rumble_error = 0, s_rumble_duration = 0, s_rumble_level = 0;
+    reg s_firmware_hold = 0, s_firmware_linked = 0, s_firmware_pending = 0;
+    reg [3:0] s_firmware_state = 0;
+    reg [1:0] s_firmware_active_port = 0;
+    reg [7:0] s_firmware_flags = 0, s_firmware_error = 0;
+    reg [11:0] s_firmware_percent = 0;
     reg [31:0] metrics [0:2*METRICS-1];
     reg [39:0] decimal [0:2*METRICS-1];
     reg convert_pending = 0;
@@ -189,6 +198,9 @@ module llapi_test_video (
             s_rumble_busy <= 0; s_rumble_active <= 0; s_rumble_stop <= 0;
             s_rumble_result <= 0; s_rumble_error <= 0;
             s_rumble_duration <= 0; s_rumble_level <= 0;
+            s_firmware_hold <= 0; s_firmware_linked <= 0; s_firmware_pending <= 0;
+            s_firmware_state <= 0; s_firmware_active_port <= 0;
+            s_firmware_flags <= 0; s_firmware_error <= 0; s_firmware_percent <= 0;
             convert_pending <= 0; convert_busy <= 0;
             for (p = 0; p < 2*METRICS; p = p+1) begin
                 metrics[p] <= 0;
@@ -222,6 +234,15 @@ module llapi_test_video (
                 s_rumble_stop <= rumble_stop_pending; s_rumble_result <= rumble_result;
                 s_rumble_error <= rumble_error; s_rumble_duration <= rumble_duration;
                 s_rumble_level <= rumble_level;
+                s_firmware_hold <= firmware_hold; s_firmware_linked <= firmware_linked;
+                s_firmware_pending <= firmware_pending; s_firmware_state <= firmware_state;
+                s_firmware_active_port <= firmware_active_port;
+                s_firmware_flags <= firmware_flags; s_firmware_error <= firmware_error;
+                // This bounded 0..100 value is converted only for a new frame,
+                // outside the pixel path and independently of report counters.
+                s_firmware_percent[11:8] <= firmware_progress / 8'd100;
+                s_firmware_percent[7:4] <= (firmware_progress / 8'd10) % 8'd10;
+                s_firmware_percent[3:0] <= firmware_progress % 8'd10;
                 for (p = 0; p < 2; p = p+1) begin
                     metrics[p*METRICS+0] <= age_us[p];
                     metrics[p*METRICS+1] <= last_interval_us[p];
@@ -415,7 +436,7 @@ module llapi_test_video (
     reg [23:0] foreground, background;
     reg [2:0] font_row;
     integer player, column, row, x, y, j, metric, index, bit_index, axis_index;
-    integer stick_x, stick_y;
+    integer stick_x, stick_y, footer_column;
     reg [7:0] axis_value, adjusted_value, minimum_value, maximum_value;
     reg [639:0] label;
     integer label_length;
@@ -429,6 +450,7 @@ module llapi_test_video (
         y = vcount;
         column = x >>> 3;
         row = vcount >> 3;
+        footer_column = (hcount >> 3)-2;
         font_row = vcount[2:0];
         character = " "; foreground = C_TEXT; background = C_BG;
         label = 0; label_length = 0; metric = -1; index = 0; j = 0;
@@ -476,12 +498,14 @@ module llapi_test_video (
                     if (column >= 1 && column < 17)
                         character = view_profile[(16-column)*8 +: 8];
                     if (column >= 20) begin
-                        if (!s_enabled[player]) character = text_char("DISABLED",8,column-20);
+                        if (s_switch[player] && !s_source_usb[player])
+                            character = text_char("SWITCH PENDING",14,column-20);
+                        else if (s_firmware_hold) character = text_char("FIRMWARE PAUSE",14,column-20);
+                        else if (!s_enabled[player]) character = text_char("DISABLED",8,column-20);
                         else if (s_source_usb[player] && s_usb_osd_paused[player])
                             character = text_char("SUSPEND (OSD)",13,column-20);
                         else if (s_source_usb[player] && s_valid[player])
                             character = text_char("STATE OBSERVED",14,column-20);
-                        else if (s_switch[player] && !s_source_usb[player]) character = text_char("SWITCH PENDING",14,column-20);
                         else if (s_valid[player]) character = text_char("LIVE REPORTS",12,column-20);
                         else if (s_report_seen[player]) character = text_char("NO VALID REPORT",15,column-20);
                         else character = text_char("WAITING",7,column-20);
@@ -662,6 +686,7 @@ module llapi_test_video (
                         if (s_rumble_stop[player]) character=text_char("STOP REQUEST",12,column-10);
                         else if (s_rumble_active[player]) character=text_char("TEST ACTIVE",11,column-10);
                         else if (s_rumble_busy[player]) character=text_char("COMMAND BUSY",12,column-10);
+                        else if (s_firmware_hold) character=text_char("FIRMWARE PAUSE",14,column-10);
                         else character=text_char("READY / OSD CONTROL",19,column-10);
                     end
                     foreground = C_PINK;
@@ -813,8 +838,94 @@ module llapi_test_video (
             character=text_char("USB OBSERVATION PAUSES IN OSD. RUMBLE REQUESTS DO NOT CONFIRM MOTOR MOVEMENT.",77,(hcount>>3)-2);
             foreground=C_DIM;
         end
+        // Firmware mode uses the existing footer; both controller panes stay
+        // visible. The snapshot reports helper facts, never inferred USB IDs.
+        if (s_firmware_hold && row >= 54 && row <= 58) begin
+            character = " "; foreground = C_DIM;
+            case (row)
+                54: begin
+                    character=text_char("FIRMWARE BLISSTER | TARGET 3.0.034.1 | INSTALLED UNKNOWN",56,footer_column);
+                    foreground=C_CYAN;
+                end
+                55: begin
+                    character=text_char("STATE:                PORT: -   PROGRESS: 000%   P1: -  P2: -",61,footer_column);
+                    if(footer_column>=7 && footer_column<22) case(s_firmware_state)
+                        0: character=text_char("IDLE",4,footer_column-7);
+                        1: character=text_char("CHECKING",8,footer_column-7);
+                        2: character=text_char("READY",5,footer_column-7);
+                        3: character=text_char("WAIT RESET",10,footer_column-7);
+                        4: character=text_char("FLASHING",8,footer_column-7);
+                        5: character=text_char("RELEASE RESET",13,footer_column-7);
+                        6: character=text_char("DONE",4,footer_column-7);
+                        7: character=text_char("ERROR",5,footer_column-7);
+                        8: character=text_char("DISABLED",8,footer_column-7);
+                        default: character=text_char("UNKNOWN",7,footer_column-7);
+                    endcase
+                    if(footer_column==28) character=s_firmware_active_port==1 ? "1" :
+                        s_firmware_active_port==2 ? "2" : "-";
+                    if(footer_column==42) character=hex_char(s_firmware_percent[11:8]);
+                    if(footer_column==43) character=hex_char(s_firmware_percent[7:4]);
+                    if(footer_column==44) character=hex_char(s_firmware_percent[3:0]);
+                    if(footer_column==53) character=s_firmware_flags[4] ? "Y" : "-";
+                    if(footer_column==60) character=s_firmware_flags[5] ? "Y" : "-";
+                    foreground=s_firmware_state==7 ? C_ORANGE : C_TEXT;
+                end
+                56: begin
+                    if(!s_firmware_linked && s_firmware_state==4)
+                        character=text_char("LINK LOST WHILE FLASHING. KEEP POWER ON AND RESET HELD.",55,footer_column);
+                    else if(!s_firmware_linked)
+                        character=text_char("HELPER REQUIRED. WAIT FOR ITS LINK BEFORE ANY FIRMWARE ACTION.",62,footer_column);
+                    else if(s_firmware_state==4)
+                        character=text_char("KEEP RESET HELD AND POWER ON. WAIT FOR THE RELEASE MESSAGE.",59,footer_column);
+                    else if(s_firmware_pending)
+                        character=text_char("WAITING FOR THE HELPER TO ACKNOWLEDGE YOUR ACTION.",50,footer_column);
+                    else if(s_firmware_state==3)
+                        character=text_char("HOLD ONLY RESET FOR THE CURRENT PORT. THEN CONFIRM IN F12.",58,footer_column);
+                    else if(s_firmware_state==5)
+                        character=text_char("RELEASE RESET. CONFIRM AGAIN IN F12 WHEN IT IS RELEASED.",56,footer_column);
+                    else if(s_firmware_state==6)
+                        character=text_char("SELECTED OPERATIONS FINISHED. TEST THE PORTS ON MISTER.",55,footer_column);
+                    else if(s_firmware_state==2)
+                        character=text_char("PACKAGE CHECKS PASSED. THIS CHECK DID NOT FLASH THE BOARD.",58,footer_column);
+                    else character=text_char("F12 FIRMWARE: CHECK, PREPARE, CONFIRM RESET OR CANCEL.",54,footer_column);
+                    foreground=C_ORANGE;
+                end
+                57: begin
+                    if(s_firmware_error!=0) begin
+                        character=text_char("ERROR 0X00: ",12,footer_column);
+                        if(footer_column==8) character=hex_char(s_firmware_error[7:4]);
+                        if(footer_column==9) character=hex_char(s_firmware_error[3:0]);
+                        if(footer_column>=12) case(s_firmware_error)
+                            1: character=text_char("REQUEST NOT ACCEPTED",20,footer_column-12);
+                            2: character=text_char("SESSION CHANGED; RETRY FROM THE MENU",36,footer_column-12);
+                            3: character=text_char("STEP NOT AVAILABLE",18,footer_column-12);
+                            4: character=text_char("FIRMWARE OR PROGRAMMER VALIDATION FAILED",40,footer_column-12);
+                            5: character=text_char("NO BOOTLOADER: CHECK THE SELECTED RESET",39,footer_column-12);
+                            6: character=text_char("MULTIPLE BOOTLOADERS: HOLD ONLY ONE RESET",41,footer_column-12);
+                            7: character=text_char("FLASH FAILED; PORT UPDATE NOT CONFIRMED",39,footer_column-12);
+                            8: character=text_char("LINK TIMED OUT; UNCONFIRMED STEPS DISARMED",42,footer_column-12);
+                            9: character=text_char("FLASH DISABLED BY HELPER",24,footer_column-12);
+                            10: character=text_char("FILE OR DEVICE COMMUNICATION ERROR",34,footer_column-12);
+                            11: character=text_char("OPERATION CANCELLED",19,footer_column-12);
+                            12: character=text_char("CORE CHANGED; REMAINING STEPS DISARMED",38,footer_column-12);
+                            default: character=text_char("UNKNOWN HELPER ERROR",20,footer_column-12);
+                        endcase
+                        foreground=C_ORANGE;
+                    end else if(!s_firmware_linked)
+                        character=text_char("INSTALL/START THE FIRMWARE HELPER. HARDWARE VALIDATION PENDING.",63,footer_column);
+                    else if(!s_firmware_flags[1])
+                        character=text_char("FLASH LOCKED IN HELPER / PACKAGE CHECKS AVAILABLE.",50,footer_column);
+                    else if(s_firmware_flags[0])
+                        character=text_char("PACKAGE VERIFIED / FLASH ENABLED / HARDWARE VALIDATION PENDING.",63,footer_column);
+                    else character=text_char("FLASH ENABLED / CHECK THE FIRMWARE PACKAGE BEFORE PREPARING.",60,footer_column);
+                end
+                58: character=text_char("PORT LABELS FOLLOW YOUR RESET CHOICE; PHYSICAL PORT IS NOT DETECTED.",68,footer_column);
+                default: character=" ";
+            endcase
+        end
+
         if (row == 59) begin
-            character=text_char("LLAPI TOOL V0.2 / BLISSTER + USB / LEGACY + JOSH / ENHANCED 1.2",63,(hcount>>3)-2);
+            character=text_char("LLAPI TOOL V0.3 / LEGACY + JOSH / ENHANCED 1.2 / 1.3X EXPERIMENTAL / USB",72,(hcount>>3)-2);
             foreground=C_DIM;
         end
     end
