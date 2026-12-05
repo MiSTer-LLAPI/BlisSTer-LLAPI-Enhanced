@@ -45,7 +45,7 @@ def configuration(source):
     return constants["CONF_STR"]
 
 
-def menu_pages(conf, status):
+def menu_pages(conf, status, disabled_mask=0):
     pages = {0: {"title": conf.split(";", 1)[0], "rows": []}}
     for entry in conf.split(";")[2:]:
         if not entry:
@@ -61,6 +61,10 @@ def menu_pages(conf, status):
                                           "selectable": True, "source": entry})
                 continue
             page, entry = number, rest
+        disable = re.match(r"D([0-9A-Fa-f])(.*)", entry)
+        disabled = bool(disable and disabled_mask & (1 << int(disable[1], 16)))
+        if disable:
+            entry = disable[2]
         columns = entry.split(",")
         opcode = columns[0]
         kind = opcode[:1]
@@ -78,7 +82,8 @@ def menu_pages(conf, status):
             text = " " + (columns[1] if len(columns) > 1 else "")
         else:
             continue  # v and V are metadata, not visible core menu rows.
-        pages[page]["rows"].append({"text": text, "selectable": kind != "-",
+        pages[page]["rows"].append({"text": text, "selectable": kind != "-" and not disabled,
+                                    "disabled": disabled,
                                     "source": entry})
     for number, page in pages.items():
         while len(page["rows"]) < 15:
@@ -115,7 +120,7 @@ def osd_bitmap(page, selected, font, main=False, first=0):
     title = rotated_title(page["title"], font)
     rows = page["rows"][first:first+16]
     for row, item in enumerate(rows):
-        invert = row + first == selected
+        invert = row + first == selected and item["selectable"]
         stripe = [255] * 3
         for value in title[(15-row)*8:(16-row)*8]:
             stripe.extend([value ^ 255] * 2)
@@ -125,8 +130,11 @@ def osd_bitmap(page, selected, font, main=False, first=0):
                 pixels[x, row*8+bit] = (column >> bit) & 1
         columns = []
         for char in item["text"][:29]:
-            columns.extend(value ^ (255 if invert else 0)
-                           for value in font[ord(char) & 255])
+            # Main OsdWriteOffset alternates 0x55/0xAA for disabled text.
+            columns.extend((value & ((0x55 if column % 2 == 0 else 0xAA)
+                                      if item.get("disabled") else 0xFF))
+                           ^ (255 if invert else 0)
+                           for column, value in enumerate(font[ord(char) & 255]))
         columns = (columns + [255 if invert else 0] * 234)[:234]
         # Main's root footer offers navigation to system menus on both sides.
         if main and item["source"] == "Main footer":
@@ -164,6 +172,8 @@ def main():
     parser.add_argument("--output", type=Path, default=CORE / "docs")
     parser.add_argument("--defaults", action="store_true", help="Use power-on status instead of video_tb sample")
     parser.add_argument("--llapi-second", action="store_true", help="Use the two-LLAPI example instead of mixed USB")
+    parser.add_argument("--v13", action="store_true", help="Show experimental 1.3 selected on Port 1")
+    parser.add_argument("--firmware", action="store_true", help="Show firmware mode with a WAIT_RESET helper sample")
     args = parser.parse_args()
     source_path = CORE / "LLAPITest.sv"
     source = source_path.read_text()
@@ -181,7 +191,12 @@ def main():
         status |= (1 << 73) | (58 << 45)
     if args.defaults:
         status = 0
-    pages = menu_pages(conf, status)
+    if args.v13:
+        status |= 1 << 80
+    if args.firmware:
+        status |= 1 << 82
+    disabled_mask = 0b1001 if args.firmware else 0b1111
+    pages = menu_pages(conf, status, disabled_mask)
     background = Image.open(args.background).convert("RGB")
     if background.size != (640, 480):
         raise ValueError("Background must be a native 640x480 RTL simulation frame")
@@ -189,12 +204,14 @@ def main():
     manifest = {"description": "Configuration-derived OSD preview over RTL simulation; not hardware capture",
                 "source": "LLAPITest.sv (relative to this core directory)",
                 "source_sha256": hashlib.sha256(source.encode()).hexdigest(),
-                "status_hex": hex(status), "font_source": reference["source"],
+                "status_hex": hex(status), "disabled_mask": disabled_mask,
+                "font_source": reference["source"],
                 "osd_color": 4, "pages": pages}
     # Prioritize the two requested review images, then the remaining controls.
     for name, page, selected in (("main", 0, 10), ("rumble", 5, 4),
                                 ("port1", 1, 1), ("port2", 2, 1),
-                                ("autofire", 3, 0), ("analog", 4, 1)):
+                                ("autofire", 3, 0), ("analog", 4, 1),
+                                ("firmware", 6, 4)):
         bitmap = osd_bitmap(pages[page], selected, font, main=page == 0)
         rendered = composite(background, bitmap)
         metadata = PngImagePlugin.PngInfo()
