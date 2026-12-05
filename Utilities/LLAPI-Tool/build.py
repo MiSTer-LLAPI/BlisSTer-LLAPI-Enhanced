@@ -1,0 +1,206 @@
+#!/usr/bin/env python3
+"""Stage the pinned MiSTer system, compile and retain exact build evidence."""
+from __future__ import annotations
+
+import argparse
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tarfile
+
+from timing import parse_timing
+
+TOOL_ROOT = Path(__file__).resolve().parent
+ROOT = Path(subprocess.check_output(
+    ["git", "-C", str(TOOL_ROOT), "rev-parse", "--show-toplevel"], text=True
+).strip())
+TEMPLATE_COMMIT = "d6324f239f43d3b357ddcd82326e10533e32af6e"
+DRIVER_SHA256 = "b03acafd0f92f50ce86f5c838a8c5bf5f6a4474bab43e2cb3181b28a9aadaf02"
+EXPECTED_QUARTUS = "Version 20.1.1 Build 720"
+REPORT_SUFFIXES = {".rpt", ".summary", ".smsg", ".pin", ".done"}
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def git(directory: Path, *args: str) -> str:
+    return subprocess.check_output(["git", "-C", str(directory), *args], text=True).strip()
+
+
+def write_json(path: Path, value: dict) -> None:
+    path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
+
+
+def logged(command: list[str], cwd: Path, destination: Path) -> int:
+    print("Running: " + " ".join(command), flush=True)
+    with destination.open("wb") as stream, subprocess.Popen(
+        command, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT
+    ) as process:
+        for line in iter(process.stdout.readline, b""):
+            stream.write(line)
+            stream.flush()
+            sys.stdout.buffer.write(line)
+            sys.stdout.buffer.flush()
+        return process.wait()
+
+
+def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
+    if git(template, "rev-parse", "HEAD") != TEMPLATE_COMMIT:
+        raise ValueError("Template checkout does not match the reviewed pin")
+    if git(template, "status", "--porcelain"):
+        raise ValueError("Template checkout must be clean")
+    dirty = git(ROOT, "status", "--porcelain")
+    if dirty and not allow_dirty:
+        raise ValueError("Commit the diagnostic source before creating a build")
+    if sha256(ROOT / "rtl/llapi_enhanced.sv") != DRIVER_SHA256:
+        raise ValueError("Enhanced 1.2 source differs from the reviewed driver")
+    if destination.exists():
+        raise ValueError(f"Build directory already exists: {destination}")
+    destination.mkdir(parents=True)
+    shutil.copytree(template / "sys", destination / "sys")
+    shutil.copy(template / "LICENSE", destination / "MISTER_LICENSE")
+    shutil.copytree(TOOL_ROOT / "rtl", destination / "rtl")
+    shutil.copy(ROOT / "rtl/llapi_enhanced.sv", destination / "rtl/llapi_enhanced.sv")
+    for name in ("LLAPITest.sv", "LLAPITest.sdc", "files.qip"):
+        shutil.copy(TOOL_ROOT / name, destination / name)
+    for name in ("README.md", "NOTICE.md", "LICENSE", "profiles.json", "controller_maps.json"):
+        source = TOOL_ROOT / name
+        if source.exists():
+            shutil.copy(source, destination / name)
+    shutil.copy(ROOT / "LICENSE", destination / "DRIVER_LICENSE")
+    shutil.copytree(TOOL_ROOT / "reference", destination / "reference")
+    provenance = destination / "provenance"
+    provenance.mkdir()
+    for name in ("build.py", "timing.py"):
+        shutil.copy(TOOL_ROOT / name, provenance / name)
+    shutil.copy(ROOT / ".github/workflows/llapi-test.yml", provenance / "llapi-test.yml")
+    (destination / "BUILD.txt").write_text(
+        "Self-contained staged LLAPI Tool source project.\n"
+        "Use Quartus Lite 20.1.1 Build 720 for Cyclone V.\n"
+        "From this directory:\n"
+        "  quartus_sh --flow compile LLAPITest\n"
+        "  quartus_sta LLAPITest --multicorner=on --do_report_timing\n"
+        "The repository staging/build scripts are retained in provenance/.\n"
+        "They are provenance copies; this staged tree needs no template download.\n"
+        "source_identity.json and source_hashes.json identify this build.\n"
+        "Physical hardware validation remains separate from build timing.\n")
+    qsf = (template / "Template.qsf").read_text()
+    qsf = qsf.replace('"17.0.2 Standard Edition"', '"20.1.1 Lite Edition"')
+    qsf = qsf.replace("TIMEQUEST_MULTICORNER_ANALYSIS OFF", "TIMEQUEST_MULTICORNER_ANALYSIS ON")
+    if "TIMEQUEST_MULTICORNER_ANALYSIS ON" not in qsf:
+        raise ValueError("Missing multicorner setting in pinned project")
+    (destination / "LLAPITest.qsf").write_text(qsf)
+    (destination / "LLAPITest.qpf").write_text('QUARTUS_VERSION = "20.1"\nPROJECT_REVISION = "LLAPITest"\n')
+    # Omit the template's unused 20 MHz game PLL. The diagnostic RTL supplies
+    # its own 50 MHz PLL for MiSTer's video clock-select hardware.
+    # Keep all official system PLLs for Quartus 20.
+    pll = (destination / "sys/pll_q17.qip").read_text().splitlines()
+    core_pll = [line for line in pll if "rtl/pll.qip" in line]
+    if len(core_pll) != 1:
+        raise ValueError("Unexpected template PLL manifest")
+    (destination / "sys/pll_q20.qip").write_text("\n".join(
+        line for line in pll if "rtl/pll.qip" not in line) + "\n")
+    metadata = {
+        "project": "LLAPI Tool", "source_commit": git(ROOT, "rev-parse", "HEAD"),
+        "source_tree": git(ROOT, "rev-parse", "HEAD^{tree}"),
+        "source_branch": git(ROOT, "rev-parse", "--abbrev-ref", "HEAD"),
+        "source_dirty": bool(dirty), "template_commit": TEMPLATE_COMMIT,
+        "enhanced_driver_sha256": DRIVER_SHA256, "quartus_expected": EXPECTED_QUARTUS,
+        "experimental": True, "physical_hardware_validated": False,
+        "created_utc": datetime.now(timezone.utc).isoformat(),
+        "timing_accepted": False,
+    }
+    write_json(destination / "source_identity.json", metadata)
+    return metadata
+
+
+def archive_sources(destination: Path, artifacts: Path) -> None:
+    excluded = {"db", "incremental_db", "output_files", "greybox_tmp", "simulation"}
+    files = [p for p in destination.rglob("*") if p.is_file()
+             and not any(part in excluded for part in p.relative_to(destination).parts)
+             and p.suffix not in REPORT_SUFFIXES and p.name != "source_hashes.json"]
+    write_json(destination / "source_hashes.json", {
+        p.relative_to(destination).as_posix(): sha256(p) for p in sorted(files)})
+    files.append(destination / "source_hashes.json")
+    with tarfile.open(artifacts / "LLAPITest-sources.tar.gz", "w:gz") as bundle:
+        for path in sorted(files):
+            bundle.add(path, arcname="LLAPITest/" + path.relative_to(destination).as_posix())
+
+
+def compile_core(destination: Path, artifacts: Path, metadata: dict) -> int:
+    # A failed retry must not leave a previous run's RBF beside fresh failure
+    # reports. Require an empty artifact location, as for the staged project.
+    if artifacts.exists() and any(artifacts.iterdir()):
+        raise ValueError(f"Artifact directory is not empty: {artifacts}")
+    artifacts.mkdir(parents=True, exist_ok=True)
+    version = subprocess.check_output(["quartus_sh", "--version"], text=True)
+    (artifacts / "quartus-version.txt").write_text(version)
+    if EXPECTED_QUARTUS not in version:
+        raise ValueError("Quartus tool version does not match the pinned build")
+    metadata["quartus_actual"] = version.strip()
+    result = logged(["quartus_sh", "--flow", "compile", "LLAPITest"], destination,
+                    artifacts / "compile.log")
+    metadata["compile_exit"] = result
+    if result == 0:
+        result = logged(["quartus_sta", "LLAPITest", "--multicorner=on", "--do_report_timing"],
+                        destination, artifacts / "timing.log")
+        metadata["timing_exit"] = result
+    report = destination / "output_files/LLAPITest.sta.rpt"
+    if report.exists():
+        timing = parse_timing(report.read_text(errors="replace"))
+        timing.update(report=report.name, report_sha256=sha256(report))
+    else:
+        timing = {"accepted": False, "errors": ["Timing report absent"]}
+    metadata["timing_accepted"] = bool(result == 0 and timing["accepted"])
+    write_json(artifacts / "timing-summary.json", timing)
+    reports = artifacts / "reports"
+    reports.mkdir(exist_ok=True)
+    for path in (destination / "output_files").glob("*"):
+        if path.is_file() and path.suffix in REPORT_SUFFIXES:
+            shutil.copy(path, reports / path.name)
+    rbf = destination / "output_files/LLAPITest.rbf"
+    binary_present = rbf.is_file() and rbf.stat().st_size > 0
+    if metadata["timing_accepted"] and binary_present:
+        name = f"LLAPITest_{metadata['source_commit'][:12]}.rbf"
+        shutil.copy(rbf, artifacts / name)
+        metadata.update(rbf=name, rbf_sha256=sha256(rbf))
+    else:
+        if not binary_present:
+            metadata["binary_error"] = "Quartus did not produce a nonempty RBF"
+        result = result or 1
+    write_json(destination / "source_identity.json", metadata)
+    write_json(artifacts / "source_identity.json", metadata)
+    archive_sources(destination, artifacts)
+    print(json.dumps(metadata, indent=2), flush=True)
+    return result
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--template", type=Path, required=True)
+    parser.add_argument("--output", type=Path, default=ROOT / "build/LLAPITest")
+    parser.add_argument("--artifacts", type=Path, default=ROOT / "artifacts/LLAPITest")
+    parser.add_argument("--compile", action="store_true")
+    parser.add_argument("--allow-dirty", action="store_true", help="local staging only; never publish")
+    args = parser.parse_args()
+    if args.allow_dirty and args.compile:
+        parser.error("--allow-dirty is restricted to local source staging")
+    metadata = stage(args.template.resolve(), args.output.resolve(), args.allow_dirty)
+    if args.compile:
+        return compile_core(args.output.resolve(), args.artifacts.resolve(), metadata)
+    print(json.dumps(metadata, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError, subprocess.CalledProcessError) as error:
+        print(f"Build stopped: {error}", file=sys.stderr)
+        raise SystemExit(1)

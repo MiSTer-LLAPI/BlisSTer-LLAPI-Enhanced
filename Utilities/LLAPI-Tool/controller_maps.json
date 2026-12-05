@@ -1,0 +1,4234 @@
+{
+  "schema_version": 1,
+  "license": "Original schema, editorial notes and RTL generator: MIT. Factual interoperability data only; no external source code, artwork or layout coordinates are included.",
+  "sources": {
+    "vendor_cables": {
+      "url": "https://bliss-box.com/products/all-adapter-cables-aka-snac-cable",
+      "kind": "vendor_catalog"
+    },
+    "vendor_map": {
+      "url": "https://docs.google.com/spreadsheets/d/1Bk3j5kaKfV1tOfzCq3GLKFsff027RdmwOuSfBLM3Ims/export?format=csv",
+      "sha256": "c1e6dc6fca384ba41778ec0550f4cdb50709c3a15bf334048b74dc4532295a20",
+      "kind": "vendor_mapping_table",
+      "rows": "50-81, version 3 & 4; HID1 is raw bit 0"
+    },
+    "vendor_llapi": {
+      "url": "https://bliss-box.com/pages/integration",
+      "kind": "vendor_protocol"
+    },
+    "shared_profiles": {
+      "url": "https://github.com/MiSTer-LLAPI/SNES_MiSTer/blob/5ab70f6d6a86ef5614d9fa6147847639dc31c4d0/llapi/CONTROLLER_PROFILES.md",
+      "kind": "published_core_mapping",
+      "physical_validation": "pending"
+    },
+    "padforge": {
+      "url": "https://github.com/hifihedgehog/PadForge/blob/3195095b3aa5270ce809db5c5bd98bf6cc951bee/PadForge.Engine/Common/BlissBox/BlissBoxControllers.cs",
+      "kind": "vendor_linked_api_implementation"
+    },
+    "mister_main": {
+      "url": "https://github.com/MiSTer-devel/Main_MiSTer/blob/6e943e565776eef92f198bf2d60fae41c66c1cf7/user_io.cpp",
+      "kind": "normalized_host_abi"
+    },
+    "core_usb_contract": {
+      "url": "LLAPITest.sv",
+      "kind": "explicit_user_mapping",
+      "description": "J1 order South,East,West,North,L1,R1,Select,Start,L3,R3,L2,R2; user must Define joystick buttons in MiSTer."
+    },
+    "fw3_nes": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20NES%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_nintendo": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/nintendo.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_snes": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20SNES%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_supernintendo": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/supernintendo.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_gen_3": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20GEN_3%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_genesis3": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/genesis3.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_gen_6": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20GEN_6%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_genesis6": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/genesis6.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_saturn_digital": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20SATURN_DIGITAL%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_saturn": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/saturn.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_saturn_analog": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20SATURN_ANALOG%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_saturnanalog": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/saturnanalog.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_psx_ds2": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20PSX_DS2%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_playstation": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/playstation.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_n64": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20N64%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_nintendo64": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/nintendo64.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_gc": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20GC%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_gamecube": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/gamecube.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_tg16": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20TG16%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_tg16": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/tg16.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_pce": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/pce.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_neo": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20NEO%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_neogeo": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/neogeo.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_jaguar": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/jaguar.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_atari5200": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/atari5200.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_atari7800": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/atari7800.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_atari": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20ATARI%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_atari2600": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/atari2600.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_three_do": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20THREE_DO%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_3do": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/3do.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_dc_pad": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20DC_PAD%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_dreamcast": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/dreamcast.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "fw3_wii_classic": {
+      "url": "https://github.com/SteveFox1620/retroarch-joypad-autoconfig/blob/9eb9abc56a3a7098d8e8f332d0983c8469982cb0/dinput/Bliss-Box%204-Play%20WII_CLASSIC%20Port%201.cfg",
+      "kind": "vendor_linked_fw3_24_mapping"
+    },
+    "buddy_wiicontroller": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/wiicontroller.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_virtualboy": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/virtualboy.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_pippin": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/pippin.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_gameport": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/gameport.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_nunchuck": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/nunchuck.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_ataripaddles": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/ataripaddles.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_geminipaddle": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/geminipaddle.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_hpd": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/hpd.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_vaus": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/vaus.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_bally": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/bally.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_xe1": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/xe1.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_towns": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/towns.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_cdi": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/cdi.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_cd_maraca": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/CD_MARACA.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_turbografix16": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/turbografix16.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_playstation4": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/playstation4.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_playstation5": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/playstation5.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_xboxog": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/xboxog.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_xbox360": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/xbox360.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_xboxone": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/xboxone.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_switch": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/switch.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    },
+    "buddy_mf_gamecube": {
+      "url": "https://github.com/ulao/DeviceBuddy/blob/ebebde02951e61784d5d69d52e54f45d07fdb6ca/controllers/MF-gamecube.layout",
+      "kind": "vendor_visualizer_mapping_facts",
+      "scope": "button/axis associations only; no code, coordinates, images or artwork copied"
+    }
+  },
+  "semantics": {
+    "firmware_map": {
+      "0": "Unknown / raw labels",
+      "1": "3.x reference (vendor table and linked3.24 files)",
+      "2": "4.x DeviceBuddy reference with documented conflicts",
+      "3": "Reserved / raw labels"
+    },
+    "input_source": {
+      "0": "LLAPI status snapshot",
+      "1": "MiSTer Main normalized USB",
+      "2": "Reserved native USB raw (no decoder in this core)",
+      "3": "Unknown / raw"
+    },
+    "source_kind": {
+      "0": "Raw guide",
+      "1": "LLAPI controller family",
+      "2": "Manual USB family"
+    },
+    "button_labels": "At most3 ASCII characters. Unassigned bits stay B00..B31. LLAPI24..27 are driver-decoded Right/Left/Down/Up,28..31 reserved.",
+    "axes": "0..7 are raw status values;8 is HAT in LLAPI. On normalized USB8 is unavailable, not a physical hat.",
+    "cable_labels": "Describe a family required by a guide, never physical cable auto-detection.",
+    "mapping_known": "The selected source/reference has some documented associations. Per-button/axis masks indicate exactly which labels are established; it is not a hardware-compatibility certificate.",
+    "map_assumption": "LLAPI reference maps assume default adapter mapping. Alternate/global/custom maps may change associations; choose Unknown/RAW if the active map is not known."
+  },
+  "official_cables": [
+    {
+      "key": "virtual_boy",
+      "name": "Virtual Boy",
+      "in_standard17_pack": true,
+      "guides": [
+        32
+      ],
+      "documented_ids": [
+        29
+      ],
+      "families": [
+        "Virtual Boy"
+      ],
+      "source": "https://bliss-box.com/pages/VirtualBoytoUSB",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "snes",
+      "name": "Super Nintendo",
+      "in_standard17_pack": true,
+      "guides": [
+        3,
+        4,
+        50
+      ],
+      "documented_ids": [
+        27,
+        47,
+        57
+      ],
+      "families": [
+        "SNES",
+        "SNES NTT",
+        "Super Scope"
+      ],
+      "source": "https://bliss-box.com/pages/snestousb",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "nes",
+      "name": "Nintendo NES",
+      "in_standard17_pack": true,
+      "guides": [
+        2,
+        40,
+        50,
+        51
+      ],
+      "documented_ids": [
+        17,
+        28,
+        30,
+        36
+      ],
+      "families": [
+        "NES",
+        "Arkanoid VAUS",
+        "Zapper",
+        "Power Pad"
+      ],
+      "source": "https://bliss-box.com/pages/NEStoUSB",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "dreamcast",
+      "name": "Dreamcast",
+      "in_standard17_pack": true,
+      "guides": [
+        29,
+        45,
+        46,
+        47,
+        50
+      ],
+      "documented_ids": [
+        15,
+        16,
+        35,
+        60,
+        62,
+        73,
+        74
+      ],
+      "families": [
+        "Dreamcast pad",
+        "ASCII pad",
+        "Twin Stick",
+        "Fishing Rod",
+        "Maracas",
+        "light gun"
+      ],
+      "source": "https://bliss-box.com/pages/dreamcasttousb",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "wii",
+      "name": "Wii accessory port",
+      "in_standard17_pack": true,
+      "guides": [
+        30,
+        36,
+        52,
+        53,
+        54,
+        55
+      ],
+      "documented_ids": [
+        13,
+        31,
+        32,
+        55,
+        67,
+        68,
+        69
+      ],
+      "families": [
+        "Classic",
+        "Nunchuk",
+        "MotionPlus",
+        "Guitar",
+        "Drums",
+        "DJ Hero",
+        "uDraw"
+      ],
+      "source": "https://bliss-box.com/pages/wiitousb",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "db9",
+      "name": "DB9 retro / Atari",
+      "in_standard17_pack": true,
+      "guides": [
+        5,
+        6,
+        7,
+        18,
+        19,
+        20,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        37,
+        38,
+        39,
+        41,
+        42,
+        43,
+        56
+      ],
+      "documented_ids": [
+        1,
+        2,
+        4,
+        7,
+        12,
+        14,
+        20,
+        21,
+        22,
+        24,
+        25,
+        34,
+        37,
+        41,
+        42,
+        43,
+        44,
+        48,
+        61,
+        64,
+        66,
+        70,
+        72,
+        77,
+        78,
+        79
+      ],
+      "families": [
+        "Mega Drive3/6",
+        "SMS",
+        "Atari2600/7800",
+        "C64/Amiga",
+        "CD32",
+        "Coleco/SAC",
+        "Intellivision",
+        "3DO",
+        "paddles",
+        "Bally",
+        "trackballs",
+        "XE-1 AP",
+        "FM Towns",
+        "Fairchild"
+      ],
+      "source": "https://bliss-box.com/pages/RetroToUSB",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "psx",
+      "name": "PlayStation",
+      "in_standard17_pack": true,
+      "guides": [
+        10,
+        11,
+        31,
+        49,
+        50
+      ],
+      "documented_ids": [
+        51,
+        65,
+        75,
+        83,
+        115,
+        119,
+        121,
+        127
+      ],
+      "families": [
+        "PSX digital",
+        "DualShock",
+        "DualShock2",
+        "NeGcon",
+        "JogCon",
+        "flight stick",
+        "guitar"
+      ],
+      "source": "https://bliss-box.com/pages/playstationtousb",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "saturn",
+      "name": "Saturn",
+      "in_standard17_pack": true,
+      "guides": [
+        8,
+        9,
+        50
+      ],
+      "documented_ids": [
+        3,
+        8,
+        58
+      ],
+      "families": [
+        "digital",
+        "3D",
+        "Virtua Stick",
+        "Mission Stick",
+        "racing wheel",
+        "light gun"
+      ],
+      "source": "https://bliss-box.com/pages/saturntousb",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "tg16",
+      "name": "TurboGrafx-16",
+      "in_standard17_pack": true,
+      "guides": [
+        14,
+        15
+      ],
+      "documented_ids": [
+        23,
+        54
+      ],
+      "families": [
+        "2-button",
+        "3-button",
+        "6-button"
+      ],
+      "source": "https://bliss-box.com/pages/TG16toUSB",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "pce",
+      "name": "PC Engine",
+      "in_standard17_pack": true,
+      "guides": [
+        14,
+        15
+      ],
+      "documented_ids": [
+        23,
+        54
+      ],
+      "families": [
+        "2-button",
+        "3-button",
+        "6-button"
+      ],
+      "source": "https://bliss-box.com/pages/PCEtoUSB",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "gamecube",
+      "name": "GameCube",
+      "in_standard17_pack": true,
+      "guides": [
+        13,
+        48
+      ],
+      "documented_ids": [
+        9,
+        18
+      ],
+      "families": [
+        "GameCube pad",
+        "GameCube wheel"
+      ],
+      "source": "https://bliss-box.com/pages/GamecubetoUSB",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "pippin",
+      "name": "Pippin Atmark",
+      "in_standard17_pack": true,
+      "guides": [
+        34
+      ],
+      "documented_ids": [
+        10
+      ],
+      "families": [
+        "Atmark controller and pointing device"
+      ],
+      "source": "https://bliss-box.com/pages/atmarktousb",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "jaguar",
+      "name": "Jaguar",
+      "in_standard17_pack": true,
+      "guides": [
+        17
+      ],
+      "documented_ids": [
+        11
+      ],
+      "families": [
+        "Jaguar keypad pad",
+        "Jaguar Pro variants"
+      ],
+      "source": "https://bliss-box.com/pages/JaguartoUSB",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "n64",
+      "name": "Nintendo64",
+      "in_standard17_pack": true,
+      "guides": [
+        12
+      ],
+      "documented_ids": [
+        19
+      ],
+      "families": [
+        "Nintendo64 pad"
+      ],
+      "source": "https://bliss-box.com/pages/N64toUSB",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "db15_retro",
+      "name": "NeoGeo / 5200 / Famicom",
+      "in_standard17_pack": true,
+      "guides": [
+        16,
+        21,
+        40,
+        51
+      ],
+      "documented_ids": [
+        6,
+        49,
+        50,
+        52,
+        53,
+        63,
+        71
+      ],
+      "families": [
+        "NeoGeo AES/CD",
+        "Atari5200",
+        "5200 Trak-Ball",
+        "Famicom",
+        "Famicom NTT",
+        "Famicom Arkanoid",
+        "Family Trainer"
+      ],
+      "source": "https://bliss-box.com/pages/NeoGeotoUSB",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "vectrex",
+      "name": "Vectrex",
+      "in_standard17_pack": true,
+      "guides": [
+        33
+      ],
+      "documented_ids": [
+        5
+      ],
+      "families": [
+        "Vectrex analog controller"
+      ],
+      "source": "https://bliss-box.com/pages/VectrextoUSB",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "gameport",
+      "name": "PC GamePort DB15",
+      "in_standard17_pack": true,
+      "guides": [
+        35
+      ],
+      "documented_ids": [
+        38,
+        39,
+        40,
+        46
+      ],
+      "families": [
+        "Analog gameport",
+        "Gravis Xterminator",
+        "Sidewinder",
+        "HammerheadFX"
+      ],
+      "source": "https://bliss-box.com/pages/GameporttoUSB",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "pcfx",
+      "name": "PC-FX handmade",
+      "in_standard17_pack": false,
+      "guides": [
+        28
+      ],
+      "documented_ids": [
+        26
+      ],
+      "families": [
+        "PC-FX"
+      ],
+      "source": "https://bliss-box.com/products/adapter-cable-pc-fx-hand-made",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    },
+    {
+      "key": "breakout",
+      "name": "HDMI breakout",
+      "in_standard17_pack": false,
+      "guides": [],
+      "documented_ids": [
+        56
+      ],
+      "families": [
+        "Arcade DIY",
+        "special adapters"
+      ],
+      "source": "https://bliss-box.com/pages/accessories",
+      "verification": {
+        "catalog_documented": true,
+        "physical_tested": false
+      }
+    }
+  ],
+  "guides": [
+    {
+      "guide_id": 1,
+      "name": "RAW",
+      "source_kind": "raw",
+      "cable_family_label": "RAW / UNSPECIFIED",
+      "cable_groups": [],
+      "auto_ids": [],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 2,
+      "name": "NES",
+      "source_kind": "llapi_family",
+      "cable_family_label": "NES / FAMICOM FAMILY",
+      "cable_groups": [
+        "nes"
+      ],
+      "auto_ids": [
+        17
+      ],
+      "buddy_layouts": [
+        {
+          "name": "nintendo",
+          "source": "buddy_nintendo"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "4": "SEL",
+            "5": "STA"
+          },
+          "axes": {},
+          "sources": [
+            "fw3_nes"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "4": "SEL",
+            "5": "STA"
+          },
+          "axes": {},
+          "sources": [
+            "buddy_nintendo"
+          ],
+          "notes": [
+            "The current vendor global table shows the other A/B order. This selectable 4.x reference follows DeviceBuddy; confirm against the installed map."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 3,
+      "name": "SNES",
+      "source_kind": "llapi_family",
+      "cable_family_label": "SNES",
+      "cable_groups": [
+        "snes"
+      ],
+      "auto_ids": [
+        27
+      ],
+      "buddy_layouts": [
+        {
+          "name": "supernintendo",
+          "source": "buddy_supernintendo"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "2": "Y",
+            "3": "X",
+            "4": "SEL",
+            "5": "STA",
+            "6": "L",
+            "7": "R"
+          },
+          "axes": {},
+          "sources": [
+            "fw3_snes",
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "2": "X",
+            "3": "Y",
+            "4": "SEL",
+            "5": "STA",
+            "6": "L",
+            "7": "R"
+          },
+          "axes": {},
+          "sources": [
+            "buddy_supernintendo"
+          ],
+          "notes": [
+            "DeviceBuddy swaps X/Y compared with the vendor global table; this is a selectable reference, not firmware auto-detection."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 4,
+      "name": "SNES NTT KEYPAD",
+      "source_kind": "llapi_family",
+      "cable_family_label": "SNES NTT",
+      "cable_groups": [
+        "snes"
+      ],
+      "auto_ids": [
+        47
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "2": "Y",
+            "3": "X",
+            "4": "SEL",
+            "5": "STA",
+            "6": "L",
+            "7": "R",
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "*",
+            "18": "0",
+            "19": "#",
+            "20": ".",
+            "21": "C",
+            "23": "END"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "shared_profiles"
+          ],
+          "notes": [
+            "SNES NTT ID47 only. Famicom NTT ID71 is not assumed to use this map. Raw22 has no assigned NTT key."
+          ],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "2": "Y",
+            "3": "X",
+            "4": "SEL",
+            "5": "STA",
+            "6": "L",
+            "7": "R",
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "*",
+            "18": "0",
+            "19": "#",
+            "20": ".",
+            "21": "C",
+            "23": "END"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "shared_profiles"
+          ],
+          "notes": [
+            "SNES NTT ID47 only. Famicom NTT ID71 is not assumed to use this map. Raw22 has no assigned NTT key."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 5,
+      "name": "MEGA DRIVE 3BTN",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        20
+      ],
+      "buddy_layouts": [
+        {
+          "name": "genesis3",
+          "source": "buddy_genesis3"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "5": "STA",
+            "7": "C"
+          },
+          "axes": {},
+          "sources": [
+            "fw3_gen_3"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "5": "STA",
+            "6": "C"
+          },
+          "axes": {},
+          "sources": [
+            "buddy_genesis3"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 6,
+      "name": "MEGA DRIVE 6BTN",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        21
+      ],
+      "buddy_layouts": [
+        {
+          "name": "genesis6",
+          "source": "buddy_genesis6"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "2": "X",
+            "3": "Y",
+            "4": "MOD",
+            "5": "STA",
+            "6": "Z",
+            "7": "C"
+          },
+          "axes": {},
+          "sources": [
+            "fw3_gen_6"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "2": "X",
+            "3": "Y",
+            "4": "MOD",
+            "5": "STA",
+            "6": "C",
+            "7": "Z"
+          },
+          "axes": {},
+          "sources": [
+            "buddy_genesis6"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 7,
+      "name": "MASTER SYSTEM",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        22
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "1",
+            "1": "2"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "1",
+            "1": "2"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 8,
+      "name": "SATURN DIGITAL",
+      "source_kind": "llapi_family",
+      "cable_family_label": "SATURN",
+      "cable_groups": [
+        "saturn"
+      ],
+      "auto_ids": [
+        3
+      ],
+      "buddy_layouts": [
+        {
+          "name": "saturn",
+          "source": "buddy_saturn"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "2": "X",
+            "3": "Y",
+            "5": "STA",
+            "6": "Z",
+            "7": "C",
+            "8": "L",
+            "9": "R"
+          },
+          "axes": {},
+          "sources": [
+            "fw3_saturn_digital",
+            "buddy_saturn"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "2": "X",
+            "3": "Y",
+            "5": "STA",
+            "6": "Z",
+            "7": "C",
+            "8": "L",
+            "9": "R"
+          },
+          "axes": {},
+          "sources": [
+            "fw3_saturn_digital",
+            "buddy_saturn"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 9,
+      "name": "SATURN ANALOG",
+      "source_kind": "llapi_family",
+      "cable_family_label": "SATURN",
+      "cable_groups": [
+        "saturn"
+      ],
+      "auto_ids": [
+        8
+      ],
+      "buddy_layouts": [
+        {
+          "name": "saturnanalog",
+          "source": "buddy_saturnanalog"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "2": "X",
+            "3": "Y",
+            "5": "STA",
+            "6": "Z",
+            "7": "C",
+            "8": "L",
+            "9": "R"
+          },
+          "axes": {
+            "0": "ST-X",
+            "1": "ST-Y",
+            "2": "LT",
+            "5": "RT"
+          },
+          "sources": [
+            "fw3_saturn_analog",
+            "buddy_saturnanalog",
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "2": "X",
+            "3": "Y",
+            "5": "STA",
+            "6": "Z",
+            "7": "C",
+            "8": "L",
+            "9": "R"
+          },
+          "axes": {
+            "0": "ST-X",
+            "1": "ST-Y",
+            "2": "LT",
+            "5": "RT"
+          },
+          "sources": [
+            "fw3_saturn_analog",
+            "buddy_saturnanalog",
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 10,
+      "name": "PSX / DUALSHOCK",
+      "source_kind": "llapi_family",
+      "cable_family_label": "PLAYSTATION",
+      "cable_groups": [
+        "psx"
+      ],
+      "auto_ids": [
+        65,
+        115,
+        119
+      ],
+      "buddy_layouts": [
+        {
+          "name": "playstation",
+          "source": "buddy_playstation"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "CRS",
+            "1": "CIR",
+            "2": "SQR",
+            "3": "TRI",
+            "4": "SEL",
+            "5": "STA",
+            "6": "L1",
+            "7": "R1",
+            "8": "L2",
+            "9": "R2",
+            "14": "L3",
+            "15": "R3"
+          },
+          "axes": {
+            "0": "LX",
+            "1": "LY",
+            "3": "RX",
+            "4": "RY"
+          },
+          "sources": [
+            "fw3_psx_ds2",
+            "buddy_playstation"
+          ],
+          "notes": [
+            "Family guide includes optional stick clicks/axes; their names do not prove a digital PSX controller has them. Extra pressure bytes need a separate LLAPI query."
+          ],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "CRS",
+            "1": "CIR",
+            "2": "SQR",
+            "3": "TRI",
+            "4": "SEL",
+            "5": "STA",
+            "6": "L1",
+            "7": "R1",
+            "8": "L2",
+            "9": "R2",
+            "14": "L3",
+            "15": "R3"
+          },
+          "axes": {
+            "0": "LX",
+            "1": "LY",
+            "3": "RX",
+            "4": "RY"
+          },
+          "sources": [
+            "fw3_psx_ds2",
+            "buddy_playstation"
+          ],
+          "notes": [
+            "Family guide includes optional stick clicks/axes; their names do not prove a digital PSX controller has them. Extra pressure bytes need a separate LLAPI query."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 11,
+      "name": "PSX DUALSHOCK 2",
+      "source_kind": "llapi_family",
+      "cable_family_label": "PLAYSTATION",
+      "cable_groups": [
+        "psx"
+      ],
+      "auto_ids": [
+        121
+      ],
+      "buddy_layouts": [
+        {
+          "name": "playstation",
+          "source": "buddy_playstation"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "CRS",
+            "1": "CIR",
+            "2": "SQR",
+            "3": "TRI",
+            "4": "SEL",
+            "5": "STA",
+            "6": "L1",
+            "7": "R1",
+            "8": "L2",
+            "9": "R2",
+            "14": "L3",
+            "15": "R3"
+          },
+          "axes": {
+            "0": "LX",
+            "1": "LY",
+            "3": "RX",
+            "4": "RY"
+          },
+          "sources": [
+            "fw3_psx_ds2",
+            "buddy_playstation"
+          ],
+          "notes": [
+            "Family guide includes optional stick clicks/axes; their names do not prove a digital PSX controller has them. Extra pressure bytes need a separate LLAPI query."
+          ],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "CRS",
+            "1": "CIR",
+            "2": "SQR",
+            "3": "TRI",
+            "4": "SEL",
+            "5": "STA",
+            "6": "L1",
+            "7": "R1",
+            "8": "L2",
+            "9": "R2",
+            "14": "L3",
+            "15": "R3"
+          },
+          "axes": {
+            "0": "LX",
+            "1": "LY",
+            "3": "RX",
+            "4": "RY"
+          },
+          "sources": [
+            "fw3_psx_ds2",
+            "buddy_playstation"
+          ],
+          "notes": [
+            "Family guide includes optional stick clicks/axes; their names do not prove a digital PSX controller has them. Extra pressure bytes need a separate LLAPI query."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 12,
+      "name": "NINTENDO 64",
+      "source_kind": "llapi_family",
+      "cable_family_label": "NINTENDO64",
+      "cable_groups": [
+        "n64"
+      ],
+      "auto_ids": [
+        19
+      ],
+      "buddy_layouts": [
+        {
+          "name": "nintendo64",
+          "source": "buddy_nintendo64"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "2": "C-L",
+            "3": "C-D",
+            "4": "Z",
+            "5": "STA",
+            "6": "L",
+            "7": "R",
+            "8": "C-U",
+            "9": "C-R"
+          },
+          "axes": {
+            "0": "ST-X",
+            "1": "ST-Y"
+          },
+          "sources": [
+            "fw3_n64",
+            "buddy_nintendo64"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "2": "C-L",
+            "3": "C-D",
+            "4": "Z",
+            "5": "STA",
+            "6": "L",
+            "7": "R",
+            "8": "C-U",
+            "9": "C-R"
+          },
+          "axes": {
+            "0": "ST-X",
+            "1": "ST-Y"
+          },
+          "sources": [
+            "fw3_n64",
+            "buddy_nintendo64"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 13,
+      "name": "GAMECUBE",
+      "source_kind": "llapi_family",
+      "cable_family_label": "GAMECUBE",
+      "cable_groups": [
+        "gamecube"
+      ],
+      "auto_ids": [
+        9
+      ],
+      "buddy_layouts": [
+        {
+          "name": "gamecube",
+          "source": "buddy_gamecube"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "2": "Y",
+            "3": "X",
+            "4": "Z",
+            "5": "STA"
+          },
+          "axes": {
+            "0": "LX",
+            "1": "LY",
+            "2": "LT",
+            "3": "CX",
+            "4": "CY",
+            "5": "RT"
+          },
+          "sources": [
+            "fw3_gc",
+            "vendor_map",
+            "padforge"
+          ],
+          "notes": [
+            "The old RetroArch file binds shoulders to axes6/7; vendor protocol table and PadForge instead identify Z/Rz (2/5). Retain as documented, hardware pending."
+          ],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "2": "Y",
+            "3": "X",
+            "4": "Z",
+            "5": "STA",
+            "6": "L-C",
+            "7": "R-C"
+          },
+          "axes": {
+            "0": "LX",
+            "1": "LY",
+            "2": "LT",
+            "3": "CX",
+            "4": "CY",
+            "5": "RT"
+          },
+          "sources": [
+            "buddy_gamecube",
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 14,
+      "name": "PCE / TG16 2BTN",
+      "source_kind": "llapi_family",
+      "cable_family_label": "TG16 / PC ENGINE",
+      "cable_groups": [
+        "tg16",
+        "pce"
+      ],
+      "auto_ids": [
+        23
+      ],
+      "buddy_layouts": [
+        {
+          "name": "tg16",
+          "source": "buddy_tg16"
+        },
+        {
+          "name": "turbografix16",
+          "source": "buddy_turbografix16"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "II",
+            "1": "I",
+            "4": "SEL",
+            "5": "RUN"
+          },
+          "axes": {},
+          "sources": [
+            "fw3_tg16",
+            "buddy_tg16",
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "II",
+            "1": "I",
+            "4": "SEL",
+            "5": "RUN"
+          },
+          "axes": {},
+          "sources": [
+            "fw3_tg16",
+            "buddy_tg16",
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 15,
+      "name": "PCE / TG16 6BTN",
+      "source_kind": "llapi_family",
+      "cable_family_label": "TG16 / PC ENGINE",
+      "cable_groups": [
+        "tg16",
+        "pce"
+      ],
+      "auto_ids": [
+        54
+      ],
+      "buddy_layouts": [
+        {
+          "name": "pce",
+          "source": "buddy_pce"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "II",
+            "1": "I",
+            "2": "V",
+            "3": "VI",
+            "4": "SEL",
+            "5": "RUN",
+            "6": "IV",
+            "7": "III"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "II",
+            "1": "I",
+            "2": "V",
+            "3": "IV",
+            "4": "SEL",
+            "5": "RUN",
+            "6": "III",
+            "7": "VI"
+          },
+          "axes": {},
+          "sources": [
+            "buddy_pce"
+          ],
+          "notes": [
+            "Avenue Pad/global-table layout differs from DeviceBuddy PCE; the 3.x/4.x selector selects these stated references, not a measured firmware capability."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 16,
+      "name": "NEO GEO",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB15 RETRO",
+      "cable_groups": [
+        "db15_retro"
+      ],
+      "auto_ids": [
+        49
+      ],
+      "buddy_layouts": [
+        {
+          "name": "neogeo",
+          "source": "buddy_neogeo"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "A",
+            "1": "C",
+            "2": "D",
+            "3": "B",
+            "4": "SEL",
+            "5": "STA"
+          },
+          "axes": {},
+          "sources": [
+            "fw3_neo"
+          ],
+          "notes": [
+            "Vendor global table uses A/B/C/D sequentially; this reference is the explicit vendor-linked3.24 file."
+          ],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "4": "SEL",
+            "5": "STA"
+          },
+          "axes": {},
+          "sources": [
+            "buddy_neogeo",
+            "vendor_map"
+          ],
+          "notes": [
+            "DeviceBuddy leaves face buttons unlabeled and the global table disagrees with3.24; face names remain raw until physically verified."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 17,
+      "name": "JAGUAR",
+      "source_kind": "llapi_family",
+      "cable_family_label": "JAGUAR",
+      "cable_groups": [
+        "jaguar"
+      ],
+      "auto_ids": [
+        11
+      ],
+      "buddy_layouts": [
+        {
+          "name": "jaguar",
+          "source": "buddy_jaguar"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "C",
+            "1": "B",
+            "4": "OPT",
+            "5": "PAU",
+            "7": "A",
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "*",
+            "18": "0",
+            "19": "#"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "shared_profiles",
+            "buddy_jaguar"
+          ],
+          "notes": [
+            "The3.24 autoconfig has conflicting A/C and Option/Pause labels. This map follows the current vendor table and published shared-core profile."
+          ],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "C",
+            "1": "B",
+            "4": "OPT",
+            "5": "PAU",
+            "7": "A",
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "*",
+            "18": "0",
+            "19": "#"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "shared_profiles",
+            "buddy_jaguar"
+          ],
+          "notes": [
+            "The3.24 autoconfig has conflicting A/C and Option/Pause labels. This map follows the current vendor table and published shared-core profile."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 18,
+      "name": "COLECOVISION",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        1
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "LFT",
+            "1": "RGT",
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "*",
+            "18": "0",
+            "19": "#"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "shared_profiles"
+          ],
+          "notes": [
+            "Use current shared keypad order. Old3.24 autoconfig contains malformed duplicate assignments and a different keypad order."
+          ],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "LFT",
+            "1": "RGT",
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "*",
+            "18": "0",
+            "19": "#"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "shared_profiles"
+          ],
+          "notes": [
+            "Use current shared keypad order. Old3.24 autoconfig contains malformed duplicate assignments and a different keypad order."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 19,
+      "name": "COLECO SAC",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        34
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "YEL",
+            "1": "RED",
+            "2": "PUR",
+            "3": "BLU",
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "*",
+            "18": "0",
+            "19": "#"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "shared_profiles"
+          ],
+          "notes": [
+            "SAC spinner/rotary byte association is not established by this table; no spinner label is invented."
+          ],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "YEL",
+            "1": "RED",
+            "2": "PUR",
+            "3": "BLU",
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "*",
+            "18": "0",
+            "19": "#"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "shared_profiles"
+          ],
+          "notes": [
+            "SAC spinner/rotary byte association is not established by this table; no spinner label is invented."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 20,
+      "name": "INTELLIVISION",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        14
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "BTL",
+            "1": "TOP",
+            "2": "BTR",
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "CLR",
+            "18": "0",
+            "19": "ENT"
+          },
+          "axes": {
+            "0": "DS-X",
+            "1": "DS-Y"
+          },
+          "sources": [
+            "vendor_map",
+            "shared_profiles"
+          ],
+          "notes": [
+            "Analog orientation and sixteen-position disc behavior remain hardware-pending."
+          ],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "BTL",
+            "1": "TOP",
+            "2": "BTR",
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "CLR",
+            "18": "0",
+            "19": "ENT"
+          },
+          "axes": {
+            "0": "DS-X",
+            "1": "DS-Y"
+          },
+          "sources": [
+            "vendor_map",
+            "shared_profiles"
+          ],
+          "notes": [
+            "Analog orientation and sixteen-position disc behavior remain hardware-pending."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 21,
+      "name": "ATARI 5200",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB15 RETRO",
+      "cable_groups": [
+        "db15_retro"
+      ],
+      "auto_ids": [
+        6
+      ],
+      "buddy_layouts": [
+        {
+          "name": "atari5200",
+          "source": "buddy_atari5200"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "TOP",
+            "1": "BTM",
+            "2": "RST",
+            "4": "STA",
+            "5": "PAU",
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "*",
+            "18": "0",
+            "19": "#"
+          },
+          "axes": {
+            "0": "ST-X",
+            "1": "ST-Y"
+          },
+          "sources": [
+            "vendor_map",
+            "shared_profiles"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "F1",
+            "1": "F2",
+            "2": "RST",
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "*",
+            "18": "0",
+            "19": "#"
+          },
+          "axes": {},
+          "sources": [
+            "buddy_atari5200",
+            "vendor_map"
+          ],
+          "notes": [
+            "DeviceBuddy reverses Start/Pause and X/Y relative to the global table/shared core. Those conflicting fields deliberately remain RAW in this 4.x reference."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 22,
+      "name": "ATARI 7800",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        4
+      ],
+      "buddy_layouts": [
+        {
+          "name": "atari7800",
+          "source": "buddy_atari7800"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "LFT",
+            "1": "RGT"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "shared_profiles",
+            "buddy_atari7800"
+          ],
+          "notes": [
+            "No third button is claimed for the original7800 pad; Flashback variants retain their actual ID."
+          ],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "LFT",
+            "1": "RGT"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "shared_profiles",
+            "buddy_atari7800"
+          ],
+          "notes": [
+            "No third button is claimed for the original7800 pad; Flashback variants retain their actual ID."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 23,
+      "name": "ATARI KEYPAD",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        43
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "K10",
+            "18": "K11",
+            "19": "K12"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "shared_profiles"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "8": "1",
+            "9": "2",
+            "10": "3",
+            "11": "4",
+            "12": "5",
+            "13": "6",
+            "14": "7",
+            "15": "8",
+            "16": "9",
+            "17": "K10",
+            "18": "K11",
+            "19": "K12"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "shared_profiles"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 24,
+      "name": "ATARI 2600",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [],
+      "buddy_layouts": [
+        {
+          "name": "atari2600",
+          "source": "buddy_atari2600"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "FIR"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "fw3_atari",
+            "buddy_atari2600"
+          ],
+          "notes": [
+            "Manual only. ID0 is not accepted as a controller by this LLAPI transport."
+          ],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "FIR"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map",
+            "fw3_atari",
+            "buddy_atari2600"
+          ],
+          "notes": [
+            "Manual only. ID0 is not accepted as a controller by this LLAPI transport."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 25,
+      "name": "GX4000",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        2
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 26,
+      "name": "AMIGA CD32",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        24
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "RED",
+            "1": "BLU",
+            "2": "GRN",
+            "3": "YEL",
+            "5": "PLY",
+            "6": "L",
+            "7": "R"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "RED",
+            "1": "BLU",
+            "2": "GRN",
+            "3": "YEL",
+            "5": "PLY",
+            "6": "L",
+            "7": "R"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 27,
+      "name": "3DO",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        25
+      ],
+      "buddy_layouts": [
+        {
+          "name": "3do",
+          "source": "buddy_3do"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "4": "X",
+            "5": "P",
+            "7": "C",
+            "8": "L",
+            "9": "R"
+          },
+          "axes": {},
+          "sources": [
+            "fw3_three_do",
+            "buddy_3do",
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "4": "X",
+            "5": "P",
+            "7": "C",
+            "8": "L",
+            "9": "R"
+          },
+          "axes": {},
+          "sources": [
+            "fw3_three_do",
+            "buddy_3do",
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 28,
+      "name": "PC-FX",
+      "source_kind": "llapi_family",
+      "cable_family_label": "PC-FX HANDMADE",
+      "cable_groups": [
+        "pcfx"
+      ],
+      "auto_ids": [
+        26
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "II",
+            "1": "I",
+            "2": "V",
+            "3": "VI",
+            "4": "SEL",
+            "5": "RUN",
+            "6": "IV",
+            "7": "III"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "II",
+            "1": "I",
+            "2": "V",
+            "3": "VI",
+            "4": "SEL",
+            "5": "RUN",
+            "6": "IV",
+            "7": "III"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 29,
+      "name": "DREAMCAST",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DREAMCAST",
+      "cable_groups": [
+        "dreamcast"
+      ],
+      "auto_ids": [
+        15,
+        16
+      ],
+      "buddy_layouts": [
+        {
+          "name": "dreamcast",
+          "source": "buddy_dreamcast"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "2": "X",
+            "3": "Y",
+            "5": "STA"
+          },
+          "axes": {
+            "0": "ST-X",
+            "1": "ST-Y",
+            "2": "LT",
+            "5": "RT"
+          },
+          "sources": [
+            "fw3_dc_pad"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "2": "X",
+            "3": "Y",
+            "5": "STA",
+            "6": "L-C",
+            "7": "R-C"
+          },
+          "axes": {
+            "0": "ST-X",
+            "1": "ST-Y",
+            "2": "LT",
+            "5": "RT"
+          },
+          "sources": [
+            "buddy_dreamcast",
+            "padforge"
+          ],
+          "notes": [
+            "Vendor global table has different face names. This selectable reference follows DeviceBuddy and PadForge. Third-party Dreamcast controller support is not promised."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 30,
+      "name": "WII CLASSIC",
+      "source_kind": "llapi_family",
+      "cable_family_label": "WII ACCESSORY",
+      "cable_groups": [
+        "wii"
+      ],
+      "auto_ids": [
+        31
+      ],
+      "buddy_layouts": [
+        {
+          "name": "wiicontroller",
+          "source": "buddy_wiicontroller"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "2": "Y",
+            "3": "X",
+            "4": "-",
+            "5": "+",
+            "6": "L",
+            "7": "R",
+            "8": "ZL",
+            "9": "ZR"
+          },
+          "axes": {
+            "0": "LX",
+            "1": "LY",
+            "2": "LT",
+            "3": "RX",
+            "4": "RY",
+            "5": "RT"
+          },
+          "sources": [
+            "fw3_wii_classic",
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "2": "Y",
+            "3": "X",
+            "4": "-",
+            "5": "+",
+            "6": "L",
+            "7": "R",
+            "8": "ZL",
+            "9": "ZR",
+            "18": "HOM"
+          },
+          "axes": {
+            "0": "LX",
+            "1": "LY",
+            "2": "LT",
+            "3": "RX",
+            "4": "RY",
+            "5": "RT"
+          },
+          "sources": [
+            "buddy_wiicontroller",
+            "vendor_map"
+          ],
+          "notes": [
+            "The template L3/R3 entries were excluded: they are not physical Classic Controller controls."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 31,
+      "name": "NEGCON",
+      "source_kind": "llapi_family",
+      "cable_family_label": "PLAYSTATION",
+      "cable_groups": [
+        "psx"
+      ],
+      "auto_ids": [
+        51
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 32,
+      "name": "VIRTUAL BOY",
+      "source_kind": "llapi_family",
+      "cable_family_label": "VIRTUAL BOY",
+      "cable_groups": [
+        "virtual_boy"
+      ],
+      "auto_ids": [
+        29
+      ],
+      "buddy_layouts": [
+        {
+          "name": "virtualboy",
+          "source": "buddy_virtualboy"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "2": "RLF",
+            "3": "RDN",
+            "4": "SEL",
+            "5": "STA",
+            "6": "L",
+            "7": "R",
+            "8": "RUP",
+            "9": "RRT"
+          },
+          "axes": {},
+          "sources": [
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "2": "RLF",
+            "3": "RDN",
+            "4": "STA",
+            "5": "SEL",
+            "6": "L",
+            "7": "R",
+            "8": "RUP",
+            "9": "RRT"
+          },
+          "axes": {},
+          "sources": [
+            "buddy_virtualboy"
+          ],
+          "notes": [
+            "DeviceBuddy reverses Select/Start relative to the vendor global table. Confirm the selected reference on hardware."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 33,
+      "name": "VECTREX",
+      "source_kind": "llapi_family",
+      "cable_family_label": "VECTREX",
+      "cable_groups": [
+        "vectrex"
+      ],
+      "auto_ids": [
+        5
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 34,
+      "name": "PIPPIN ATMARK",
+      "source_kind": "llapi_family",
+      "cable_family_label": "PIPPIN ATMARK",
+      "cable_groups": [
+        "pippin"
+      ],
+      "auto_ids": [
+        10
+      ],
+      "buddy_layouts": [
+        {
+          "name": "pippin",
+          "source": "buddy_pippin"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "RED",
+            "1": "GRN",
+            "2": "YEL",
+            "3": "BLU",
+            "4": "SQR",
+            "5": "DIA",
+            "6": "L-C",
+            "7": "R-C",
+            "18": "CIR"
+          },
+          "axes": {
+            "0": "BL-X",
+            "1": "BL-Y"
+          },
+          "sources": [
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "RED",
+            "1": "GRN",
+            "2": "YEL",
+            "3": "BLU",
+            "4": "SQR",
+            "5": "DIA",
+            "6": "L-C",
+            "7": "R-C",
+            "18": "CIR"
+          },
+          "axes": {
+            "0": "BL-X",
+            "1": "BL-Y"
+          },
+          "sources": [
+            "buddy_pippin",
+            "vendor_map"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 35,
+      "name": "PC GAMEPORT",
+      "source_kind": "llapi_family",
+      "cable_family_label": "GAMEPORT DB15",
+      "cable_groups": [
+        "gameport"
+      ],
+      "auto_ids": [
+        46
+      ],
+      "buddy_layouts": [
+        {
+          "name": "gameport",
+          "source": "buddy_gameport"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "1",
+            "1": "2",
+            "2": "3",
+            "3": "4"
+          },
+          "axes": {
+            "0": "J1-X",
+            "1": "J1-Y",
+            "3": "J2-X",
+            "4": "J2-Y"
+          },
+          "sources": [
+            "buddy_gameport"
+          ],
+          "notes": [
+            "Analog gameport only. Gravis/Sidewinder/Hammerhead protocols require separately documented old firmware and are not inferred from this guide."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 36,
+      "name": "WII NUNCHUK",
+      "source_kind": "llapi_family",
+      "cable_family_label": "WII ACCESSORY",
+      "cable_groups": [
+        "wii"
+      ],
+      "auto_ids": [
+        13
+      ],
+      "buddy_layouts": [
+        {
+          "name": "nunchuck",
+          "source": "buddy_nunchuck"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "Z",
+            "1": "C"
+          },
+          "axes": {
+            "0": "ST-X",
+            "1": "ST-Y"
+          },
+          "sources": [
+            "vendor_map"
+          ],
+          "notes": [
+            "Accelerometer values are split across report fields; no recombined physical acceleration is claimed."
+          ],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "Z",
+            "1": "C"
+          },
+          "axes": {
+            "0": "ST-Y",
+            "1": "ST-X"
+          },
+          "sources": [
+            "buddy_nunchuck"
+          ],
+          "notes": [
+            "The 4.x reference follows DeviceBuddy X/Y order. Accelerometer fields remain raw."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 37,
+      "name": "ATARI PADDLES",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        41
+      ],
+      "buddy_layouts": [
+        {
+          "name": "ataripaddles",
+          "source": "buddy_ataripaddles"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {
+            "0": "P1",
+            "1": "P2"
+          },
+          "axes": {
+            "6": "PD-2",
+            "7": "PD-1"
+          },
+          "sources": [
+            "vendor_map",
+            "buddy_ataripaddles"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "P1",
+            "1": "P2"
+          },
+          "axes": {
+            "6": "PD-2",
+            "7": "PD-1"
+          },
+          "sources": [
+            "vendor_map",
+            "buddy_ataripaddles"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 38,
+      "name": "GEMINI PADDLES",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        61
+      ],
+      "buddy_layouts": [
+        {
+          "name": "geminipaddle",
+          "source": "buddy_geminipaddle"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "FIR"
+          },
+          "axes": {
+            "6": "DIAL"
+          },
+          "sources": [
+            "buddy_geminipaddle"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 39,
+      "name": "SMS PADDLE",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        7
+      ],
+      "buddy_layouts": [
+        {
+          "name": "hpd",
+          "source": "buddy_hpd"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "FIR"
+          },
+          "axes": {
+            "7": "DIAL"
+          },
+          "sources": [
+            "buddy_hpd"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 40,
+      "name": "ARKANOID / VAUS",
+      "source_kind": "llapi_family",
+      "cable_family_label": "NES / FAMICOM FAMILY",
+      "cable_groups": [
+        "nes",
+        "db15_retro"
+      ],
+      "auto_ids": [
+        30,
+        53
+      ],
+      "buddy_layouts": [
+        {
+          "name": "vaus",
+          "source": "buddy_vaus"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "FIR"
+          },
+          "axes": {
+            "7": "DIAL"
+          },
+          "sources": [
+            "buddy_vaus"
+          ],
+          "notes": [
+            "NES and Famicom connectors are different; this is a shared paddle presentation, not cable detection."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 41,
+      "name": "BALLY ASTROCADE",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        42
+      ],
+      "buddy_layouts": [
+        {
+          "name": "bally",
+          "source": "buddy_bally"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "FIR"
+          },
+          "axes": {
+            "7": "DIAL"
+          },
+          "sources": [
+            "buddy_bally"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 42,
+      "name": "XE-1 AP",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [
+        78
+      ],
+      "buddy_layouts": [
+        {
+          "name": "xe1",
+          "source": "buddy_xe1"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "B",
+            "1": "A",
+            "4": "SEL",
+            "5": "STA"
+          },
+          "axes": {
+            "0": "ST-X",
+            "1": "ST-Y"
+          },
+          "sources": [
+            "buddy_xe1",
+            "padforge"
+          ],
+          "notes": [
+            "Only the corroborated named subset is used; template shoulder/extra-axis entries stay raw."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 43,
+      "name": "FM TOWNS",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [],
+      "buddy_layouts": [
+        {
+          "name": "towns",
+          "source": "buddy_towns"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "4": "SEL",
+            "5": "STA"
+          },
+          "axes": {},
+          "sources": [
+            "buddy_towns"
+          ],
+          "notes": [
+            "Manual only: rawID66 is firmware-dependent and remains unknown in Auto."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 44,
+      "name": "PHILIPS CD-I",
+      "source_kind": "llapi_family",
+      "cable_family_label": "CD-I / SPECIAL ADAPTER",
+      "cable_groups": [],
+      "auto_ids": [
+        33
+      ],
+      "buddy_layouts": [
+        {
+          "name": "cdi",
+          "source": "buddy_cdi"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "1",
+            "1": "2",
+            "2": "3"
+          },
+          "axes": {},
+          "sources": [
+            "buddy_cdi"
+          ],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 45,
+      "name": "DC MARACAS",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DREAMCAST",
+      "cable_groups": [
+        "dreamcast"
+      ],
+      "auto_ids": [
+        74
+      ],
+      "buddy_layouts": [
+        {
+          "name": "CD_MARACA",
+          "source": "buddy_cd_maraca"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {
+            "0": "A",
+            "1": "B",
+            "2": "X",
+            "3": "Y",
+            "5": "STA"
+          },
+          "axes": {
+            "0": "ST-X",
+            "1": "ST-Y"
+          },
+          "sources": [
+            "buddy_cd_maraca"
+          ],
+          "notes": [
+            "Template associations only; these labels do not establish measured maraca positions, shaking or complete accessory support."
+          ],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 46,
+      "name": "DC TWIN STICK",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DREAMCAST",
+      "cable_groups": [
+        "dreamcast"
+      ],
+      "auto_ids": [
+        35
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 47,
+      "name": "DC FISHING ROD",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DREAMCAST",
+      "cable_groups": [
+        "dreamcast"
+      ],
+      "auto_ids": [
+        73
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 48,
+      "name": "GAMECUBE WHEEL",
+      "source_kind": "llapi_family",
+      "cable_family_label": "GAMECUBE",
+      "cable_groups": [
+        "gamecube"
+      ],
+      "auto_ids": [
+        18
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 49,
+      "name": "JOGCON",
+      "source_kind": "llapi_family",
+      "cable_family_label": "PLAYSTATION",
+      "cable_groups": [
+        "psx"
+      ],
+      "auto_ids": [
+        127
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 50,
+      "name": "LIGHT GUN",
+      "source_kind": "llapi_family",
+      "cable_family_label": "LIGHT GUN CABLE FAMILY",
+      "cable_groups": [
+        "snes",
+        "nes",
+        "dreamcast",
+        "psx",
+        "saturn"
+      ],
+      "auto_ids": [
+        28,
+        57,
+        58,
+        59,
+        60
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 51,
+      "name": "POWER PAD / FC",
+      "source_kind": "llapi_family",
+      "cable_family_label": "NES / FAMICOM FAMILY",
+      "cable_groups": [
+        "nes",
+        "db15_retro"
+      ],
+      "auto_ids": [
+        36,
+        63
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 52,
+      "name": "WII GUITAR",
+      "source_kind": "llapi_family",
+      "cable_family_label": "WII ACCESSORY",
+      "cable_groups": [
+        "wii"
+      ],
+      "auto_ids": [
+        67
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 53,
+      "name": "WII DRUMS",
+      "source_kind": "llapi_family",
+      "cable_family_label": "WII ACCESSORY",
+      "cable_groups": [
+        "wii"
+      ],
+      "auto_ids": [
+        55
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 54,
+      "name": "DJ HERO",
+      "source_kind": "llapi_family",
+      "cable_family_label": "WII ACCESSORY",
+      "cable_groups": [
+        "wii"
+      ],
+      "auto_ids": [
+        68
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 55,
+      "name": "UDRAW TABLET",
+      "source_kind": "llapi_family",
+      "cable_family_label": "WII ACCESSORY",
+      "cable_groups": [
+        "wii"
+      ],
+      "auto_ids": [
+        69
+      ],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 56,
+      "name": "ATARI DRIVING",
+      "source_kind": "llapi_family",
+      "cable_family_label": "DB9 RETRO",
+      "cable_groups": [
+        "db9"
+      ],
+      "auto_ids": [],
+      "buddy_layouts": [],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "mapping_status": "raw_only_no_verified_associations"
+    },
+    {
+      "guide_id": 57,
+      "name": "USB PLAYSTATION4",
+      "source_kind": "usb_manual",
+      "cable_family_label": "USB DIRECT / MANUAL",
+      "cable_groups": [],
+      "auto_ids": [],
+      "buddy_layouts": [
+        {
+          "name": "playstation4",
+          "source": "buddy_playstation4"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "usb_normalized_contract": {
+        "source": "core_usb_contract",
+        "hardware_identity": "manual_only",
+        "notes": [
+          "These are logical labels after the user maps inputs in MiSTer Main. They are not raw HID report offsets.",
+          "Only face names specialize the common Main roles. Other role labels remain logical assignments, including roles absent on the original physical controller."
+        ],
+        "buttons": {
+          "4": "CRS",
+          "5": "CIR",
+          "6": "SQR",
+          "7": "TRI"
+        },
+        "axes": {}
+      },
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 58,
+      "name": "USB PLAYSTATION5",
+      "source_kind": "usb_manual",
+      "cable_family_label": "USB DIRECT / MANUAL",
+      "cable_groups": [],
+      "auto_ids": [],
+      "buddy_layouts": [
+        {
+          "name": "playstation5",
+          "source": "buddy_playstation5"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "usb_normalized_contract": {
+        "source": "core_usb_contract",
+        "hardware_identity": "manual_only",
+        "notes": [
+          "These are logical labels after the user maps inputs in MiSTer Main. They are not raw HID report offsets.",
+          "Only face names specialize the common Main roles. Other role labels remain logical assignments, including roles absent on the original physical controller."
+        ],
+        "buttons": {
+          "4": "CRS",
+          "5": "CIR",
+          "6": "SQR",
+          "7": "TRI"
+        },
+        "axes": {}
+      },
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 59,
+      "name": "USB XBOX OG",
+      "source_kind": "usb_manual",
+      "cable_family_label": "USB DIRECT / MANUAL",
+      "cable_groups": [],
+      "auto_ids": [],
+      "buddy_layouts": [
+        {
+          "name": "xboxog",
+          "source": "buddy_xboxog"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "usb_normalized_contract": {
+        "source": "core_usb_contract",
+        "hardware_identity": "manual_only",
+        "notes": [
+          "These are logical labels after the user maps inputs in MiSTer Main. They are not raw HID report offsets.",
+          "Only face names specialize the common Main roles. Other role labels remain logical assignments, including roles absent on the original physical controller."
+        ],
+        "buttons": {
+          "4": "A",
+          "5": "B",
+          "6": "X",
+          "7": "Y"
+        },
+        "axes": {}
+      },
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 60,
+      "name": "USB XBOX 360",
+      "source_kind": "usb_manual",
+      "cable_family_label": "USB DIRECT / MANUAL",
+      "cable_groups": [],
+      "auto_ids": [],
+      "buddy_layouts": [
+        {
+          "name": "xbox360",
+          "source": "buddy_xbox360"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "usb_normalized_contract": {
+        "source": "core_usb_contract",
+        "hardware_identity": "manual_only",
+        "notes": [
+          "These are logical labels after the user maps inputs in MiSTer Main. They are not raw HID report offsets.",
+          "Only face names specialize the common Main roles. Other role labels remain logical assignments, including roles absent on the original physical controller."
+        ],
+        "buttons": {
+          "4": "A",
+          "5": "B",
+          "6": "X",
+          "7": "Y"
+        },
+        "axes": {}
+      },
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 61,
+      "name": "USB XBOX ONE",
+      "source_kind": "usb_manual",
+      "cable_family_label": "USB DIRECT / MANUAL",
+      "cable_groups": [],
+      "auto_ids": [],
+      "buddy_layouts": [
+        {
+          "name": "xboxone",
+          "source": "buddy_xboxone"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "usb_normalized_contract": {
+        "source": "core_usb_contract",
+        "hardware_identity": "manual_only",
+        "notes": [
+          "These are logical labels after the user maps inputs in MiSTer Main. They are not raw HID report offsets.",
+          "Only face names specialize the common Main roles. Other role labels remain logical assignments, including roles absent on the original physical controller."
+        ],
+        "buttons": {
+          "4": "A",
+          "5": "B",
+          "6": "X",
+          "7": "Y"
+        },
+        "axes": {}
+      },
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 62,
+      "name": "USB SWITCH",
+      "source_kind": "usb_manual",
+      "cable_family_label": "USB DIRECT / MANUAL",
+      "cable_groups": [],
+      "auto_ids": [],
+      "buddy_layouts": [
+        {
+          "name": "switch",
+          "source": "buddy_switch"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "usb_normalized_contract": {
+        "source": "core_usb_contract",
+        "hardware_identity": "manual_only",
+        "notes": [
+          "These are logical labels after the user maps inputs in MiSTer Main. They are not raw HID report offsets.",
+          "Only face names specialize the common Main roles. Other role labels remain logical assignments, including roles absent on the original physical controller."
+        ],
+        "buttons": {
+          "4": "B",
+          "5": "A",
+          "6": "Y",
+          "7": "X"
+        },
+        "axes": {}
+      },
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    },
+    {
+      "guide_id": 63,
+      "name": "USB MF GAMECUBE",
+      "source_kind": "usb_manual",
+      "cable_family_label": "USB DIRECT / MANUAL",
+      "cable_groups": [],
+      "auto_ids": [],
+      "buddy_layouts": [
+        {
+          "name": "MF-gamecube",
+          "source": "buddy_mf_gamecube"
+        }
+      ],
+      "llapi_default_maps": {
+        "3": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        },
+        "4": {
+          "buttons": {},
+          "axes": {},
+          "sources": [],
+          "notes": [],
+          "hardware_tested": false
+        }
+      },
+      "hardware_tested": false,
+      "usb_normalized_contract": {
+        "source": "core_usb_contract",
+        "hardware_identity": "manual_only",
+        "notes": [
+          "These are logical labels after the user maps inputs in MiSTer Main. They are not raw HID report offsets.",
+          "Only face names specialize the common Main roles. Other role labels remain logical assignments, including roles absent on the original physical controller.",
+          "MF-GameCube face convention is explicitly South=A, East=X, West=B, North=Y; set those logical roles in Main. It is not inferred from the DeviceBuddy native USB report offsets."
+        ],
+        "buttons": {
+          "4": "A",
+          "5": "X",
+          "6": "B",
+          "7": "Y"
+        },
+        "axes": {}
+      },
+      "mapping_status": "documented_reference_or_manual_usb_contract"
+    }
+  ],
+  "unassigned_auto_variants": [
+    {
+      "ids": [
+        12,
+        66
+      ],
+      "reason": "Firmware-dependent identity; manual family selection available but Auto remains RAW."
+    },
+    {
+      "ids": [
+        0,
+        255
+      ],
+      "reason": "Invalid/searching in this transport; never auto-identify Atari2600."
+    },
+    {
+      "ids": [
+        32,
+        37,
+        38,
+        39,
+        40,
+        44,
+        45,
+        48,
+        50,
+        52,
+        56,
+        62,
+        64,
+        70,
+        71,
+        72,
+        75,
+        77,
+        79,
+        83
+      ],
+      "reason": "Raw identity is named, but the nearest visual guide must not imply an unverified variant button map."
+    }
+  ],
+  "buddy_scope_notes": [
+    "All40 layout filenames in the pinned DeviceBuddy controllers directory are represented as references; alternate/incomplete templates do not create extra wire protocols.",
+    "No native USB HID parser is imported. Modern USB families use the explicitly defined MiSTer Main button-role contract.",
+    "The PS5 template assigns two face labels to the same bit; Xbox and MF-GameCube files contain format-specific or malformed fields. They are not authoritative normalized-USB maps.",
+    "DeviceBuddy hat rotations are not imported. LLAPI hat decoding remains the unchanged transport behavior.",
+    "Keypad/SNESNTT profiles use the current vendor table and existing shared-core contract, including explicit partial/conflicting cases."
+  ],
+  "llapi_decoded_directions": {
+    "buttons": {
+      "24": "RGT",
+      "25": "LFT",
+      "26": "DWN",
+      "27": "UP"
+    },
+    "sources": [
+      "vendor_llapi"
+    ],
+    "notes": [
+      "Generated by the unchanged LLAPI driver from its HAT byte; these are transport semantics independent of the selected family."
+    ]
+  },
+  "usb_main_contract": {
+    "buttons": {
+      "0": "RGT",
+      "1": "LFT",
+      "2": "DWN",
+      "3": "UP",
+      "4": "STH",
+      "5": "EST",
+      "6": "WST",
+      "7": "NTH",
+      "8": "L1",
+      "9": "R1",
+      "10": "SEL",
+      "11": "STA",
+      "12": "L3",
+      "13": "R3",
+      "14": "L2",
+      "15": "R2"
+    },
+    "axes": {
+      "0": "LX",
+      "1": "LY",
+      "2": "LT",
+      "3": "RX",
+      "4": "RY",
+      "5": "RT",
+      "6": "PADL",
+      "7": "SPIN"
+    },
+    "sources": [
+      "mister_main",
+      "core_usb_contract"
+    ],
+    "notes": [
+      "Logical roles require the user to configure Define joystick buttons in MiSTer Main in this core J1 order. They do not identify a USB HID model, its report format, physical connector, or supported controls.",
+      "Axis8 is deliberately N/A because the Main ABI does not provide a separate physical HAT here."
+    ]
+  }
+}
