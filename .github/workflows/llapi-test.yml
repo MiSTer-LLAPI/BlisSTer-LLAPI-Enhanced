@@ -2,7 +2,7 @@ name: LLAPI Tool core
 
 on:
   push:
-    branches: [main, feature/llapi-test-core, llapi-tool]
+    branches: [main, feature/llapi-test-core, llapi-tool, feature/llapi-13-experimental, llapi-13-experimental]
     paths: ['Utilities/LLAPI-Tool/**', 'rtl/**', 'tests/**', '.github/workflows/llapi-test.yml']
   pull_request:
     paths: ['Utilities/LLAPI-Tool/**', 'rtl/**', 'tests/**', '.github/workflows/llapi-test.yml']
@@ -37,6 +37,11 @@ jobs:
           set -o pipefail
           mkdir -p artifacts/simulation
           bash tests/run.sh 2>&1 | tee artifacts/simulation/enhanced-regression.log
+      - name: Experimental Enhanced 1.3 regression
+        shell: bash
+        run: |
+          set -o pipefail
+          bash tests/run_v13.sh 2>&1 | tee artifacts/simulation/enhanced-v13-regression.log
       - name: Standalone diagnostic tests and raster
         shell: bash
         run: |
