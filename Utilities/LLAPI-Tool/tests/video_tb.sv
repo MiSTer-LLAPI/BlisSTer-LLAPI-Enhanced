@@ -1,0 +1,204 @@
+// Copyright 2026 Ricardo Saraiva aka RickDangerous (UltimateMiSTer.com)
+// SPDX-License-Identifier: MIT
+`timescale 1ns/1ps
+module video_tb;
+    reg clk=0;
+    always #10 clk=~clk;
+    reg reset=1;
+    reg [1:0] enabled=3,valid=3,report_seen=3,interval_valid=3;
+    // The Legacy fixture on P2 has no valid modes snapshot.
+    reg [1:0] fault_seen=0,modes_valid=1;
+    reg [1:0] source_usb=0,usb_osd_paused=0,id_legacy=0;
+    reg [1:0] usb_motors=0;
+    reg [1:0][1:0] firmware_map=0;
+    wire [1:0][191:0] cable_name;
+    wire [1:0][767:0] button_labels;
+    wire [1:0][287:0] axis_labels;
+    wire [1:0] mapping_known;
+    llapi_controller_map map0 (
+        .effective_profile(6'd3),.firmware_map(firmware_map[0]),.input_source(2'd0),
+        .button_index(5'd0),.axis_index(4'd0),.button_label(),.axis_label(),
+        .button_labels(button_labels[0]),.axis_labels(axis_labels[0]),
+        .cable_name(cable_name[0]),.mapping_known(mapping_known[0]),
+        .button_known(),.axis_known(),.source_kind()
+    );
+    llapi_controller_map map1 (
+        .effective_profile(source_usb[1]?6'd58:6'd12),.firmware_map(firmware_map[1]),
+        .input_source(source_usb[1]?2'd1:2'd0),
+        .button_index(5'd0),.axis_index(4'd0),.button_label(),.axis_label(),
+        .button_labels(button_labels[1]),.axis_labels(axis_labels[1]),
+        .cable_name(cable_name[1]),.mapping_known(mapping_known[1]),
+        .button_known(),.axis_known(),.source_kind()
+    );
+    reg [1:0][7:0] controller_type=0,modes=0;
+    reg [1:0][191:0] controller_name=0;
+    reg [1:0][127:0] profile_name=0;
+    reg [1:0][127:0] guide_name=0;
+    reg [1:0] manual_selected=0,legacy_mode=2,immediate_mode=1;
+    reg [1:0] extended_ack_mode=1,switch_pending=0,sync_mode=0;
+    reg osd_suspends=0;
+    reg [1:0][3:0] layout_kind=0;
+    reg [1:0][31:0] buttons=0;
+    reg [1:0][71:0] analog=0;
+    wire [1:0][71:0] adjusted_analog=analog;
+    reg [1:0][71:0] minimum_analog=0,maximum_analog=0;
+    reg [1:0] calibrated_mode=0,center_valid=0,range_valid=3;
+    reg [1:0][7:0] deadzone=0;
+    reg [1:0] invert_x=0,invert_y=0,swap_sticks=0;
+    reg [1:0][31:0] age_us=0,last_interval_us=0,max_interval_us=0;
+    reg [1:0][31:0] report_count=0,fault_count=0,timeout_count=0;
+    reg [1:0][31:0] rejected_count=0,receive_timeout_count=0,type_change_count=0;
+    reg [1:0][1:0] last_fault_reason=0;
+    reg [1:0] autofire_enabled=0,autofire_raw=0,autofire_armed=0;
+    reg [1:0] autofire_running=0,autofire_output=0;
+    reg [1:0][4:0] autofire_button=0;
+    reg [1:0][7:0] autofire_hz=0;
+    reg [1:0][31:0] autofire_count=0,input_press_count=0,input_interval_us=0;
+    reg [1:0] input_interval_valid=0;
+    reg [1:0] rumble_busy=0,rumble_active=0,rumble_stop_pending=0;
+    reg [1:0][3:0] rumble_result=0;
+    reg [1:0][7:0] rumble_error=0,rumble_duration=0,rumble_level=0;
+    reg [1:0][31:0] rumble_count=0;
+    wire ce_pixel,hsync,vsync,de,vblank,frame_start;
+    wire [7:0] red,green,blue;
+    llapi_test_video dut(.*);
+
+    integer x=0,y=0,frame=0,clocks=0,last_pixel_clock=-1;
+    integer active_pixels=0,hs_low=0,vs_low=0;
+    integer card_pixels=0,title_pixels=0,button_pixels=0,axis_pixels=0;
+    reg [63:0] left_hash=0,right_hash=0;
+    reg [63:0] baseline_left=0,baseline_right=0,changed_left=0;
+    reg [23:0] previous_rgb=0;
+    reg previous_hs=1,previous_vs=1,previous_de=0;
+    reg sample_pixel;
+    integer ppm=0;
+    string capture_path;
+
+    initial begin
+        controller_type[0]=27;controller_type[1]=19;
+        controller_name[0]="SNES                    ";
+        controller_name[1]="N64                     ";
+        profile_name[0]="ENHANCED 1.2    ";
+        profile_name[1]="LEGACY + JOSH   ";
+        guide_name[0]="SNES            ";guide_name[1]="NINTENDO 64     ";
+        layout_kind[0]=1;layout_kind[1]=2;
+        analog[0]=72'h080000808080808080;
+        analog[1]=72'h080000808080808080;
+        minimum_analog=analog;maximum_analog=analog;
+        age_us[0]=100;age_us[1]=200;
+        last_interval_us[0]=580;last_interval_us[1]=4200;
+        max_interval_us[0]=600;max_interval_us[1]=4300;
+        report_count[0]=1234;report_count[1]=5678;
+        autofire_hz[0]=10;autofire_hz[1]=15;
+        rumble_duration[0]=8'h20;rumble_duration[1]=8'h20;
+        rumble_level[0]=8'h80;rumble_level[1]=8'h80;
+        firmware_map[0]=2;firmware_map[1]=2;
+        if ($test$plusargs("USB_SECOND")) begin
+            source_usb=2'b10;legacy_mode=0;manual_selected=2'b10;
+            controller_type[1]=0;
+            controller_name[1]="USB / MISTER MAIN       ";
+            profile_name[1]="USB / HPS INPUT ";
+            guide_name[1]="PS5             ";
+            report_count[1]=57;
+            analog[1]=72'h080000008080008080;
+            minimum_analog[1]=analog[1];maximum_analog[1]=analog[1];
+        end
+        if ($value$plusargs("CAPTURE=%s",capture_path)) begin
+            ppm=$fopen(capture_path,"wb");
+            if(ppm==0)$fatal(1,"cannot open frame capture %s",capture_path);
+            $fwrite(ppm,"P6\n640 480\n255\n");
+        end
+        repeat(5) @(negedge clk);
+        reset=0;
+    end
+
+    // The test observes the public video interface. Raster position is a
+    // test-side count of accepted pixels, never the DUT's internal counters.
+    always @(posedge clk) begin
+        sample_pixel=ce_pixel;
+        clocks=clocks+1;
+        #1;
+        if((^{red,green,blue,hsync,vsync,de})===1'bx)
+            $fatal(1,"unknown pixel/sync at frame=%d x=%d y=%d",frame,x,y);
+        if(!sample_pixel) begin
+            if({red,green,blue,hsync,vsync,de}!==
+               {previous_rgb,previous_hs,previous_vs,previous_de})
+                $fatal(1,"video outputs changed outside CE_PIXEL");
+        end else begin
+            if(last_pixel_clock>=0 && clocks-last_pixel_clock!=2)
+                $fatal(1,"pixel enable is not 25MHz at a 50MHz input");
+            last_pixel_clock=clocks;
+            if(hsync!==!(x>=656 && x<752) ||
+               vsync!==!(y>=490 && y<492) || de!==(x<640 && y<480))
+                $fatal(1,"raster mismatch frame=%d x=%d y=%d hs=%b vs=%b de=%b",
+                    frame,x,y,hsync,vsync,de);
+            if(!de && {red,green,blue}!==24'd0)$fatal(1,"nonblack blanking");
+            if(!hsync)hs_low=hs_low+1;
+            if(!vsync)vs_low=vs_low+1;
+            if(de) begin
+                active_pixels=active_pixels+1;
+                if(frame==1 && ppm!=0)$fwrite(ppm,"%c%c%c",red,green,blue);
+                if(frame>=1) begin
+                    if(y>=40 && y<424 && x>=8 && x<312) begin
+                        left_hash=(left_hash*64'd1099511628211)^{40'd0,red,green,blue};
+                        if({red,green,blue}!=24'h182634)card_pixels=card_pixels+1;
+                    end
+                    if(y>=40 && y<424 && x>=328 && x<632)
+                        right_hash=(right_hash*64'd1099511628211)^{40'd0,red,green,blue};
+                    if(y>=8 && y<24 && x>=16 && x<96 &&
+                       {red,green,blue}==24'h59d8db)title_pixels=title_pixels+1;
+                    if(y>=184 && y<216 && x>=8 && x<312 &&
+                       {red,green,blue}!=24'h182634)button_pixels=button_pixels+1;
+                    if(y>=224 && y<272 && x>=8 && x<312 &&
+                       {red,green,blue}!=24'h182634)axis_pixels=axis_pixels+1;
+                end
+            end
+            // A mid-frame P2 change must not tear the current frame.
+            if(frame==2 && x==400 && y==240) begin
+                buttons[1]=32'h04000001;
+                analog[1]=72'h08000080808080ff00;
+                report_count[1]=32'd4294967295;
+            end
+            // Reset the display in vertical blank; timing must keep running.
+            if(frame==3 && x==100 && y==500)reset=1;
+            if(frame==3 && x==120 && y==500)reset=0;
+            if(x==799) begin
+                x=0;
+                if(y==524) begin
+                    if(active_pixels!=640*480 || hs_low!=96*525 || vs_low!=2*800)
+                        $fatal(1,"wrong frame geometry %d/%d/%d",active_pixels,hs_low,vs_low);
+                    if(frame>=1 && (title_pixels<30 || card_pixels<3000 ||
+                                   button_pixels<500 || axis_pixels<500))
+                        $fatal(1,"missing title/card/raw buttons/axes graphics");
+                    if(frame==1) begin
+                        baseline_left=left_hash;baseline_right=right_hash;
+                        buttons[0]=32'h090003af;
+                        analog[0]=72'h08000080c02080ff00;
+                        autofire_enabled[0]=1;autofire_armed[0]=1;
+                        autofire_running[0]=1;autofire_output[0]=1;
+                        autofire_count[0]=42;
+                    end
+                    if(frame==2) begin
+                        if(left_hash==baseline_left || right_hash!=baseline_right)
+                            $fatal(1,"P1 update changed P2 or was not displayed");
+                        changed_left=left_hash;
+                    end
+                    if(frame==3) begin
+                        if(left_hash!=changed_left || right_hash==baseline_right)
+                            $fatal(1,"frame snapshot/P2 update isolation failed");
+                        if(ppm!=0)$fclose(ppm);
+                        $display("PASS video: 800x525/640x480,25MHz CE,polarity,blanking,stable reset,frame snapshots,P1/P2 isolation");
+                        $finish;
+                    end
+                    frame=frame+1;y=0;
+                    active_pixels=0;hs_low=0;vs_low=0;
+                    left_hash=0;right_hash=0;
+                    card_pixels=0;title_pixels=0;button_pixels=0;axis_pixels=0;
+                end else y=y+1;
+            end else x=x+1;
+        end
+        previous_rgb={red,green,blue};
+        previous_hs=hsync;previous_vs=vsync;previous_de=de;
+    end
+    initial begin #70000000;$fatal(1,"video testbench timeout");end
+endmodule
