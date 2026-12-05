@@ -1,0 +1,81 @@
+name: LLAPI Tool core
+
+on:
+  push:
+    branches: [main, feature/llapi-test-core, llapi-tool]
+    paths: ['Utilities/LLAPI-Tool/**', 'rtl/**', 'tests/**', '.github/workflows/llapi-test.yml']
+  pull_request:
+    paths: ['Utilities/LLAPI-Tool/**', 'rtl/**', 'tests/**', '.github/workflows/llapi-test.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: llapi-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  simulation:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MiSTer-devel/Template_MiSTer
+          ref: d6324f239f43d3b357ddcd82326e10533e32af6e
+          path: template-checkout
+          persist-credentials: false
+      - name: Install simulator
+        run: sudo apt-get update && sudo apt-get install -y iverilog python3-pil
+      - name: Existing Enhanced 1.2 regression
+        shell: bash
+        run: |
+          set -o pipefail
+          mkdir -p artifacts/simulation
+          bash tests/run.sh 2>&1 | tee artifacts/simulation/enhanced-regression.log
+      - name: Standalone diagnostic tests and raster
+        shell: bash
+        run: |
+          set -o pipefail
+          bash Utilities/LLAPI-Tool/tests/run.sh "$PWD/template-checkout" artifacts/simulation 2>&1 | tee artifacts/simulation/diagnostic.log
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: llapi-test-simulation-${{ github.sha }}
+          path: artifacts/simulation/
+          if-no-files-found: error
+
+  fpga:
+    needs: simulation
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MiSTer-devel/Template_MiSTer
+          ref: d6324f239f43d3b357ddcd82326e10533e32af6e
+          path: template-checkout
+          persist-credentials: false
+      - name: Compile with pinned Quartus and require multicorner timing
+        shell: bash
+        env:
+          BUILD_IMAGE: jotego/jtcore20@sha256:a0397645aeac483f90718c89e5fd491c4889db6e4202bcba7f7f7770e14beb6b
+        run: |
+          docker pull "$BUILD_IMAGE"
+          docker run --rm --entrypoint /bin/bash \
+            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e 'GIT_CONFIG_VALUE_0=*' \
+            -v "$PWD:/repo" -w /repo "$BUILD_IMAGE" \
+            -ec 'python3 Utilities/LLAPI-Tool/build.py --template /repo/template-checkout --compile'
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: llapi-test-fpga-${{ github.sha }}
+          path: artifacts/LLAPITest/
+          if-no-files-found: warn
