@@ -24,15 +24,27 @@ module llapi_diagram_state (
     reg [4:0] index = 0;
     wire [23:0] button_label = button_labels[index*24 +: 24];
     wire [31:0] axis_label = index < 9 ? axis_labels[index*32 +: 32] : 32'd0;
-    wire [5:0] slot = button_slot(button_label, index, effective_profile, layout_kind, source_usb, source_snac);
+    wire [5:0] legacy_slot = button_slot(button_label, index, effective_profile, layout_kind, source_usb);
+    reg [5:0] slot;
     wire [3:0] axis_slot = axis_position(axis_label);
+
+    // Keep the native canonical-slot bypass outside the legacy label decoder.
+    // This adds no wide comparison to the decoder's existing priority tree;
+    // the function remains identical to the compiled 1.1 implementation.
+    always @* begin
+        slot = legacy_slot;
+        if (source_snac) begin
+            slot = 6'd63;
+            if (button_label != "---") slot = {1'b0,index};
+        end
+    end
 
     function automatic [5:0] button_slot(
         input [23:0] label,
         input [4:0] raw_index,
         input [5:0] profile,
         input [3:0] layout,
-        input usb, snac
+        input usb
     );
         reg sega_order, named;
         begin
@@ -41,9 +53,7 @@ module llapi_diagram_state (
             button_slot = 63;
             named = !(label[23:16]=="B" && label[15:8]>="0" && label[15:8]<="3" &&
                       label[7:0]>="0" && label[7:0]<="9");
-            if (snac) begin
-                if (label!="---") button_slot={1'b0,raw_index};
-            end else if (usb) begin
+            if (usb) begin
                 // Main's J1 logical contract is independent of the USB guide.
                 if (raw_index<16) button_slot={1'b0,raw_index};
             end else if (raw_index>=24 && raw_index<28)
