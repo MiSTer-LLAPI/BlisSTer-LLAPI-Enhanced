@@ -5,8 +5,8 @@ A compact, robust LLAPI driver for MiSTer, with coherent controller readings, bo
 ## Standalone Controller Lab core
 
 The experimental [Controller Lab 1.1.1 core](Utilities/LLAPI-Tool/README.md) provides one
-640×480 dashboard for two independently selected BlisSTer/LLAPI or MiSTer USB
-slots. LLAPI offers Legacy + Josh rumble, Enhanced 1.2 and a separate experimental 1.3. The interface includes
+640×480 dashboard for two controller slots with BlisSTer/LLAPI, MiSTer USB and
+experimental native SNAC inputs. LLAPI offers Legacy + Josh rumble, Enhanced 1.2 and a separate experimental 1.3. The interface includes
 56 LLAPI/raw manual guides plus Auto, a generic USB diagram, firmware-specific button labels where documented,
 raw inputs, calibration, autofire, link/state-change statistics and explicit
 rumble tests, including separate USB motors. USB model and presence information
@@ -18,7 +18,17 @@ firmware button map. Unknown mappings keep the selected body and expose inputs
 through the full 32-bit display; documented controls light at their corresponding
 positions. USB always uses the same generic picture. The existing automatic
 PSX/N64 rumble test remains a short request with an on-screen notice, not physical
-confirmation of a motor or Rumble Pak. This revision does not add SNAC readers.
+confirmation of a motor or Rumble Pak.
+
+The [SNAC integration](Utilities/LLAPI-Tool/docs/SNAC.md) adds explicitly selected
+classic protocols and dedicated PSX/N64 readers. It suspends both LLAPI hosts
+while SNAC owns USER I/O; USB remains independent. Adapter wiring and port limits
+are explicit, native rumble is unavailable, and a selected illustration does not
+claim automatic controller detection. Physical SNAC validation remains pending.
+
+The main header displays one slanted **Controller Lab** wordmark with a static
+cyan/magenta chrome finish and a small **ULTIMATEMISTER** signature. The controller
+cards and diagnostic readings retain their existing positions below it.
 
 Source, simulations, visual previews, the complete cable/profile coverage matrix
 and the reproducible Quartus build are in `Utilities/LLAPI-Tool/`. The utility's
