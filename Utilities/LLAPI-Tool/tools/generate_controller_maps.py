@@ -98,7 +98,8 @@ def map_rtl(data):
     rows = ["""// Copyright 2026 Ricardo Saraiva. SPDX-License-Identifier: MIT
 // Generated from controller_maps.json by generate_controller_maps.py.
 // Passive display descriptions: never remap input or generate wire commands.
-// firmware_map: 0 unknown, 1 FW3 reference, 2 FW4 reference, 3 reserved/raw.
+// firmware_map: 0 identical FW3/FW4 maps only, 1 FW3, 2 FW4, 3 reserved/raw.
+// A common map does not identify the installed firmware or prove hardware support.
 // input_source: 0 LLAPI, 1 MiSTer Main normalized USB, 2/3 unsupported/raw.
 // source_kind describes the GUIDE: 0 raw, 1 LLAPI family, 2 manual USB family.
 // Labels are indexed from the bundle LSB; characters within each label are MSB first.
@@ -145,6 +146,14 @@ module llapi_controller_map (
     for guide in data["guides"]:
         if guide["source_kind"] != "llapi_family":
             continue
+        # With an unknown firmware, only publish the full reference when BOTH
+        # independently selected maps agree. Partial/conflicting families stay
+        # RAW; this does not guess whether the connected device runs 3.x or4.x.
+        fw3 = {key: guide["llapi_default_maps"]["3"][key] for key in ("buttons", "axes")}
+        fw4 = {key: guide["llapi_default_maps"]["4"][key] for key in ("buttons", "axes")}
+        if fw3 == fw4 and (fw3["buttons"] or fw3["axes"]):
+            signature = json.dumps(fw3, sort_keys=True)
+            groups.setdefault(signature, []).append(guide["guide_id"])
         for fw, mapping in guide["llapi_default_maps"].items():
             if not mapping["buttons"] and not mapping["axes"]:
                 continue

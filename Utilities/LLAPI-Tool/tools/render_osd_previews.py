@@ -50,6 +50,22 @@ def menu_pages(conf, status, disabled_mask=0):
     for entry in conf.split(";")[2:]:
         if not entry:
             continue
+        original_entry = entry
+        # Main menu.cpp consumes H/D/h/d prefixes before its optional Pn
+        # page prefix. PnDn is not equivalent: Main cannot render that row.
+        # Lowercase conditions invert the selected status_menumask bit.
+        hidden = disabled = False
+        while flag := re.match(r"([HDhd])([0-9A-Fa-f])(.*)", entry):
+            condition = bool(disabled_mask & (1 << int(flag[2], 16)))
+            if flag[1].islower():
+                condition = not condition
+            if flag[1] in ("H", "h"):
+                hidden |= condition
+            else:
+                disabled |= condition
+            entry = flag[3]
+        if hidden:
+            continue
         page = 0
         match = re.match(r"P(\d)(.*)", entry)
         if match:
@@ -58,13 +74,10 @@ def menu_pages(conf, status, disabled_mask=0):
                 title = rest[1:]
                 pages[number] = {"title": title, "rows": []}
                 pages[0]["rows"].append({"text": (" " + title)[:27].ljust(27) + "\x16",
-                                          "selectable": True, "source": entry})
+                                          "selectable": not disabled, "disabled": disabled,
+                                          "source": original_entry})
                 continue
             page, entry = number, rest
-        disable = re.match(r"D([0-9A-Fa-f])(.*)", entry)
-        disabled = bool(disable and disabled_mask & (1 << int(disable[1], 16)))
-        if disable:
-            entry = disable[2]
         columns = entry.split(",")
         opcode = columns[0]
         kind = opcode[:1]
@@ -84,7 +97,7 @@ def menu_pages(conf, status, disabled_mask=0):
             continue  # v and V are metadata, not visible core menu rows.
         pages[page]["rows"].append({"text": text, "selectable": kind != "-" and not disabled,
                                     "disabled": disabled,
-                                    "source": entry})
+                                    "source": original_entry})
     for number, page in pages.items():
         while len(page["rows"]) < 15:
             page["rows"].append({"text": "", "selectable": False, "source": "padding"})
@@ -168,7 +181,7 @@ def composite(background, bitmap, color=4):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--background", type=Path,
-                        default=CORE / "docs/dashboard-usb-simulation.png")
+                        default=CORE / "docs/controller-lab-1.1-simulation.png")
     parser.add_argument("--output", type=Path, default=CORE / "docs")
     parser.add_argument("--defaults", action="store_true", help="Use power-on status instead of video_tb sample")
     parser.add_argument("--llapi-second", action="store_true", help="Use the two-LLAPI example instead of mixed USB")
@@ -180,15 +193,16 @@ def main():
     conf = configuration(source)
     reference = json.loads((CORE / "reference/main-charfont.json").read_text())
     font = reference["glyphs"] + [[0] * 8] * (256 - len(reference["glyphs"]))
-    # Match video_tb +USB_SECOND: P1 SNES/LLAPI, P2 USB with a manually
-    # selected PS5 guide (no device identity claim), both generators Off,
+    # Match video_tb +USB_SECOND +DIAGRAM_PREVIEW: P1 MD6/LLAPI,
+    # P2 generic Main USB input,
+    # with no USB-specific family preset, both generators Off,
     # rates10/15, duration20/level80, both USB motors, explicit FW4 maps.
     status = ((1 << 14) | (2 << 17) | (2 << 33) | (4 << 36)
               | (2 << 74) | (2 << 76))
     if args.llapi_second:
         status |= 1 << 7
     else:
-        status |= (1 << 73) | (58 << 45)
+        status |= 1 << 73
     if args.defaults:
         status = 0
     if args.v13:
@@ -196,6 +210,7 @@ def main():
     if args.firmware:
         status |= 1 << 82
     disabled_mask = 0b1001 if args.firmware else 0b1111
+    disabled_mask |= ((status >> 72) & 3) << 4
     pages = menu_pages(conf, status, disabled_mask)
     background = Image.open(args.background).convert("RGB")
     if background.size != (640, 480):
@@ -208,7 +223,7 @@ def main():
                 "font_source": reference["source"],
                 "osd_color": 4, "pages": pages}
     # Prioritize the two requested review images, then the remaining controls.
-    for name, page, selected in (("main", 0, 10), ("rumble", 5, 4),
+    for name, page, selected in (("main", 0, 10), ("rumble", 5, 0),
                                 ("port1", 1, 1), ("port2", 2, 1),
                                 ("autofire", 3, 0), ("analog", 4, 1),
                                 ("firmware", 6, 4)):
