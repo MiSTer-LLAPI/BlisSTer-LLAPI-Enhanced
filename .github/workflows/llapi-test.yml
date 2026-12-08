@@ -16,6 +16,62 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  diagram_synthesis:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      BUILD_IMAGE: jotego/jtcore20@sha256:a0397645aeac483f90718c89e5fd491c4889db6e4202bcba7f7f7770e14beb6b
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - name: Check controller diagram synthesis within three minutes
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull "$BUILD_IMAGE"
+          mkdir -p artifacts/diagram-synthesis
+          docker run --rm -i --network none --entrypoint /bin/bash \
+            -e LD_PRELOAD=/lib/x86_64-linux-gnu/libudev.so.1 \
+            -v "$PWD/Utilities/LLAPI-Tool/rtl/llapi_diagram_state.sv:/source/llapi_diagram_state.sv:ro" \
+            -v "$PWD/artifacts/diagram-synthesis:/probe" -w /probe \
+            "$BUILD_IMAGE" -seuo pipefail <<'PROBE'
+          test -r "$LD_PRELOAD"
+          quartus_sh --version > quartus-version.txt
+          cp /source/llapi_diagram_state.sv .
+          sha256sum llapi_diagram_state.sv > source.sha256
+          cat > diagram_probe.qpf <<'QPF'
+          QUARTUS_VERSION = "20.1"
+          PROJECT_REVISION = "diagram_probe"
+          QPF
+          cat > diagram_probe.qsf <<'QSF'
+          set_global_assignment -name FAMILY "Cyclone V"
+          set_global_assignment -name DEVICE 5CSEBA6U23I7
+          set_global_assignment -name TOP_LEVEL_ENTITY llapi_diagram_state
+          set_global_assignment -name SYSTEMVERILOG_FILE llapi_diagram_state.sv
+          set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+          set_global_assignment -name NUM_PARALLEL_PROCESSORS 1
+          QSF
+          # This bounded single-module synthesis cannot qualify a core or RBF.
+          # The complete build and all five timing gates remain mandatory.
+          if timeout --kill-after=15s 180s quartus_map \
+            --read_settings_files=on --write_settings_files=off \
+            diagram_probe -c diagram_probe > quartus-map.log 2>&1; then
+            map_exit=0
+          else
+            map_exit=$?
+          fi
+          cat quartus-map.log
+          printf '%s\n' "$map_exit" > quartus-map.exit
+          exit "$map_exit"
+          PROBE
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: llapi-test-diagram-synthesis-${{ github.sha }}
+          path: artifacts/diagram-synthesis/
+          if-no-files-found: warn
+
   simulation:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -62,7 +118,7 @@ jobs:
           if-no-files-found: error
 
   fpga:
-    needs: simulation
+    needs: [simulation, diagram_synthesis]
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
