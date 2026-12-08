@@ -47,7 +47,7 @@ module llapi_snac_bus #(
     wire changing = requested != active || hold_tests;
     assign switch_pending = state != RUN || changing;
     assign llapi_allow = !reset && state==RUN && !active_snac && !changing;
-    assign configuration_ok = active_protocol <= 10 ? active_adapter==0 :
+    assign configuration_ok = active_protocol <= 10 ? (active_adapter==0 || active_adapter==3) :
         active_protocol==11 ? active_adapter==1 :
         active_protocol==12 ? (active_adapter==0 || active_adapter==2) : 1'b0;
     wire snac_enable = !reset && route_enable && active_snac && configuration_ok;
@@ -66,7 +66,10 @@ module llapi_snac_bus #(
     wire [2:0][1:0][71:0] host_analog;
     wire [2:0][1:0][7:0] host_id;
     wire [2:0][1:0][63:0] host_native;
-    wire [1:0] physical_mask = active_protocol==12 && active_adapter==0 ? 2'b01 : 2'b11;
+    // Classic 1P uses the same P1 pins as Classic/mini, but never clocks P2.
+    // Adapter 3 is deliberately invalid for the dedicated PSX/N64 protocols.
+    wire [1:0] physical_mask = active_adapter==3 ||
+        (active_protocol==12 && active_adapter==0) ? 2'b01 : 2'b11;
     wire [1:0] active_ports = active[1:0] & physical_mask;
     assign supported_ports = configuration_ok ? host_supported[host_index] & physical_mask : 2'b00;
     assign enabled_ports = snac_enable && !quiesce ? active_ports & supported_ports : 2'b00;
