@@ -65,7 +65,11 @@ module llapi_auto_rumble #(
     wire report = present && snapshot_update;
 
     reg session_seen = 0, candidate_seen = 0, consumed = 0;
-    reg [7:0] session_key = 0, candidate_key = 0;
+    // Keep an accepted identity across qualification and intentional pauses.
+    // Stop/manual can own that observed session without consuming a future
+    // first attachment on a port which has never supplied an identity.
+    reg observed_seen = 0;
+    reg [7:0] session_key = 0, candidate_key = 0, observed_key = 0;
     reg [1:0] candidate_kind = 0;
     reg await_resume = 1, pending = 0, request_pulse = 0;
     reg [QUALIFY_BITS-1:0] qualify_timer = 0;
@@ -87,14 +91,20 @@ module llapi_auto_rumble #(
     always @(posedge clk) begin
         request_pulse <= 0;
         if (notice_timer != 0) notice_timer <= notice_timer - 1'b1;
+        if (!paused && report) begin
+            observed_seen <= 1;
+            observed_key <= current_key;
+        end
 
         if (reset) begin
             session_seen <= 0;
             candidate_seen <= 0;
+            observed_seen <= 0;
             session_key <= 0;
             candidate_key <= 0;
+            observed_key <= 0;
             candidate_kind <= 0;
-            consumed <= manual_test || stop;
+            consumed <= 0;
             await_resume <= 1;
             pending <= 0;
             qualify_timer <= 0;
@@ -105,17 +115,30 @@ module llapi_auto_rumble #(
             request_count <= 0;
         end else if (manual_test || stop) begin
             // Explicit controls own this observed session, including while
-            // qualification or a busy wait is still in progress.
-            consumed <= 1;
+            // qualification or a busy wait is still in progress. An empty
+            // port with no remembered identity has no session to consume.
             pending <= 0;
             candidate_seen <= 0;
             qualify_timer <= 0;
             busy_timer <= 0;
             notice_timer <= 0;
             if (!paused && present) begin
+                consumed <= 1;
                 session_seen <= 1;
                 session_key <= current_key;
+                observed_seen <= 1;
+                observed_key <= current_key;
                 await_resume <= 0;
+            end else if (session_seen) begin
+                // A paused or invalid report cannot promote a transient ID
+                // over an established session. Keep its consumed identity.
+                consumed <= 1;
+            end else if (observed_seen) begin
+                consumed <= 1;
+                session_seen <= 1;
+                session_key <= observed_key;
+            end else begin
+                consumed <= 0;
             end
         end else if (paused) begin
             await_resume <= 1;
@@ -146,6 +169,8 @@ module llapi_auto_rumble #(
                 loss_timer <= loss_timer + 1'b1;
             else begin
                 session_seen <= 0;
+                observed_seen <= 0;
+                observed_key <= 0;
                 consumed <= 0;
                 notice_timer <= 0;
             end
