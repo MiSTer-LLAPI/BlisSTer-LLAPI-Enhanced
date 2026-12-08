@@ -494,10 +494,11 @@ class TTYTests(unittest.TestCase):
             path = Path(directory) / 'CORENAME'
             service = h.Service(None, core_file=path)
             self.assertIsNone(service.core_identity())
-            for name in ('LLAPI Tool', 'BlisSTerUpdater'):
+            for name in ('Controller Lab', 'LLAPI Laboratory', 'LLAPI Tool', 'BlisSTerUpdater'):
                 path.write_text(name + '\n')
                 self.assertEqual(service.core_identity(), name)
-            for name in ('LLAPI', 'LLAPI Tool Extra', ' LLAPI Tool', 'LLAPI Tool ',
+            for name in ('Controller Lab Extra', ' Controller Lab', 'Controller Lab ',
+                         'LLAPI', 'LLAPI Tool Extra', ' LLAPI Tool', 'LLAPI Tool ',
                          'BlisSTerUpdater_test', 'OtherCore'):
                 path.write_text(name)
                 self.assertIsNone(service.core_identity())

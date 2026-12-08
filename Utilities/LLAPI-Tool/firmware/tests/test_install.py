@@ -29,13 +29,13 @@ class InstallerTests(unittest.TestCase):
             "LLAPITool/Firmware/package/3.0.034.1.hex",
             "LLAPITool/Firmware/package/blisSTer_flash",
             "Scripts/llapi_tool_firmware_install.sh",
-            "_SNAC+LLAPI Enhanced/_Utilities/LLAPI_Tool_13_Experimental_20261205.rbf",
+            "_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_20261208.rbf",
         ]
-        self.manifest = {"schema_version": 1, "project": "LLAPI Tool Firmware",
+        self.manifest = {"schema_version": 1, "project": "Controller Lab Firmware",
                          "hardware_validated": False, "firmware_hardware_validated": False,
                          "timing_accepted": True, "default_mode": "check-only",
                          "target_firmware": "3.0.034.1",
-                         "supported_core_names": ["LLAPI Tool", "BlisSTerUpdater"], "files": {}}
+                         "supported_core_names": ["Controller Lab", "LLAPI Laboratory", "LLAPI Tool", "BlisSTerUpdater"], "files": {}}
         for name in paths:
             path = self.root / name
             path.parent.mkdir(parents=True, exist_ok=True)
