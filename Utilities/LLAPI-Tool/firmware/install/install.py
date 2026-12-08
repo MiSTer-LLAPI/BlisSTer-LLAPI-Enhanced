@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Install one shared LLAPI Tool/BlisSTer firmware watcher on official Main."""
+"""Install one shared Controller Lab/BlisSTer firmware watcher on official Main."""
 from __future__ import annotations
 
 import argparse
@@ -23,6 +23,8 @@ BASE = PurePosixPath("LLAPITool/Firmware")
 PROCESS_LOCK = Path("/tmp/blisster-updater.lock")
 FW_SHA256 = "9b1069c149c2712a9e0aa020e58f7626224ff352f0e0df49b705a9a84d660a34"
 FLASH_SHA256 = "98260024c821b3fe7a08188c9edbe0013b88c52c5f8b39508485f3a9ac4c8b3d"
+SUPPORTED_CORE_NAMES = ["Controller Lab", "LLAPI Laboratory", "LLAPI Tool", "BlisSTerUpdater"]
+CORE_PREFIX = "_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_"
 
 
 def remove_block(text: str) -> str:
@@ -59,11 +61,11 @@ def startup_text(existing: str, root: Path, enabled: bool) -> str:
 def validate_bundle(root: Path) -> None:
     manifest_path = root / BASE / "manifest.json"
     manifest = json.loads(manifest_path.read_text())
-    if (manifest.get("schema_version") != 1 or manifest.get("project") != "LLAPI Tool Firmware"
+    if (manifest.get("schema_version") != 1 or manifest.get("project") != "Controller Lab Firmware"
             or manifest.get("default_mode") != "check-only"
             or manifest.get("target_firmware") != "3.0.034.1"
-            or manifest.get("supported_core_names") != ["LLAPI Tool", "BlisSTerUpdater"]):
-        raise ValueError("Expected the shared LLAPI Tool firmware service manifest")
+            or manifest.get("supported_core_names") != SUPPORTED_CORE_NAMES):
+        raise ValueError("Expected the shared Controller Lab firmware service manifest")
     if (manifest.get("hardware_validated") is not False
             or manifest.get("firmware_hardware_validated") is not False):
         raise ValueError("Expected an explicitly experimental package")
@@ -82,9 +84,9 @@ def validate_bundle(root: Path) -> None:
     }
     if not required.issubset(entries):
         raise ValueError("Package manifest omits required components")
-    if not any(n.startswith("_SNAC+LLAPI Enhanced/_Utilities/LLAPI_Tool_13_Experimental_") and n.endswith(".rbf")
-               for n in entries):
-        raise ValueError("Package manifest omits the FPGA core")
+    cores = [n for n in entries if n.startswith(CORE_PREFIX) and n.endswith(".rbf")]
+    if len(cores) != 1:
+        raise ValueError("Package manifest must contain exactly one Controller Lab FPGA core")
     if (entries.get("LLAPITool/Firmware/package/3.0.034.1.hex") != FW_SHA256
             or entries.get("LLAPITool/Firmware/package/blisSTer_flash") != FLASH_SHA256):
         raise ValueError("Historical firmware/programmer pins differ")
@@ -94,7 +96,7 @@ def validate_bundle(root: Path) -> None:
                 or relative.as_posix() != name
                 or not (name.startswith("LLAPITool/Firmware/")
                         or name == "Scripts/llapi_tool_firmware_install.sh"
-                        or (name.startswith("_SNAC+LLAPI Enhanced/_Utilities/LLAPI_Tool_13_Experimental_")
+                        or (name.startswith(CORE_PREFIX)
                             and name.endswith(".rbf")))):
             raise ValueError("Unsafe path in package manifest")
         if not isinstance(digest, str) or len(digest) != 64:
@@ -197,8 +199,8 @@ def main(argv: list[str] | None = None) -> int:
         print("BlisSTer autostart removed. Running operations were not interrupted.")
         print("The helper will no longer start automatically after the next reboot.")
     else:
-        print("Shared LLAPI Tool / BlisSTer Updater helper installed in CHECK-ONLY mode.")
-        print("No firmware was flashed. Open LLAPI Tool from Enhanced / Utilities.")
+        print("Shared Controller Lab / BlisSTer Updater helper installed in CHECK-ONLY mode.")
+        print("No firmware was flashed. Open Controller Lab from Enhanced / Utilities.")
         if not args.no_start:
             start_shared_service(root)
     return 0
