@@ -127,6 +127,8 @@ def sample_disabled_mask(status, firmware_wait_reset=False):
             supported = 1  # Other classic readers and N64 mini.
     elif (protocol, adapter) in ((11, 1), (12, 2)):
         supported = 3  # PSX dual or selected N64 physical pair.
+    elif adapter == 3 and protocol <= 10:
+        supported = 1  # Explicit single-port classic wiring, including NES/SNES.
     unavailable = (~usb & 3) & ((~supported & 3) if native_mode else (2 if gpa else 0))
     package_allowed = not native_mode and not gpa
     # WAIT_RESET allows confirmation only for the BlisSTer package. Cancel
@@ -222,6 +224,7 @@ def main():
     parser.add_argument("--v13", action="store_true", help="Show experimental 1.3 selected on Port 1")
     parser.add_argument("--firmware", action="store_true", help="Show firmware mode with a WAIT_RESET helper sample")
     parser.add_argument("--snac", action="store_true", help="Show a SNES/classic native selection on Port 1 and generic USB on Port 2")
+    parser.add_argument("--snac-single", action="store_true", help="Show SNES with the explicit Classic 1P adapter and unavailable physical P2")
     parser.add_argument("--gpa", action="store_true", help="Select GPA Advanced 1P; combine with --llapi-second to show unavailable P2")
     args = parser.parse_args()
     source_path = CORE / "LLAPITest.sv"
@@ -247,9 +250,12 @@ def main():
         status |= 1 << 82
     if args.gpa:
         status |= 1 << 98
-    if args.snac:
+    if args.snac or args.snac_single:
         status |= (1 << 90) | (1 << 91) | (1 << 73)
         status &= ~((1 << 72) | (3 << 95) | (1 << 97))
+    if args.snac_single:
+        status |= 3 << 95
+        status &= ~(1 << 73)
     disabled_mask = sample_disabled_mask(status, args.firmware)
     pages = menu_pages(conf, status, disabled_mask)
     background = Image.open(args.background).convert("RGB")
