@@ -86,7 +86,7 @@ ser distinguidos se for observada uma interrupção entre eles.
 | Rumble Enhanced 1.2 / 1.3 | Parâmetros `1C`, início `11` e paragem `12`/`18`, com sequência limitada pelo core |
 | Rumble USB | Pedido de 250 ms através do Main; ambos os motores, motor grande ou motor pequeno; Stop Both |
 
-A opção **Auto detection test** começa ligada para LLAPI. Ao detetar de forma
+A opção **Auto PSX-N64 test** começa ligada para LLAPI. Ao detetar de forma
 estável um PSX analógico/DualShock ou N64, o core pede um teste de 250 ms uma vez
 por sessão e mostra um aviso durante três segundos. No N64 é necessário Rumble Pak. Pequenas falhas
 não repetem o teste. A opção pode ser desligada; os testes USB continuam manuais. Os resultados

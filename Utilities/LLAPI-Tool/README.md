@@ -131,13 +131,13 @@ revisions](docs/usb-input-contract.md).
 
 ### Rumble behavior
 
-**Auto detection test** defaults to On for LLAPI only. A stable N64 or supported
+**Auto PSX-N64 test** defaults to On for LLAPI only. A stable N64 or supported
 PSX analog/DualShock identity requests one bounded 250 ms rumble exercise and displays
 a three-second per-port notice. N64 requires a Rumble Pak. The notice confirms a
 request, not motor movement or accessory presence. USB never triggers this test;
 its existing explicit rumble controls remain available. Stop, manual testing,
 pauses and short link faults cannot repeatedly trigger automatic requests.
-`Auto detection test: Off` disables this feature.
+`Auto PSX-N64 test: Off` disables this feature.
 
 Qualification requires fresh reports spanning at least 250 ms. A change to a
 different controller family or at least 500 ms of observed link loss can arm a
