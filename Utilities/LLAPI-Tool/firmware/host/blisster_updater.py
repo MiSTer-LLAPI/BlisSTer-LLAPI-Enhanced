@@ -40,7 +40,7 @@ import urllib.request
 
 LOG = logging.getLogger("blisster-updater")
 CORE_NAME = "BlisSTerUpdater"
-SUPPORTED_CORE_NAMES = frozenset((CORE_NAME, "LLAPI Tool"))
+SUPPORTED_CORE_NAMES = frozenset((CORE_NAME, "Controller Lab", "LLAPI Laboratory", "LLAPI Tool"))
 # Keep the historical helper's process/UART locks. The installer replaces its
 # managed startup entry with this shared watcher; it never launches a second
 # programmer or terminates an already running helper/flash.
