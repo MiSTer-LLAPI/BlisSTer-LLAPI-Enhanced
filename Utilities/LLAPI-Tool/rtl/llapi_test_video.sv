@@ -305,105 +305,6 @@ module llapi_test_video (
         if (column < 0 || column >= length) text_char = " ";
         else text_char = value[(length-1-column)*8 +: 8];
     endfunction
-    // Adapted from MisterAddons/Porkchop Reflex Adapt (GPL-3.0-or-later):
-    // firmware/menu/oled_button_art.h, commit
-    // 269a145aed5a434a00832a18a85245c55160bb8e.
-    // The following fixed masks evaluate its ellipse/Pill/Arrow + pixel() outline
-    // rules exactly offline. No runtime multipliers are needed in the FPGA.
-    function automatic [14:0] reflex_round_row(input integer y);
-        case(y)
-            0: reflex_round_row=15'h03E0;
-            1: reflex_round_row=15'h0FF8;
-            2: reflex_round_row=15'h1FFC;
-            3: reflex_round_row=15'h3FFE;
-            4: reflex_round_row=15'h3FFE;
-            5: reflex_round_row=15'h7FFF;
-            6: reflex_round_row=15'h7FFF;
-            7: reflex_round_row=15'h7FFF;
-            8: reflex_round_row=15'h7FFF;
-            9: reflex_round_row=15'h7FFF;
-            10: reflex_round_row=15'h3FFE;
-            11: reflex_round_row=15'h3FFE;
-            12: reflex_round_row=15'h1FFC;
-            13: reflex_round_row=15'h0FF8;
-            14: reflex_round_row=15'h03E0;
-            default: reflex_round_row=0;
-        endcase
-    endfunction
-    function automatic reflex_round_pixel(input integer x, y, input pressed);
-        reg [14:0] this_row, above, below;
-        begin
-            this_row=reflex_round_row(y);
-            above=reflex_round_row(y-1); below=reflex_round_row(y+1);
-            if(x<0 || x>=15 || y<0 || y>=15) reflex_round_pixel=0;
-            else if(!this_row[x]) reflex_round_pixel=0;
-            else if(pressed || x==0 || x==14) reflex_round_pixel=1;
-            else reflex_round_pixel=!this_row[x-1] || !this_row[x+1] || !above[x] || !below[x];
-        end
-    endfunction
-    function automatic [14:0] reflex_pill_row(input integer y);
-        case(y)
-            0: reflex_pill_row=15'h1FFE;
-            1: reflex_pill_row=15'h3FFF;
-            2: reflex_pill_row=15'h3FFF;
-            3: reflex_pill_row=15'h3FFF;
-            4: reflex_pill_row=15'h3FFF;
-            5: reflex_pill_row=15'h1FFE;
-            default: reflex_pill_row=0;
-        endcase
-    endfunction
-    function automatic reflex_pill_pixel(input integer x, y, input pressed);
-        reg [14:0] this_row, above, below;
-        begin
-            this_row=reflex_pill_row(y);
-            above=reflex_pill_row(y-1); below=reflex_pill_row(y+1);
-            if(x<0 || x>=14 || y<0 || y>=6) reflex_pill_pixel=0;
-            else if(!this_row[x]) reflex_pill_pixel=0;
-            else if(pressed || x==0 || x==13) reflex_pill_pixel=1;
-            else reflex_pill_pixel=!this_row[x-1] || !this_row[x+1] || !above[x] || !below[x];
-        end
-    endfunction
-    function automatic [14:0] reflex_arrow_row(input integer y);
-        case(y)
-            0: reflex_arrow_row=15'h0020;
-            1: reflex_arrow_row=15'h0070;
-            2: reflex_arrow_row=15'h00F8;
-            3: reflex_arrow_row=15'h01FC;
-            4: reflex_arrow_row=15'h03FE;
-            5: reflex_arrow_row=15'h07FF;
-            6: reflex_arrow_row=15'h0070;
-            7: reflex_arrow_row=15'h0070;
-            8: reflex_arrow_row=15'h0070;
-            9: reflex_arrow_row=15'h0070;
-            10: reflex_arrow_row=15'h0070;
-            default: reflex_arrow_row=0;
-        endcase
-    endfunction
-    function automatic reflex_arrow_pixel(input integer x, y, input pressed);
-        reg [14:0] this_row, above, below;
-        begin
-            this_row=reflex_arrow_row(y);
-            above=reflex_arrow_row(y-1); below=reflex_arrow_row(y+1);
-            if(x<0 || x>=11 || y<0 || y>=11) reflex_arrow_pixel=0;
-            else if(!this_row[x]) reflex_arrow_pixel=0;
-            else if(pressed || x==0 || x==10) reflex_arrow_pixel=1;
-            else reflex_arrow_pixel=!this_row[x-1] || !this_row[x+1] || !above[x] || !below[x];
-        end
-    endfunction
-
-    function automatic in_box(input integer x, y, x0, y0, x1, y1);
-        in_box = x >= x0 && x <= x1 && y >= y0 && y <= y1;
-    endfunction
-    function automatic in_octagon(input integer x, y, cx, cy, radius);
-        integer dx, dy;
-        begin
-            dx = x > cx ? x-cx : cx-x;
-            dy = y > cy ? y-cy : cy-y;
-            in_octagon = dx <= radius && dy <= radius && dx+dy <= radius+(radius>>1);
-        end
-    endfunction
-
-
     // Decode the stable frame snapshot once, before the visible controller area.
     // No semantic label comparison sits in the pixel combinational path.
     wire [1:0][31:0] diagram_controls, diagram_present;
@@ -455,30 +356,45 @@ module llapi_test_video (
     wire [31:0] view_present = hcount >= 320 ? diagram_present[1] : diagram_present[0];
     wire [63:0] view_axes = hcount >= 320 ? diagram_axes[1] : diagram_axes[0];
     wire [7:0] view_axes_present = hcount >= 320 ? diagram_axes_present[1] : diagram_axes_present[0];
-    wire [3:0] view_direction = view_controls[3:0];
-    wire [3:0] view_face = view_controls[7:4];
-    wire [1:0] view_select_start = view_controls[11:10];
-    wire [1:0] view_shoulders = view_controls[9:8];
-    wire [1:0] view_triggers = view_controls[15:14];
-    wire view_six_button = !view_source_usb &&
-        (view_effective_profile==5 || view_effective_profile==6 ||
-         view_effective_profile==8 || view_effective_profile==9 ||
-         view_effective_profile==15 || view_effective_profile==28);
-    wire view_c_buttons = !view_source_usb &&
-        (view_effective_profile==12 || view_effective_profile==32);
+    // Identity chooses a distinct body. Map availability only gates highlights.
+    wire [1:0][6:0] art_id;
+    genvar art_port;
+    generate for (art_port=0; art_port<2; art_port=art_port+1) begin: artwork_identity
+        llapi_controller_art_select choose (
+            .source_usb(s_source_usb[art_port]), .id_legacy(s_id_legacy[art_port]),
+            .manual_selected(s_manual[art_port]), .controller_type(s_type[art_port]),
+            .effective_profile(s_effective_profile[art_port]), .art_id(art_id[art_port])
+        );
+    end endgenerate
+    wire [6:0] view_art_id = hcount >= 320 ? art_id[1] : art_id[0];
+    wire art_port_select = hcount >= 320;
+    wire [9:0] art_local_x = hcount - (art_port_select ? 10'd400 : 10'd80);
+    wire art_region = vcount >= 88 && vcount < 152 && art_local_x < 160;
+    wire [5:0] art_local_y = vcount - 10'd88;
+    wire art_opaque;
+    wire [23:0] art_color;
+    // One instance, one texture ROM: both cards share the same pixel pipeline.
+    llapi_controller_art artwork (
+        .clk(clk), .reset(reset), .start(frame_start), .art_id(art_id),
+        .valid(s_valid), .mapping_known(s_mapping_known),
+        .controls(diagram_controls), .present(diagram_present),
+        .axes(diagram_axes), .axes_present(diagram_axes_present),
+        .request(!pixel_phase), .enable(art_region), .port_select(art_port_select),
+        .pixel_x(art_local_x[7:0]), .pixel_y(art_local_y),
+        .opaque(art_opaque), .color(art_color), .busy()
+    );
 
     reg [7:0] character;
     reg [23:0] foreground, background;
     reg [2:0] font_row;
     integer player, column, row, x, y, j, metric, index, bit_index, axis_index;
-    integer stick_x, stick_y, footer_column;
+    integer footer_column;
     reg [7:0] axis_value, adjusted_value, minimum_value, maximum_value;
     reg [639:0] label;
     integer label_length;
     reg [31:0] hex_value;
-    reg shape, pressed;
     // Text is intentionally ASCII-only so every firmware/font environment agrees.
-    // A generic diagram accompanies all 32 numbered raw bits, including unknown IDs.
+    // Specific artwork accompanies the raw values; unknown IDs retain a live grid.
     always @* begin
         player = hcount >= 320 ? 1 : 0;
         x = hcount - (player ? 328 : 8);
@@ -491,7 +407,7 @@ module llapi_test_video (
         label = 0; label_length = 0; metric = -1; index = 0; j = 0;
         bit_index = 0; axis_index = 0; axis_value = 0;
         adjusted_value = 0; minimum_value = 0; maximum_value = 0;
-        hex_value = 0; shape = 0; pressed = 0; stick_x = 0; stick_y = 0;
+        hex_value = 0;
 
         if (vcount >= 40 && vcount < 424 && x >= 0 && x < 304) begin
             background = C_PANEL;
@@ -795,11 +711,12 @@ module llapi_test_video (
                 end
             end
 
-            // The schematic follows the selected reference map. Unknown maps
-            // have a live 32-button drawing instead of inert guessed controls.
+            // A known/selected controller keeps its body even without a verified
+            // firmware map. Unknown identities and an explicit RAW guide retain
+            // the live grid. The atlas overlays physical controls after ROM read.
             if (vcount >= 88 && vcount < 160) begin
                 y = (vcount-88) + ((vcount-88)>>2);
-                if (!view_mapping_known || view_layout==0 || view_layout==8) begin
+                if (view_art_id==0) begin
                     if (x>=24 && x<280 && vcount<152) begin
                         bit_index=((vcount-88)>>4)*8+((x-24)>>5);
                         index=(x-24)&31;
@@ -812,129 +729,6 @@ module llapi_test_video (
                             font_row=(vcount-2)&7;
                         end
                     end
-                end else if (view_layout == 1 || view_layout == 2 || view_layout == 9) begin
-                    shape = in_box(x,y,60,14,244,56) ||
-                            in_octagon(x,y,61,44,37) || in_octagon(x,y,243,44,37);
-                    if (shape) background = C_EDGE;
-                    shape = in_box(x,y,61,17,243,53) ||
-                            in_octagon(x,y,61,44,34) || in_octagon(x,y,243,44,34);
-                    if (shape) background = 24'h253745;
-                    if (view_present[14] || view_axes_present[2]) begin
-                        if (in_box(x,y,42,3,83,8)) background=view_triggers[0]?C_ORANGE:C_DIM;
-                        if (view_axes_present[2] && in_box(x,y,43,4,82,7) &&
-                            (x-43)<(view_axes[23:16]>>3)) background=C_ORANGE;
-                    end
-                    if (view_present[15] || view_axes_present[5]) begin
-                        if (in_box(x,y,221,3,262,8)) background=view_triggers[1]?C_ORANGE:C_DIM;
-                        if (view_axes_present[5] && in_box(x,y,222,4,261,7) &&
-                            (x-222)<(view_axes[47:40]>>3)) background=C_ORANGE;
-                    end
-                    if (view_present[8] && in_box(x,y,43,11,82,16)) background=view_shoulders[0]?C_CYAN:C_EDGE;
-                    if (view_present[9] && in_box(x,y,222,11,261,16)) background=view_shoulders[1]?C_CYAN:C_EDGE;
-                    if (reflex_arrow_pixel(x-55,y-24,view_direction[3])) background=view_direction[3]?C_CYAN:C_DIM;
-                    if (reflex_arrow_pixel(x-55,57-y,view_direction[2])) background=view_direction[2]?C_CYAN:C_DIM;
-                    if (reflex_arrow_pixel(y-35,x-43,view_direction[1])) background=view_direction[1]?C_CYAN:C_DIM;
-                    if (reflex_arrow_pixel(y-35,77-x,view_direction[0])) background=view_direction[0]?C_CYAN:C_DIM;
-                    if (in_box(x,y,55,35,66,46)) background=C_EDGE;
-                    if (view_six_button) begin
-                        // Three/six-button Sega and PCE families retain all face controls.
-                        if(view_present[4] && reflex_round_pixel(x-215,y-45,view_controls[4])) background=view_controls[4]?C_ORANGE:C_DIM;
-                        if(view_present[5] && reflex_round_pixel(x-239,y-42,view_controls[5])) background=view_controls[5]?C_PINK:C_DIM;
-                        if(view_present[16] && reflex_round_pixel(x-263,y-39,view_controls[16])) background=view_controls[16]?C_CYAN:C_DIM;
-                        if(view_present[6] && reflex_round_pixel(x-215,y-22,view_controls[6])) background=view_controls[6]?C_CYAN:C_DIM;
-                        if(view_present[7] && reflex_round_pixel(x-239,y-19,view_controls[7])) background=view_controls[7]?C_GREEN:C_DIM;
-                        if(view_present[17] && reflex_round_pixel(x-263,y-16,view_controls[17])) background=view_controls[17]?C_PINK:C_DIM;
-                    end else if (view_c_buttons) begin
-                        if(reflex_round_pixel(x-199,y-44,view_controls[4])) background=view_controls[4]?C_GREEN:C_DIM;
-                        if(reflex_round_pixel(x-219,y-55,view_controls[5])) background=view_controls[5]?C_ORANGE:C_DIM;
-                        if(reflex_round_pixel(x-247,y-18,view_controls[16])) background=view_controls[16]?C_ORANGE:C_DIM;
-                        if(reflex_round_pixel(x-229,y-34,view_controls[6])) background=view_controls[6]?C_ORANGE:C_DIM;
-                        if(reflex_round_pixel(x-265,y-34,view_controls[17])) background=view_controls[17]?C_ORANGE:C_DIM;
-                        if(reflex_round_pixel(x-247,y-50,view_controls[7])) background=view_controls[7]?C_ORANGE:C_DIM;
-                    end else begin
-                        if(view_present[7] && reflex_round_pixel(x-237,y-16,view_face[3])) background=view_face[3]?C_GREEN:C_DIM;
-                        if(view_present[5] && reflex_round_pixel(x-253,y-32,view_face[1])) background=view_face[1]?C_PINK:C_DIM;
-                        if(view_present[6] && reflex_round_pixel(x-221,y-32,view_face[2])) background=view_face[2]?C_CYAN:C_DIM;
-                        if(view_present[4] && reflex_round_pixel(x-237,y-48,view_face[0])) background=view_face[0]?C_ORANGE:C_DIM;
-                        if(view_present[16] && reflex_pill_pixel(x-205,y-65,view_controls[16])) background=view_controls[16]?C_CYAN:C_DIM;
-                        if(view_present[17] && reflex_pill_pixel(x-260,y-65,view_controls[17])) background=view_controls[17]?C_PINK:C_DIM;
-                    end
-                    if(view_present[10] && reflex_pill_pixel(x-130,y-31,view_select_start[0])) background=view_select_start[0]?C_CYAN:C_DIM;
-                    if(view_present[11] && reflex_pill_pixel(x-161,y-31,view_select_start[1])) background=view_select_start[1]?C_CYAN:C_DIM;
-                    if(view_present[18] && reflex_pill_pixel(x-130,y-19,view_controls[18])) background=view_controls[18]?C_ORANGE:C_DIM;
-                    if(view_present[19] && reflex_pill_pixel(x-161,y-19,view_controls[19])) background=view_controls[19]?C_ORANGE:C_DIM;
-                    if (view_layout == 2 || view_layout == 9) begin
-                        if (view_axes_present[0] || view_axes_present[1] || view_present[12]) begin
-                            if (in_octagon(x,y,108,58,14)) background=C_BG;
-                            if (in_octagon(x,y,108,58,12)) background=view_controls[12]?C_GREEN:C_EDGE;
-                            stick_x = ($signed({1'b0,view_axes[7:0]})-128)>>>4;
-                            stick_y = ($signed({1'b0,view_axes[15:8]})-128)>>>4;
-                            if (in_octagon(x,y,108+stick_x,58+stick_y,4)) background=C_CYAN;
-                        end
-                        if (view_axes_present[3] || view_axes_present[4] || view_present[13]) begin
-                            if (in_octagon(x,y,180,58,14)) background=C_BG;
-                            if (in_octagon(x,y,180,58,12)) background=view_controls[13]?C_GREEN:C_EDGE;
-                            stick_x = ($signed({1'b0,view_axes[31:24]})-128)>>>4;
-                            stick_y = ($signed({1'b0,view_axes[39:32]})-128)>>>4;
-                            if (in_octagon(x,y,180+stick_x,58+stick_y,4)) background=C_PINK;
-                        end
-                    end
-                end else if (view_layout == 3) begin
-                    if(in_box(x,y,107,2,197,77)) background=C_EDGE;
-                    if(in_box(x,y,110,5,194,74)) background=24'h253745;
-                    if(view_present[10] && reflex_pill_pixel(x-119,y-7,view_controls[10])) background=view_controls[10]?C_CYAN:C_DIM;
-                    if(view_present[11] && reflex_pill_pixel(x-171,y-7,view_controls[11])) background=view_controls[11]?C_CYAN:C_DIM;
-                    for(j=0;j<12;j=j+1)
-                        if(view_present[j+20] && reflex_round_pixel(x-(119+(j%3)*26),y-(21+(j/3)*14),view_controls[j+20]))
-                            background=view_controls[j+20]?C_CYAN:C_DIM;
-                    for(j=0;j<4;j=j+1)
-                        if(view_present[j+4] && reflex_round_pixel(x-(220+(j%2)*23),y-(24+(j/2)*23),view_controls[j+4]))
-                            background=view_controls[j+4]?C_PINK:C_DIM;
-                    if(view_present[8] && in_box(x,y,42,5,82,11)) background=view_controls[8]?C_CYAN:C_EDGE;
-                    if(view_present[9] && in_box(x,y,222,5,262,11)) background=view_controls[9]?C_CYAN:C_EDGE;
-                    if(view_present[16] && reflex_round_pixel(x-220,y-66,view_controls[16])) background=view_controls[16]?C_GREEN:C_DIM;
-                    if(view_present[17] && reflex_round_pixel(x-243,y-66,view_controls[17])) background=view_controls[17]?C_GREEN:C_DIM;
-                    if(view_present[18] && reflex_pill_pixel(x-58,y-67,view_controls[18])) background=view_controls[18]?C_ORANGE:C_DIM;
-                    stick_x=view_axes_present[0]?($signed({1'b0,view_axes[7:0]})-128)>>>4:
-                        (view_direction[0]?7:0)-(view_direction[1]?7:0);
-                    stick_y=view_axes_present[1]?($signed({1'b0,view_axes[15:8]})-128)>>>4:
-                        (view_direction[2]?7:0)-(view_direction[3]?7:0);
-                    if(in_octagon(x,y,65,41,20)) background=C_EDGE;
-                    if(in_octagon(x,y,65+stick_x,41+stick_y,8)) background=C_CYAN;
-                end else if (view_layout == 4) begin
-                    if(in_box(x,y,40,52,280,76)) background=C_EDGE;
-                    stick_x=view_axes_present[0]?($signed({1'b0,view_axes[7:0]})-128)>>>4:
-                        (view_direction[0]?7:0)-(view_direction[1]?7:0);
-                    stick_y=view_axes_present[1]?($signed({1'b0,view_axes[15:8]})-128)>>>4:
-                        (view_direction[2]?7:0)-(view_direction[3]?7:0);
-                    if(in_box(x,y,86+stick_x,24+stick_y,94+stick_x,57)) background=C_DIM;
-                    if(in_octagon(x,y,90+stick_x,20+stick_y,14)) background=C_CYAN;
-                    for(j=0;j<4;j=j+1)
-                        if(view_present[j+4] && reflex_round_pixel(x-(185+(j%2)*24),y-(35+(j/2)*23),view_controls[j+4]))
-                            background=view_controls[j+4]?C_PINK:C_DIM;
-                    if(view_present[16] && reflex_round_pixel(x-233,y-35,view_controls[16])) background=view_controls[16]?C_GREEN:C_DIM;
-                    if(view_present[17] && reflex_round_pixel(x-233,y-58,view_controls[17])) background=view_controls[17]?C_GREEN:C_DIM;
-                    if(view_present[10] && reflex_pill_pixel(x-137,y-20,view_controls[10])) background=view_controls[10]?C_CYAN:C_DIM;
-                    if(view_present[11] && reflex_pill_pixel(x-161,y-20,view_controls[11])) background=view_controls[11]?C_CYAN:C_DIM;
-                end else if (view_layout == 5 || view_layout == 7) begin
-                    if(in_octagon(x,y,152,42,32)) background=C_DIM;
-                    if(in_octagon(x,y,152,42,26)) background=C_PANEL;
-                    if(in_box(x,y,146,17,158,70)||in_box(x,y,126,37,178,47)) background=C_EDGE;
-                    if(in_octagon(x,y,152,42,10)) background=C_CYAN;
-                    stick_x=($signed({1'b0,view_axes[55:48]})-128)>>>3;
-                    if(view_axes_present[6] && in_octagon(x,y,152+stick_x,26,4)) background=C_ORANGE;
-                    if(view_layout==7) begin
-                        if(in_octagon(x,y,68,42,23)||in_octagon(x,y,236,42,23)) background=C_EDGE;
-                        if(in_octagon(x,y,68+stick_x,42,4)) background=view_controls[4]?C_GREEN:C_CYAN;
-                        stick_x=($signed({1'b0,view_axes[63:56]})-128)>>>3;
-                        if(in_octagon(x,y,236+stick_x,42,4)) background=view_controls[5]?C_GREEN:C_CYAN;
-                    end
-                end else if(view_layout==6) begin
-                    if(in_box(x,y,82,17,220,36)||in_box(x,y,102,36,134,75)) background=C_EDGE;
-                    if(in_box(x,y,86,20,216,31)) background=C_DIM;
-                    if(in_box(x,y,139,36,163,53)) background=C_EDGE;
-                    if(in_box(x,y,144,36,158,48)) background=C_PANEL;
-                    if(in_box(x,y,137,35,143,45)) background=view_controls[4]?C_ORANGE:C_DIM;
                 end
                 // All 32 transported bits also have a visible lamp inside the
                 // drawing area, including optional/unknown controls above bit15.
@@ -1047,7 +841,7 @@ module llapi_test_video (
         end
 
         if (row == 59) begin
-            character=text_char("CONTROLLER LAB 1.1 / LEGACY + JOSH / ENHANCED 1.2 / 1.3X EXP / USB",66,(hcount>>3)-2);
+            character=text_char("CONTROLLER LAB 1.1.1 / LEGACY + JOSH / ENHANCED 1.2 / 1.3X EXP / USB",68,(hcount>>3)-2);
             foreground=C_DIM;
         end
     end
@@ -1072,6 +866,7 @@ module llapi_test_video (
         end else begin
             hsync <= glyph_hsync; vsync <= glyph_vsync; de <= glyph_de;
             if (!glyph_de) {red,green,blue} <= 0;
+            else if (art_opaque) {red,green,blue} <= art_color;
             else {red,green,blue} <= glyph_pixels[7-glyph_x] ? glyph_foreground : glyph_background;
         end
     end
