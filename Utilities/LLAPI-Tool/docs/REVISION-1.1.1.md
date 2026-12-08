@@ -49,6 +49,15 @@ staged project. The source archive is retained and hashed with the other build
 inputs; the new artwork does not change the pinned Legacy or Enhanced 1.2
 drivers.
 
+The pixel asset is `rtl/controller_art_pixels.mem`, loaded with `$readmemb`.
+It contains exactly 860,160 lines of five binary digits followed by LF;
+metadata remains hexadecimal and 16 bits wide. The earlier two-digit pixel HEX
+format produced repeated Quartus 10230 truncation warnings because its tokens
+declared eight bits for a five-bit ROM. The binary representation preserves
+every pixel value and explicitly matches the hardware width. Staging checks
+the exact width, count and catalogue hash, and the source archive retains the
+new `.mem` file. Final resource use and timing still require the new full build.
+
 The previous 1.1 build occupied 36,566 of 41,910 ALMs and 51 M10K blocks. Those
 measurements describe that previous build, not this revision. A single shared
 atlas ROM is required to avoid duplicating its storage for P1 and P2. Actual
