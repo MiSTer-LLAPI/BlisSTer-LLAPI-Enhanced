@@ -27,7 +27,7 @@ EXPECTED_QUARTUS = "Version 20.1.1 Build 720"
 PROJECT_VERSION = "1.1.1"
 REPORT_SUFFIXES = {".rpt", ".summary", ".smsg", ".pin", ".done"}
 ART_GENERATED_FILES = (
-    "rtl/controller_art_pixels.hex",
+    "rtl/controller_art_pixels.mem",
     "rtl/controller_art_metadata.hex",
     "rtl/llapi_controller_art_catalog.svh",
 )
@@ -64,8 +64,8 @@ def validate_controller_art(tool_root: Path) -> dict:
             catalog.get("sprite_height"), catalog.get("pixel_bits")) != (1, 160, 64, 5):
         raise ValueError("Unsupported controller artwork ROM layout")
     count = catalog.get("art_count")
-    if not isinstance(count, int) or not 1 <= count <= 96:
-        raise ValueError("Controller artwork count exceeds the supported ROM range")
+    if type(count) is not int or count != 84:
+        raise ValueError("Controller artwork count differs from the reviewed 84-entry atlas")
     if len(catalog.get("arts", [])) != count:
         raise ValueError("Controller artwork catalogue count is inconsistent")
     contract = catalog.get("metadata_contract", {})
@@ -87,16 +87,29 @@ def validate_controller_art(tool_root: Path) -> dict:
         if not path.is_file() or sha256(path) != entry.get("sha256"):
             raise ValueError(f"Controller artwork hash mismatch or missing file: {relative}")
         checked[relative] = {"sha256": sha256(path), "bytes": path.stat().st_size}
-        if path.suffix == ".hex":
-            words = path.read_text().split()
-            bits = 5 if "pixels" in relative else 16
-            expected_words = count * (160 * 64 if bits == 5 else 32)
+        if path.suffix in (".mem", ".hex"):
+            binary_pixels = relative == "rtl/controller_art_pixels.mem"
+            bits = 5 if binary_pixels else 16
+            expected_words = 860160 if binary_pixels else count * 32
             if entry.get("words") != expected_words or entry.get("word_bits") != bits:
                 raise ValueError(f"Controller artwork ROM declaration mismatch: {relative}")
-            if len(words) != expected_words or any(
-                    not word or any(c not in "0123456789abcdefABCDEF" for c in word)
-                    or int(word, 16) >= (1 << bits) for word in words):
-                raise ValueError(f"Controller artwork ROM word count or value is invalid: {relative}")
+            if binary_pixels:
+                # Quartus 20.1.1 warns for every two-digit HEX token loaded
+                # into a five-bit ROM, even when its numerical value fits.
+                # Require the exact readmemb width and one LF-ended word per
+                # line, independently of a self-consistent catalogue hash.
+                data = path.read_bytes()
+                words = data.split(b"\n")
+                if (len(data) != expected_words * 6 or len(words) != expected_words + 1
+                        or words[-1] != b"" or any(
+                            len(word) != 5 or word.strip(b"01") for word in words[:-1])):
+                    raise ValueError(f"Controller artwork binary ROM word count or width is invalid: {relative}")
+            else:
+                words = path.read_text().split()
+                if len(words) != expected_words or any(
+                        not word or any(c not in "0123456789abcdefABCDEF" for c in word)
+                        or int(word, 16) >= (1 << bits) for word in words):
+                    raise ValueError(f"Controller artwork ROM word count or value is invalid: {relative}")
             checked[relative].update(words=expected_words, word_bits=bits)
         else:
             definition = re.search(r"^\s*`define\s+LLAPI_CONTROLLER_ART_COUNT\s+(\d+)\s*$",

@@ -345,6 +345,14 @@ pixels across Pillow releases even with identical geometry. CI installs the
 pin in a temporary virtual environment. Quartus staging needs only Python's
 standard library and validates the already generated ROMs by hash and format.
 
+`rtl/controller_art_pixels.mem` stores exactly **860,160 five-bit binary words**,
+one five-digit word and LF per line, loaded with `$readmemb`. The 16-bit metadata
+remains in `rtl/controller_art_metadata.hex`. This expresses the pixel ROM's
+actual width without truncating eight-bit hexadecimal tokens. Staging rejects
+wider, shorter, nonbinary or incomplete pixel data even if its catalogue hash
+has been updated. The pixel values, palette and controller illustrations are
+unchanged by this file-format correction.
+
 The build records the source commit, template pin, tool version and all three driver hashes,
 and packages staged sources, raw reports and a machine-readable timing summary.
 The staged project also retains the artwork catalogue, generators, ROM data and

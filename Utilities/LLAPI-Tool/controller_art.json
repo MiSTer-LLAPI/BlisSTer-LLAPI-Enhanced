@@ -4369,8 +4369,8 @@
     }
   ],
   "generated_files": {
-    "rtl/controller_art_pixels.hex": {
-      "sha256": "9eab633750d59f7e1731110601d726fd10f1756b1bd2dd5f48ad3c0c5612ddb8",
+    "rtl/controller_art_pixels.mem": {
+      "sha256": "49fd47365391a0556d13f32335c7851986d744fc2e171e729f84f3944c612225",
       "words": 860160,
       "word_bits": 5
     },

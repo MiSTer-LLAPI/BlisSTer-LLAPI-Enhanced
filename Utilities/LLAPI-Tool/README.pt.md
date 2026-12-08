@@ -234,5 +234,14 @@ as mesmas formas de maneira diferente. O [manual técnico](README.md#build-and-v
 mostra como instalar essa dependência num ambiente temporário. A preparação do
 projeto Quartus verifica os hashes das ROMs sem precisar de Pillow.
 
+Os píxeis ficam em `rtl/controller_art_pixels.mem`: **860 160 palavras binárias
+de cinco bits**, com cinco dígitos e uma mudança de linha LF por palavra, lidas
+com `$readmemb`. Os metadados mantêm o formato hexadecimal de 16 bits em
+`rtl/controller_art_metadata.hex`. Assim, o ficheiro exprime a largura real da
+ROM sem truncar palavras hexadecimais de oito bits. A preparação do projeto
+rejeita larguras erradas, valores não binários e ficheiros incompletos, mesmo
+que o hash do catálogo tenha sido atualizado. Os valores dos píxeis, a paleta e
+as ilustrações não mudam com esta correção de formato.
+
 Consulta também o [manual técnico](README.md), as [imagens do OSD](docs/OSD_PREVIEWS.md)
 e os [créditos e licenças](NOTICE.md).

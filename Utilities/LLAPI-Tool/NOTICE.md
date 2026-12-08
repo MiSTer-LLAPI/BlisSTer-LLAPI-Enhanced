@@ -21,7 +21,7 @@ instrumented source is byte-identical to the original.
 
 The profile atlas introduced in Controller Lab 1.1.1 is original programmatically
 drawn artwork. `controller_art.json`, `tools/generate_controller_art.py`,
-`rtl/controller_art_pixels.hex`, `rtl/controller_art_metadata.hex` and the
+`rtl/controller_art_pixels.mem`, `rtl/controller_art_metadata.hex` and the
 generated catalogue header describe and reproduce these illustrations. The
 generator, catalogue and original artwork carry MIT permissions; the complete
 notice is retained in `reference/controller-art-LICENSE`. No external controller photographs or DeviceBuddy artwork
