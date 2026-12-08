@@ -1,7 +1,8 @@
 // Copyright 2026 Ricardo Saraiva. SPDX-License-Identifier: MIT
 // Generated from controller_maps.json by generate_controller_maps.py.
 // Passive display descriptions: never remap input or generate wire commands.
-// firmware_map: 0 unknown, 1 FW3 reference, 2 FW4 reference, 3 reserved/raw.
+// firmware_map: 0 identical FW3/FW4 maps only, 1 FW3, 2 FW4, 3 reserved/raw.
+// A common map does not identify the installed firmware or prove hardware support.
 // input_source: 0 LLAPI, 1 MiSTer Main normalized USB, 2/3 unsupported/raw.
 // source_kind describes the GUIDE: 0 raw, 1 LLAPI family, 2 manual USB family.
 // Labels are indexed from the bundle LSB; characters within each label are MSB first.
@@ -210,7 +211,7 @@ module llapi_controller_map (
                     button_labels[168 +: 24] = "R  ";
                     button_known_mask[7] = 1'b1;
                 end
-                8'd68, 8'd132: begin
+                8'd4, 8'd68, 8'd132: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "B  ";
                     button_known_mask[0] = 1'b1;
@@ -319,14 +320,14 @@ module llapi_controller_map (
                     button_labels[168 +: 24] = "Z  ";
                     button_known_mask[7] = 1'b1;
                 end
-                8'd71, 8'd135: begin
+                8'd7, 8'd71, 8'd135: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "1  ";
                     button_known_mask[0] = 1'b1;
                     button_labels[24 +: 24] = "2  ";
                     button_known_mask[1] = 1'b1;
                 end
-                8'd72, 8'd136: begin
+                8'd8, 8'd72, 8'd136: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "A  ";
                     button_known_mask[0] = 1'b1;
@@ -347,7 +348,7 @@ module llapi_controller_map (
                     button_labels[216 +: 24] = "R  ";
                     button_known_mask[9] = 1'b1;
                 end
-                8'd73, 8'd137: begin
+                8'd9, 8'd73, 8'd137: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "A  ";
                     button_known_mask[0] = 1'b1;
@@ -376,7 +377,7 @@ module llapi_controller_map (
                     axis_labels[160 +: 32] = "RT  ";
                     axis_known_mask[5] = 1'b1;
                 end
-                8'd74, 8'd138, 8'd75, 8'd139: begin
+                8'd10, 8'd74, 8'd138, 8'd11, 8'd75, 8'd139: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "CRS";
                     button_known_mask[0] = 1'b1;
@@ -411,7 +412,7 @@ module llapi_controller_map (
                     axis_labels[128 +: 32] = "RY  ";
                     axis_known_mask[4] = 1'b1;
                 end
-                8'd76, 8'd140: begin
+                8'd12, 8'd76, 8'd140: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "B  ";
                     button_known_mask[0] = 1'b1;
@@ -496,7 +497,7 @@ module llapi_controller_map (
                     axis_labels[160 +: 32] = "RT  ";
                     axis_known_mask[5] = 1'b1;
                 end
-                8'd78, 8'd142: begin
+                8'd14, 8'd78, 8'd142: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "II ";
                     button_known_mask[0] = 1'b1;
@@ -507,7 +508,7 @@ module llapi_controller_map (
                     button_labels[120 +: 24] = "RUN";
                     button_known_mask[5] = 1'b1;
                 end
-                8'd79, 8'd92, 8'd156: begin
+                8'd79, 8'd28, 8'd92, 8'd156: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "II ";
                     button_known_mask[0] = 1'b1;
@@ -567,7 +568,7 @@ module llapi_controller_map (
                     button_labels[120 +: 24] = "STA";
                     button_known_mask[5] = 1'b1;
                 end
-                8'd81, 8'd145: begin
+                8'd17, 8'd81, 8'd145: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "C  ";
                     button_known_mask[0] = 1'b1;
@@ -604,7 +605,7 @@ module llapi_controller_map (
                     button_labels[216 +: 24] = "2  ";
                     button_known_mask[9] = 1'b1;
                 end
-                8'd82, 8'd146: begin
+                8'd18, 8'd82, 8'd146: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "LFT";
                     button_known_mask[0] = 1'b1;
@@ -635,7 +636,7 @@ module llapi_controller_map (
                     button_labels[216 +: 24] = "2  ";
                     button_known_mask[9] = 1'b1;
                 end
-                8'd83, 8'd147: begin
+                8'd19, 8'd83, 8'd147: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "YEL";
                     button_known_mask[0] = 1'b1;
@@ -670,7 +671,7 @@ module llapi_controller_map (
                     button_labels[216 +: 24] = "2  ";
                     button_known_mask[9] = 1'b1;
                 end
-                8'd84, 8'd148: begin
+                8'd20, 8'd84, 8'd148: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "BTL";
                     button_known_mask[0] = 1'b1;
@@ -781,14 +782,14 @@ module llapi_controller_map (
                     button_labels[216 +: 24] = "2  ";
                     button_known_mask[9] = 1'b1;
                 end
-                8'd86, 8'd150: begin
+                8'd22, 8'd86, 8'd150: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "LFT";
                     button_known_mask[0] = 1'b1;
                     button_labels[24 +: 24] = "RGT";
                     button_known_mask[1] = 1'b1;
                 end
-                8'd87, 8'd151: begin
+                8'd23, 8'd87, 8'd151: begin
                     mapping_known = 1'b1;
                     button_labels[240 +: 24] = "3  ";
                     button_known_mask[10] = 1'b1;
@@ -815,12 +816,12 @@ module llapi_controller_map (
                     button_labels[216 +: 24] = "2  ";
                     button_known_mask[9] = 1'b1;
                 end
-                8'd88, 8'd152: begin
+                8'd24, 8'd88, 8'd152: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "FIR";
                     button_known_mask[0] = 1'b1;
                 end
-                8'd90, 8'd154: begin
+                8'd26, 8'd90, 8'd154: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "RED";
                     button_known_mask[0] = 1'b1;
@@ -837,7 +838,7 @@ module llapi_controller_map (
                     button_labels[168 +: 24] = "R  ";
                     button_known_mask[7] = 1'b1;
                 end
-                8'd91, 8'd155: begin
+                8'd27, 8'd91, 8'd155: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "A  ";
                     button_known_mask[0] = 1'b1;
@@ -1018,7 +1019,7 @@ module llapi_controller_map (
                     button_labels[216 +: 24] = "RRT";
                     button_known_mask[9] = 1'b1;
                 end
-                8'd98, 8'd162: begin
+                8'd34, 8'd98, 8'd162: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "RED";
                     button_known_mask[0] = 1'b1;
@@ -1084,7 +1085,7 @@ module llapi_controller_map (
                     axis_labels[32 +: 32] = "ST-X";
                     axis_known_mask[1] = 1'b1;
                 end
-                8'd101, 8'd165: begin
+                8'd37, 8'd101, 8'd165: begin
                     mapping_known = 1'b1;
                     button_labels[0 +: 24] = "P1 ";
                     button_known_mask[0] = 1'b1;
