@@ -1,4 +1,4 @@
-name: Controller Lab bounded context probes
+name: Controller Lab bounded MIF initialization probe
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: llapi-context-probes-${{ github.ref }}
+  group: llapi-rom-init-probes-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -45,6 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
+          import difflib
           import hashlib
           import json
           import os
@@ -52,6 +53,7 @@ jobs:
           import re
           import shutil
           import subprocess
+          import sys
 
           base = Path.cwd()
           source = base / "source-checkout"
@@ -67,6 +69,7 @@ jobs:
           identity = {
               "scope": "bounded Analysis & Synthesis diagnostics only; no fit, STA or RBF qualification",
               "source_commit": git(source, "rev-parse", "HEAD"),
+              "source_commit_role": "unchanged baseline; sole candidate delta recorded in rom-init-candidate.json",
               "template_commit": git(template, "rev-parse", "HEAD"),
               "workflow_commit": git(launcher, "rev-parse", "HEAD"),
               "workflow_ref": os.environ["GITHUB_REF"],
@@ -88,6 +91,105 @@ jobs:
           shutil.copyfile(template / "Template.qsf", common / "Template.original.qsf")
           shutil.copyfile(template / "sys/sys.tcl", common / "sys.original.tcl")
           tool = source / "Utilities/LLAPI-Tool"
+          helper_source = r'''#!/usr/bin/env python3
+          """Derive and independently verify the five-bit Quartus MIF from the MEM atlas."""
+          import argparse
+          import hashlib
+          import json
+          from pathlib import Path
+          import re
+
+          DEPTH = 860160
+          WIDTH = 5
+
+
+          def read_mem(path):
+              data = path.read_bytes()
+              words = data.split(b"\n")
+              if (len(data) != DEPTH * (WIDTH + 1) or len(words) != DEPTH + 1
+                      or words[-1] != b"" or any(
+                          len(word) != WIDTH or word.strip(b"01") for word in words[:-1])):
+                  raise ValueError("MEM must contain exactly 860160 five-bit LF-ended words")
+              return data, bytes(int(word, 2) for word in words[:-1])
+
+
+          def encode_mif(values):
+              if len(values) != DEPTH or any(value >= 1 << WIDTH for value in values):
+                  raise ValueError("Invalid five-bit atlas values")
+              lines = [
+                  "WIDTH = 5;", "DEPTH = 860160;",
+                  "ADDRESS_RADIX = HEX;", "DATA_RADIX = BIN;", "CONTENT BEGIN",
+              ]
+              first = 0
+              while first < len(values):
+                  end = first + 1
+                  while end < len(values) and values[end] == values[first]:
+                      end += 1
+                  address = f"{first:05X}" if end == first + 1 else f"[{first:05X}..{end-1:05X}]"
+                  lines.append(f"    {address} : {values[first]:05b};")
+                  first = end
+              lines.append("END;")
+              return ("\n".join(lines) + "\n").encode("ascii")
+
+
+          def decode_mif(data):
+              # Independent parser: every address must be covered once, in order.
+              # Reject gaps, overlaps, overflow, incomplete ranges and malformed values.
+              lines = data.decode("ascii").splitlines()
+              if lines[:5] != [
+                      "WIDTH = 5;", "DEPTH = 860160;",
+                      "ADDRESS_RADIX = HEX;", "DATA_RADIX = BIN;", "CONTENT BEGIN"]:
+                  raise ValueError("Unsupported MIF header")
+              if not data.endswith(b"\n") or len(lines) < 7 or lines[-1] != "END;":
+                  raise ValueError("Incomplete MIF")
+              values = bytearray()
+              records = 0
+              for line in lines[5:-1]:
+                  match = re.fullmatch(r"    (?:([0-9A-F]{5})|\[([0-9A-F]{5})\.\.([0-9A-F]{5})\]) : ([01]{5});", line)
+                  if match is None:
+                      raise ValueError("Malformed MIF record")
+                  first = int(match[1] or match[2], 16)
+                  last = int(match[1] or match[3], 16)
+                  if first != len(values) or last < first or last >= DEPTH:
+                      raise ValueError("MIF address gap, overlap or overflow")
+                  values.extend([int(match[4], 2)] * (last - first + 1))
+                  records += 1
+              if len(values) != DEPTH:
+                  raise ValueError("MIF does not cover the whole atlas")
+              return bytes(values), records
+
+
+          def main():
+              parser = argparse.ArgumentParser(description=__doc__)
+              parser.add_argument("--mem", type=Path, required=True)
+              parser.add_argument("--mif", type=Path, required=True)
+              parser.add_argument("--write", action="store_true", help="Create a new MIF; refuse to overwrite")
+              args = parser.parse_args()
+              mem_data, values = read_mem(args.mem)
+              if args.write:
+                  with args.mif.open("xb") as stream:
+                      stream.write(encode_mif(values))
+              mif_data = args.mif.read_bytes()
+              decoded, records = decode_mif(mif_data)
+              if decoded != values:
+                  raise ValueError("MIF differs from MEM at one or more texels")
+              report = {
+                  "status": "PASS", "scope": "all MEM and MIF values; no Quartus result",
+                  "words_compared": DEPTH, "word_bits": WIDTH, "total_bits": DEPTH * WIDTH,
+                  "mif_records": records, "mem_bytes": len(mem_data), "mif_bytes": len(mif_data),
+                  "mem_sha256": hashlib.sha256(mem_data).hexdigest(),
+                  "mif_sha256": hashlib.sha256(mif_data).hexdigest(),
+                  "decoded_texels_sha256": hashlib.sha256(decoded).hexdigest(),
+              }
+              print(json.dumps(report, indent=2))
+
+
+          if __name__ == "__main__":
+              main()
+          '''
+          (common / "generate_controller_art_mif.py").write_text(helper_source)
+          if hashlib.sha256(helper_source.encode()).hexdigest() != "117942e55ea9698f89c0e4cad276e1d09070e226b8715461d331addbd92ff051":
+              raise SystemExit("Embedded MIF generator differs from the reviewed helper")
           shutil.copyfile(tool / "LLAPITest.sdc", common / "LLAPITest.original.sdc")
 
           # Match build.py's changes to the pinned Template. Copy every active
@@ -124,7 +226,7 @@ jobs:
           shared = "\n".join(settings + device + partition) + "\n"
           (common / "template-global-assignments.qsf").write_text(shared)
           (common / "scope.txt").write_text(
-              "Source RTL is copied byte-for-byte from the pinned clean checkout.\n"
+              "Baseline RTL is copied from the pinned clean checkout; only the recorded ROM initialization delta is applied.\n"
               "All active Template.qsf global assignments and the root partition are retained.\n"
               "The top entity and output directory are overridden for each diagnostic project.\n"
               "The pinned sys.tcl contributes only its five device global assignments.\n"
@@ -152,6 +254,50 @@ jobs:
               (target / "rtl").mkdir(parents=True, exist_ok=False)
               for name in names:
                   shutil.copyfile(tool / "rtl" / name, target / "rtl" / name)
+              if folder == "video":
+                  art = target / "rtl/llapi_controller_art.sv"
+                  baseline = art.read_text()
+                  if hashlib.sha256(art.read_bytes()).hexdigest() != "97bc25d54fcff32363fc0056f19b95cee9b3c3ef78691442850e4fe73322b86f":
+                      raise SystemExit("Unexpected baseline artwork RTL")
+                  OLD_DECL = '    (* romstyle = "M10K" *) reg [4:0] pixels [0:ART_COUNT*PIXELS_PER_ART-1];\n'
+                  NEW_DECL = '    // Use the identical MIF for synthesis without expanding every texel into\n    // an HDL initial assignment. Simulators retain the existing MEM path.\n    (* romstyle = "M10K", ram_init_file = "rtl/controller_art_pixels.mif" *)\n    reg [4:0] pixels [0:ART_COUNT*PIXELS_PER_ART-1];\n'
+                  OLD_LOAD = '        $readmemb(PIXEL_FILE, pixels);\n'
+                  NEW_LOAD = '        // synthesis translate_off\n        $readmemb(PIXEL_FILE, pixels);\n        // synthesis translate_on\n'
+                  if baseline.count(OLD_DECL) != 1 or baseline.count(OLD_LOAD) != 1:
+                      raise SystemExit("The exact ROM initialization anchors changed")
+                  candidate = baseline.replace(OLD_DECL, NEW_DECL).replace(OLD_LOAD, NEW_LOAD)
+                  candidate_sha = hashlib.sha256(candidate.encode()).hexdigest()
+                  if candidate_sha != "572cb70f5449084efcc432fd90c0156a8aa98a231a03a8a9be5ef9bb9fd655ad":
+                      raise SystemExit("Candidate RTL differs from the locally verified minimal delta")
+                  (common / "baseline-llapi_controller_art.sv").write_text(baseline)
+                  (common / "rom-init.patch").write_text("".join(difflib.unified_diff(
+                      baseline.splitlines(keepends=True), candidate.splitlines(keepends=True),
+                      fromfile="baseline/rtl/llapi_controller_art.sv",
+                      tofile="candidate/rtl/llapi_controller_art.sv")))
+                  art.write_text(candidate)
+                  mif_path = target / "rtl/controller_art_pixels.mif"
+                  equivalent = subprocess.check_output([
+                      sys.executable, str(common / "generate_controller_art_mif.py"),
+                      "--mem", str(target / "rtl/controller_art_pixels.mem"),
+                      "--mif", str(mif_path), "--write"], text=True)
+                  result = json.loads(equivalent)
+                  if (result.get("status") != "PASS" or result.get("words_compared") != 860160
+                          or result.get("word_bits") != 5
+                          or result.get("mem_sha256") != "49fd47365391a0556d13f32335c7851986d744fc2e171e729f84f3944c612225"
+                          or result.get("mif_sha256") != "35ca9414a0083447c0c183bb1b3d9c7f2f418bf99b1807bc953703dc279399a1"):
+                      raise SystemExit("The MIF does not match the reviewed atlas and full equivalence")
+                  (target / "mif-equivalence.json").write_text(equivalent)
+                  change = {
+                      "base_source_commit": identity["source_commit"],
+                      "workflow_commit": identity["workflow_commit"],
+                      "baseline_rtl_sha256": "97bc25d54fcff32363fc0056f19b95cee9b3c3ef78691442850e4fe73322b86f",
+                      "candidate_rtl_sha256": candidate_sha,
+                      "change": "ram_init_file MIF and simulation-only readmemb; all other RTL text unchanged",
+                      "pixel_depth": 860160, "pixel_width": 5,
+                      "pipeline_changed": False, "full_mem_mif_equivalence": result,
+                      "qualification": "bounded diagnostic only; not a full-core build or timing result",
+                  }
+                  (common / "rom-init-candidate.json").write_text(json.dumps(change, indent=2) + "\n")
               (target / (project + ".qpf")).write_text(
                   'QUARTUS_VERSION = "20.1"\nPROJECT_REVISION = "' + project + '"\n')
               (target / "probe.sdc").write_text(
@@ -169,7 +315,7 @@ jobs:
               (target / "probe.status").write_text("NOT_RUN\n")
               (target / "process-samples.log").write_text("")
               inputs = sorted([p for p in target.rglob("*")
-                               if p.is_file() and p.suffix in (".sv", ".svh", ".mem", ".hex", ".qsf", ".qpf", ".sdc")])
+                               if p.is_file() and p.suffix in (".sv", ".svh", ".mem", ".mif", ".hex", ".qsf", ".qpf", ".sdc")])
               (target / "inputs.sha256").write_text("".join(
                   hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.relative_to(target).as_posix() + "\n"
                   for path in inputs))
@@ -289,7 +435,7 @@ jobs:
           printf '%s\n' "${statuses[1]}" > artifacts/context-probes/decoder/tee.exit
           if [[ "${statuses[0]}" -ne 0 ]]; then exit "${statuses[0]}"; fi
           exit "${statuses[1]}"
-      - name: Complete video context and real atlas (180 seconds, after decoder success)
+      - name: Complete video context with verified MIF initialization (180 seconds)
         if: ${{ success() }}
         shell: bash
         run: |
@@ -311,7 +457,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: llapi-context-probes-${{ github.sha }}-${{ github.run_attempt }}
+          name: llapi-rom-init-probes-${{ github.sha }}-${{ github.run_attempt }}
           path: |
             artifacts/context-probes/
             !artifacts/context-probes/*/db/
