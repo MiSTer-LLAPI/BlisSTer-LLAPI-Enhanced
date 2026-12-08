@@ -42,9 +42,9 @@ class ControllerArtBuildGate(unittest.TestCase):
             root = Path(temporary)
             inputs = root / "inputs"
             self.copy_art_inputs(inputs)
-            pixels = inputs / "rtl/controller_art_pixels.hex"
+            pixels = inputs / "rtl/controller_art_pixels.mem"
             template = root / "template"
-            for content in (None, b"00\n"):
+            for content in (None, b"00000\n"):
                 with self.subTest(content=content):
                     if content is None:
                         pixels.unlink()
@@ -59,22 +59,37 @@ class ControllerArtBuildGate(unittest.TestCase):
                         copying.assert_not_called()
                     self.assertFalse(project.exists())
 
-    def test_self_consistent_hash_does_not_allow_out_of_range_pixel(self):
-        # A catalogue/hash edit alone cannot widen the five-bit hardware ROM.
+    def test_self_consistent_hash_cannot_allow_wrong_pixel_width_format_or_count(self):
+        # A wider token containing the number zero still produces a Quartus
+        # truncation warning: a numerical range check alone is insufficient.
+        # Recompute the manifest hash after each mutation to exercise the
+        # independent binary-width/count check instead of the hash gate.
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             self.copy_art_inputs(root)
-            relative = "rtl/controller_art_pixels.hex"
+            relative = "rtl/controller_art_pixels.mem"
             path = root / relative
-            lines = path.read_text().splitlines()
-            lines[0] = "FF"
-            path.write_text("\n".join(lines) + "\n")
+            original = path.read_bytes()
             catalog_path = root / "controller_art.json"
             catalog = json.loads(catalog_path.read_text())
-            catalog["generated_files"][relative]["sha256"] = build.sha256(path)
-            catalog_path.write_text(json.dumps(catalog))
-            with self.assertRaisesRegex(ValueError, "word count or value"):
-                build.validate_controller_art(root)
+            mutations = {
+                "eight-bit zero": b"00000000\n" + original[6:],
+                "six-bit zero": b"000000\n" + original[6:],
+                "four-bit zero": b"0000\n" + original[6:],
+                "old hexadecimal": b"1f\n" + original[6:],
+                "nonbinary digit": b"00002\n" + original[6:],
+                "missing word": original[:-6],
+                "extra word": original + b"00000\n",
+                "missing final LF": original[:-1],
+                "CRLF word": original[:5] + b"\r\n" + original[6:],
+            }
+            for reason, content in mutations.items():
+                with self.subTest(reason=reason):
+                    path.write_bytes(content)
+                    catalog["generated_files"][relative]["sha256"] = build.sha256(path)
+                    catalog_path.write_text(json.dumps(catalog))
+                    with self.assertRaisesRegex(ValueError, "binary ROM word count or width"):
+                        build.validate_controller_art(root)
 
     def test_staged_archive_contains_exact_regeneration_sources_and_roms(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -98,6 +113,9 @@ class ControllerArtBuildGate(unittest.TestCase):
             build.archive_sources(project, artifacts)
             with tarfile.open(artifacts / "LLAPITest-sources.tar.gz", "r:gz") as bundle:
                 hashes = json.load(bundle.extractfile("LLAPITest/source_hashes.json"))
+                self.assertIn("rtl/controller_art_pixels.mem", hashes)
+                self.assertNotIn("rtl/controller_art_pixels.hex", hashes)
+                self.assertNotIn("LLAPITest/rtl/controller_art_pixels.hex", bundle.getnames())
                 for relative in ("controller_art.json", "requirements-art.txt", "tools/generate_controller_art.py",
                                  "reference/controller-art-LICENSE", *build.ART_GENERATED_FILES,
                                  "files.qip", *build.SNAC_SOURCE_FILES, "docs/SNAC.md"):

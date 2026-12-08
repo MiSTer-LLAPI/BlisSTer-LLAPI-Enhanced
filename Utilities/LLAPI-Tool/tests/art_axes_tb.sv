@@ -12,10 +12,10 @@
 module art_axes_tb;
     localparam integer ART_COUNT=`LLAPI_CONTROLLER_ART_COUNT;
 `ifdef LLAPI_TEST_SIMULATION
-    localparam PIXEL_FILE="Utilities/LLAPI-Tool/rtl/controller_art_pixels.hex";
+    localparam PIXEL_FILE="Utilities/LLAPI-Tool/rtl/controller_art_pixels.mem";
     localparam META_FILE="Utilities/LLAPI-Tool/rtl/controller_art_metadata.hex";
 `else
-    localparam PIXEL_FILE="rtl/controller_art_pixels.hex";
+    localparam PIXEL_FILE="rtl/controller_art_pixels.mem";
     localparam META_FILE="rtl/controller_art_metadata.hex";
 `endif
     localparam [23:0] DIGITAL=24'h59d8db, RIGHT_STICK=24'hf17fa6, ANALOG=24'hffc07d;
@@ -148,7 +148,7 @@ module art_axes_tb;
     endtask
 
     initial begin
-        $readmemh(PIXEL_FILE,reference_pixels);
+        $readmemb(PIXEL_FILE,reference_pixels);
         $readmemh(META_FILE,reference_words);
         for(art=0;art<ART_COUNT;art=art+1)
             for(word_index=0;word_index<32;word_index=word_index+1)
