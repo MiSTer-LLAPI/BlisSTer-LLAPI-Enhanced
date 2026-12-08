@@ -6,6 +6,11 @@ que um periférico foi ensaiado na BlisSTer. Nenhum conjunto cabo/controlador fo
 validado fisicamente neste trabalho. Os ensaios incluídos verificam a lógica de
 apresentação e a separação entre fontes de dados em simulação.
 
+Esta matriz descreve o catálogo **LLAPI/BlisSTer e USB**. Os leitores SNAC usam
+seleção explícita de protocolo, mapas nativos e limites de adaptador separados,
+documentados em [SNAC.md](SNAC.md); a existência de um guia LLAPI não acrescenta
+automaticamente esse protocolo ao leitor SNAC.
+
 A tabela de identidades mantém 85 entradas de enumeração, incluindo os estados
 sem deteção, os valores ambíguos e variantes com apresentação apenas RAW. O menu
 LLAPI tem Auto, RAW e 55 famílias LLAPI. **USB usa sempre o painel genérico**,

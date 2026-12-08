@@ -1,9 +1,9 @@
 {
   "description": "Configuration-derived OSD preview over RTL simulation; not hardware capture",
   "source": "LLAPITest.sv (relative to this core directory)",
-  "source_sha256": "934546fced2c10ae6a46cc0dd4641008f982238def723a9b9ca04d34e165767e",
+  "source_sha256": "43111b787d2e48aca91d3eb3c597ddf4b6ab5a3182ff93ff8777729c21640941",
   "status_hex": "0x2a000000004400044000",
-  "disabled_mask": 47,
+  "disabled_mask": 111,
   "font_source": "https://github.com/MiSTer-devel/Main_MiSTer/blob/dc83c6c3ad6204ce963789d603e4d60110944326/charrom.cpp",
   "osd_color": 4,
   "pages": {
@@ -11,22 +11,22 @@
       "title": "Controller Lab",
       "rows": [
         {
-          "text": " Two ports / one dashboard",
-          "selectable": false,
-          "disabled": false,
-          "source": "-,Two ports / one dashboard"
-        },
-        {
           "text": " Inputs:                  On",
           "selectable": true,
           "disabled": false,
           "source": "O[1],Inputs,On,Off"
         },
         {
-          "text": " LLAPI OSD:   Continue tests",
+          "text": " User port mode:       LLAPI",
           "selectable": true,
           "disabled": false,
-          "source": "O[55],LLAPI OSD,Continue tests,Suspend ports"
+          "source": "O[90],User port mode,LLAPI,SNAC"
+        },
+        {
+          "text": " User port OS:Continue tests",
+          "selectable": true,
+          "disabled": false,
+          "source": "O[55],User port OSD,Continue tests,Suspend ports"
         },
         {
           "text": " Test sync:            60 Hz",
@@ -39,12 +39,6 @@
           "selectable": true,
           "disabled": false,
           "source": "T[2],Clear statistics"
-        },
-        {
-          "text": " ",
-          "selectable": false,
-          "disabled": false,
-          "source": "-"
         },
         {
           "text": " Port 1 controls           \u0016",
@@ -83,16 +77,21 @@
           "source": "P6,Firmware update"
         },
         {
-          "text": " ",
-          "selectable": false,
+          "text": " SNAC controls             \u0016",
+          "selectable": true,
           "disabled": false,
-          "source": "-"
+          "source": "P7,SNAC controls"
         },
         {
           "text": " Reset laboratory",
           "selectable": true,
           "disabled": false,
           "source": "R[0],Reset laboratory"
+        },
+        {
+          "text": "",
+          "selectable": false,
+          "source": "padding"
         },
         {
           "text": "",
@@ -116,10 +115,10 @@
           "source": "P1O[3],Port 1,On,Off"
         },
         {
-          "text": " Source:      BlisSTer LLAPI",
+          "text": " Source:           User port",
           "selectable": true,
           "disabled": false,
-          "source": "P1O[72],Source,BlisSTer LLAPI,MiSTer USB"
+          "source": "P1O[72],Source,User port,MiSTer USB"
         },
         {
           "text": " Driver:            Enhanced",
@@ -216,7 +215,7 @@
           "text": " Source:          MiSTer USB",
           "selectable": true,
           "disabled": false,
-          "source": "P2O[73],Source,BlisSTer LLAPI,MiSTer USB"
+          "source": "P2O[73],Source,User port,MiSTer USB"
         },
         {
           "text": " Driver:            Enhanced",
@@ -497,16 +496,16 @@
       "title": "Rumble tests",
       "rows": [
         {
-          "text": " Auto PSX-N64 test:       On",
+          "text": " LLAPI auto PSX-N64:      On",
           "selectable": true,
           "disabled": false,
-          "source": "P5O[89],Auto PSX-N64 test,On,Off"
+          "source": "P5O[89],LLAPI auto PSX-N64,On,Off"
         },
         {
-          "text": " Select a test to start",
+          "text": " SNAC rumble unavailable",
           "selectable": false,
           "disabled": false,
-          "source": "P5-,Select a test to start"
+          "source": "P5-,SNAC rumble unavailable"
         },
         {
           "text": " Duration byte:           20",
@@ -530,13 +529,13 @@
           "text": " Test port 1 rumble",
           "selectable": true,
           "disabled": false,
-          "source": "P5T[30],Test port 1 rumble"
+          "source": "D7P5T[30],Test port 1 rumble"
         },
         {
           "text": " Test port 2 rumble",
           "selectable": true,
           "disabled": false,
-          "source": "P5T[31],Test port 2 rumble"
+          "source": "D8P5T[31],Test port 2 rumble"
         },
         {
           "text": " Stop both tests",
@@ -670,6 +669,103 @@
           "selectable": false,
           "disabled": false,
           "source": "P6-,Tests pause in this mode"
+        },
+        {
+          "text": "",
+          "selectable": false,
+          "source": "padding"
+        },
+        {
+          "text": "",
+          "selectable": false,
+          "source": "padding"
+        },
+        {
+          "text": "            back",
+          "selectable": true,
+          "source": "Main footer"
+        }
+      ]
+    },
+    "7": {
+      "title": "SNAC controls",
+      "rows": [
+        {
+          "text": " Protocol:       NES-Famicom",
+          "selectable": false,
+          "disabled": true,
+          "source": "D6P7O[94:91],Protocol,NES-Famicom,SNES,MD 3 buttons,MD 6 buttons,Master System,PCE 2 buttons,PCE 6 buttons,Saturn Digital,Saturn 3D,Atari 2600,Atari 7800,PlayStation,Nintendo 64"
+        },
+        {
+          "text": " Adapter:  Classic 7pin-mini",
+          "selectable": false,
+          "disabled": true,
+          "source": "D6P7O[96:95],Adapter,Classic 7pin-mini,PSX dual port,N64 four port"
+        },
+        {
+          "text": " N64 four-port ban:Ports 1-2",
+          "selectable": false,
+          "disabled": true,
+          "source": "D6P7O[97],N64 four-port bank,Ports 1-2,Ports 3-4"
+        },
+        {
+          "text": " Enable: User port mode SNAC",
+          "selectable": false,
+          "disabled": false,
+          "source": "P7-,Enable: User port mode SNAC"
+        },
+        {
+          "text": " Protocol selects picture",
+          "selectable": false,
+          "disabled": false,
+          "source": "P7-,Protocol selects picture"
+        },
+        {
+          "text": " NES-SNES support two ports",
+          "selectable": false,
+          "disabled": false,
+          "source": "P7-,NES-SNES support two ports"
+        },
+        {
+          "text": " Mini N64 supports port 1",
+          "selectable": false,
+          "disabled": false,
+          "source": "P7-,Mini N64 supports port 1"
+        },
+        {
+          "text": " PSX needs its own adapter",
+          "selectable": false,
+          "disabled": false,
+          "source": "P7-,PSX needs its own adapter"
+        },
+        {
+          "text": " PCE6 needs buffered adapter",
+          "selectable": false,
+          "disabled": false,
+          "source": "P7-,PCE6 needs buffered adapter"
+        },
+        {
+          "text": " Other classic pads: port 1",
+          "selectable": false,
+          "disabled": false,
+          "source": "P7-,Other classic pads: port 1"
+        },
+        {
+          "text": " Passive presence unknown",
+          "selectable": false,
+          "disabled": false,
+          "source": "P7-,Passive presence unknown"
+        },
+        {
+          "text": " SNAC rumble unavailable",
+          "selectable": false,
+          "disabled": false,
+          "source": "P7-,SNAC rumble unavailable"
+        },
+        {
+          "text": "",
+          "selectable": false,
+          "source": "padding"
         },
         {
           "text": "",
