@@ -99,9 +99,16 @@ module art_axes_tb;
             @(negedge clk);request=0;
         end
     endtask
-    function automatic [23:0] released_color(input integer aid);
-        // controller_art.json declares zone_idle_palette=7.
-        released_color=reference_metadata[aid][191:168];
+    function automatic [23:0] released_color(input integer aid,input integer canonical);
+        integer slot, palette_index;
+        begin
+            palette_index=7;
+            if(reference_metadata[aid][472])
+                for(slot=0;slot<24;slot=slot+1)
+                    if(reference_metadata[aid][192+slot*6 +:6]==canonical)
+                        palette_index=reference_metadata[aid][400+slot*3 +:3];
+            released_color=reference_metadata[aid][palette_index*24 +:24];
+        end
     endfunction
     task control_point(input integer aid,input integer canonical,output integer xx,output integer yy);
         integer x,y,texel,slot;
@@ -178,15 +185,15 @@ module art_axes_tb;
         // PSX pressure bytes are not documented LT/RT axes in this report.
         raw_analog[0][23:16]=255;raw_analog[0][47:40]=255;
         load_frame();
-        expect_control(0,14,released_color(10),"unmapped PSX bytes must not activate L2 analog highlighting");
-        expect_control(0,15,released_color(10),"unmapped PSX bytes must not activate R2 analog highlighting");
+        expect_control(0,14,released_color(10,14),"unmapped PSX bytes must not activate L2 analog highlighting");
+        expect_control(0,15,released_color(10,15),"unmapped PSX bytes must not activate R2 analog highlighting");
         raw_analog[0]=NEUTRAL;raw_buttons[0]=32'h0000c000;
         load_frame();
         expect_control(0,12,DIGITAL,"PSX L3 click must highlight its physical stick disc");
         expect_control(0,13,DIGITAL,"PSX R3 click must highlight its physical stick disc");
         raw_buttons[0]=0;load_frame();
-        expect_control(0,12,released_color(10),"PSX L3 release restores its disc");
-        expect_control(0,13,released_color(10),"PSX R3 release restores its disc");
+        expect_control(0,12,released_color(10,12),"PSX L3 release restores its disc");
+        expect_control(0,13,released_color(10,13),"PSX R3 release restores its disc");
 
         // GameCube FW3 has both stick pairs and LT/RT but no digital L-C/R-C.
         art_id={7'd30,7'd13};profile={6'd30,6'd13};firmware_map={2'd2,2'd1};
@@ -206,8 +213,8 @@ module art_axes_tb;
         expect_control(0,8,ANALOG,"GameCube FW3 LT is visible without a digital L-C mapping");
         expect_control(0,9,ANALOG,"GameCube FW3 RT is visible without a digital R-C mapping");
         raw_analog[0][23:16]=0;raw_analog[0][47:40]=0;load_frame();
-        expect_control(0,8,released_color(13),"GameCube analog L release restores its zone");
-        expect_control(0,9,released_color(13),"GameCube analog R release restores its zone");
+        expect_control(0,8,released_color(13,8),"GameCube analog L release restores its zone");
+        expect_control(0,9,released_color(13,9),"GameCube analog R release restores its zone");
         firmware_map[0]=2;raw_analog[0][23:16]=80;raw_buttons[0]=32'h40;load_frame();
         expect_control(0,8,DIGITAL,"documented GameCube FW4 digital click takes precedence over analog color");
         raw_buttons[0]=0;load_frame();
@@ -216,24 +223,24 @@ module art_axes_tb;
         // Classic Controller L/R are analog; ZL/ZR are separate digital buttons.
         raw_analog[1][23:16]=1;load_frame();
         expect_control(1,8,ANALOG,"Wii Classic LT must activate L");
-        expect_control(1,14,released_color(30),"Wii Classic LT must not activate ZL");
-        expect_control(1,9,released_color(30),"Wii Classic LT must not activate R");
+        expect_control(1,14,released_color(30,14),"Wii Classic LT must not activate ZL");
+        expect_control(1,9,released_color(30,9),"Wii Classic LT must not activate R");
         raw_buttons[1]=32'h100;load_frame();
         expect_control(1,8,ANALOG,"Wii Classic ZL press leaves analog L distinct");
         expect_control(1,14,DIGITAL,"Wii Classic ZL has its own digital zone");
         raw_buttons[1]=32'h40;load_frame();
         expect_control(1,8,DIGITAL,"Wii Classic L click is distinct from analog travel");
-        expect_control(1,14,released_color(30),"Wii Classic ZL release restores its zone");
+        expect_control(1,14,released_color(30,14),"Wii Classic ZL release restores its zone");
         raw_buttons[1]=0;raw_analog[1][23:16]=0;raw_analog[1][47:40]=127;load_frame();
         expect_control(1,9,ANALOG,"Wii Classic RT must activate R");
-        expect_control(1,15,released_color(30),"Wii Classic RT must not activate ZR");
+        expect_control(1,15,released_color(30,15),"Wii Classic RT must not activate ZR");
 
         // Generic USB binds LT/RT to14/15, preserving separate L1/R1 controls.
         source_usb[0]=1;art_id[0]=1;profile[0]=1;
         raw_analog[0]=NEUTRAL;raw_buttons[0]=0;raw_analog[0][23:16]=80;load_frame();
         expect_control(0,14,ANALOG,"USB LT must activate the generic L2 zone");
-        expect_control(0,8,released_color(1),"USB LT must not activate L1");
-        expect_control(0,15,released_color(1),"USB LT must not activate RT");
+        expect_control(0,8,released_color(1,8),"USB LT must not activate L1");
+        expect_control(0,15,released_color(1,15),"USB LT must not activate RT");
         raw_buttons[0]=32'h4000;load_frame();
         expect_control(0,14,DIGITAL,"USB L2 digital bit takes precedence over analog travel");
         raw_buttons[0]=32'h100;load_frame();
@@ -241,28 +248,28 @@ module art_axes_tb;
         expect_control(0,14,ANALOG,"USB L1 must not erase the independent LT response");
         raw_buttons[0]=0;raw_analog[0][23:16]=0;raw_analog[0][47:40]=255;load_frame();
         expect_control(0,15,ANALOG,"USB RT must activate generic R2");
-        expect_control(0,9,released_color(1),"USB RT must not activate R1");
+        expect_control(0,9,released_color(1,9),"USB RT must not activate R1");
 
         // Dreamcast FW3 also documents trigger axes without digital click bits.
         art_id[1]=29;profile[1]=29;firmware_map[1]=1;
         raw_analog[1]=NEUTRAL;raw_buttons[1]=0;raw_analog[1][23:16]=64;load_frame();
         require(!present[1][8] && !present[1][9],"Dreamcast FW3 must not invent digital trigger clicks");
         expect_control(1,8,ANALOG,"Dreamcast FW3 LT must remain visible");
-        expect_control(1,9,released_color(29),"Dreamcast LT must not activate R");
+        expect_control(1,9,released_color(29,9),"Dreamcast LT must not activate R");
         raw_analog[1][23:16]=0;raw_analog[1][47:40]=64;load_frame();
-        expect_control(1,8,released_color(29),"Dreamcast LT release restores its zone");
+        expect_control(1,8,released_color(29,8),"Dreamcast LT release restores its zone");
         expect_control(1,9,ANALOG,"Dreamcast FW3 RT must remain visible");
         valid[1]=0;load_frame();
-        expect_control(1,9,released_color(29),"an invalid report must remove analog trigger highlighting");
+        expect_control(1,9,released_color(29,9),"an invalid report must remove analog trigger highlighting");
         valid[1]=1;firmware_map[1]=3;load_frame();
         require(!mapping_known[1],"reserved firmware map has no verified control mapping");
-        expect_control(1,9,released_color(29),"unknown mapping keeps body but cannot highlight a guessed trigger");
+        expect_control(1,9,released_color(29,9),"unknown mapping keeps body but cannot highlight a guessed trigger");
 
         // Saturn3D is the other explicitly documented analog-shoulder family.
         art_id[1]=9;profile[1]=9;firmware_map[1]=1;
         raw_analog[1]=NEUTRAL;raw_buttons[1]=0;raw_analog[1][23:16]=32;load_frame();
         expect_control(1,8,ANALOG,"Saturn3D LT must activate its documented L zone");
-        expect_control(1,9,released_color(9),"Saturn3D LT must not activate R");
+        expect_control(1,9,released_color(9,9),"Saturn3D LT must not activate R");
         $display("PASS art axes: %0d RGB checks, PSX/N64/GC stick movement, frame stability, stick clicks, Wii L-vs-ZL, USB LT-vs-L1, GC/DC FW3 analog triggers and validity/map gates",checks);
         $finish;
     end

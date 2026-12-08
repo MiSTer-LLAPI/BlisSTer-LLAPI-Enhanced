@@ -45,6 +45,8 @@ module emu_smoke_tb;
     reg [15:0] expected_usb_motors;
     reg [1:0][7:0] injected_type=0;
     reg [1:0] injected_valid=0,injected_update=0;
+    reg [1:0][31:0] adapter_buttons=0;
+    reg [31:0] usb_count_before_adapter;
     integer p1_profile_changes=0,p2_profile_changes=0,old_p1_changes,old_p2_changes;
     always @(posedge clk)begin
         if(dut.profile_changed[0])p1_profile_changes<=p1_profile_changes+1;
@@ -54,7 +56,9 @@ module emu_smoke_tb;
         if((^{user_out,red,green,blue,hs,vs,de,ce_pixel})===1'bx)
             $fatal(1,"top exposes unknown control/video output");
         if(dut.cmd_valid!=0 || dut.legacy_rumble_enable!=0)
-            $fatal(1,"unavailable controller received a rumble request");
+            $fatal(1,"unavailable controller received a rumble request cmd=%b legacy=%b auto=%b buttons=%b raw_valid=%b type=%h opcode=%h",
+                dut.cmd_valid,dut.legacy_rumble_enable,dut.auto_rumble_request,
+                dut.hps_io.status[32:30],dut.snapshot_valid,dut.selected_type,dut.cmd_opcode);
         if({dut.hps_io.joystick_2_rumble,dut.hps_io.joystick_3_rumble,
             dut.hps_io.joystick_4_rumble,dut.hps_io.joystick_5_rumble}!==64'd0)
             $fatal(1,"unrepresented USB slots expose a nonzero rumble request");
@@ -248,7 +252,8 @@ module emu_smoke_tb;
             $fatal(1,"firmware pause fixture did not start its USB request");
         dut.hps_io.set_option(82,1);ticks(2);expect_ports(2'b00);
         if(!dut.firmware_hold_tests || !dut.firmware_ports_quiet ||
-           dut.usb_rumble_request!=0 || dut.firmware_linked || dut.firmware_menu_disable!==4'hf)
+           dut.usb_rumble_request!=0 || dut.firmware_linked || dut.firmware_menu_disable!==4'hf ||
+           !dut.hps_io.status_menumask[14])
             $fatal(1,"firmware mode did not quiesce tests or gate absent-helper actions");
         dut.hps_io.set_option(0,1);ticks(10);
         if(!dut.firmware_hold_tests)$fatal(1,"ordinary core reset released firmware mode");
@@ -294,7 +299,68 @@ module emu_smoke_tb;
         release dut.selected_type;
         release dut.selected_valid;
         release dut.selected_update;
-        $display("PASS emu: PLL/reset, driver versions, USB isolation, firmware gate, held-Test no replay, hot-swap Auto and Main handshake");
+
+        // Accepted LLAPI reports seed a live P2 test before the adapter loses
+        // that physical port. Serial decoding has its separate wire fixture;
+        // this boundary exercises real diagnostics/autofire/calibration reset.
+        dut.hps_io.status[10]=1;expect_ports(2'b11);
+        if(dut.extended_ack_mode!==2'b10 || !dut.firmware_update.package_allowed)
+            $fatal(1,"BlisSTer lost its independent Standard ACK/package selection");
+        dut.hps_io.status[13]=1;dut.hps_io.status[29:25]=5'd4;
+        force dut.physical_valid=2'b10;
+        force dut.physical_update=2'b10;
+        force dut.physical_buttons=adapter_buttons;
+        ticks(8);adapter_buttons[1]=32'h10;ticks(8);
+        dut.hps_io.status[59]=1;ticks(2);dut.hps_io.status[59]=0;ticks(2);
+        if(!dut.selected_valid[1] || !dut.auto_running[1] || !dut.center_valid[1])
+            $fatal(1,"adapter fixture did not establish a live P2 report/test/center");
+
+        dut.hps_io.status[98]=1;expect_ports(2'b01);
+        if(dut.port_unavailable!==2'b10 || dut.input_enabled[1] || dut.selected_valid[1] ||
+           dut.selected_buttons[1]!=0 || dut.auto_running[1] || dut.auto_output[1] ||
+           dut.center_valid[1] || dut.extended_ack_mode[0]!==1 ||
+           user_out[5:4]!==2'b11 || dut.firmware_update.package_allowed)
+            $fatal(1,"GPA retained stale P2 state/tests, drove P2, or failed to force Extended ACK");
+        if(!dut.hps_io.status_menumask[12] || !dut.hps_io.status_menumask[11] ||
+           !dut.hps_io.status_menumask[8] || !dut.hps_io.status_menumask[5] ||
+           dut.hps_io.status_menumask[10] || dut.video.port_unavailable!==2'b10)
+            $fatal(1,"GPA top/video/menu capability masks disagree");
+        dut.hps_io.status[59]=1;ticks(5);dut.hps_io.status[59]=0;ticks(2);
+        if(dut.center_valid[1] || dut.selected_valid[1] || dut.auto_running[1])
+            $fatal(1,"unavailable P2 accepted stale reports or center capture");
+
+        // USB remains an independent usable source on the second card. An
+        // LLAPI adapter change must not reset its samples or motor capability.
+        dut.hps_io.joystick_1=32'h20;dut.hps_io.status[73]=1;expect_ports(2'b01);
+        if(dut.port_unavailable!=0 || !dut.selected_valid[1] ||
+           dut.selected_buttons[1]!==32'h20 || dut.hps_io.status_menumask[11] ||
+           dut.hps_io.status_menumask[8] || !dut.hps_io.status_menumask[5])
+            $fatal(1,"GPA incorrectly disabled the independent USB P2 source");
+        dut.hps_io.joystick_1=32'h21;ticks(4);
+        dut.hps_io.status[31]=1;ticks(2);dut.hps_io.status[31]=0;
+        if(dut.hps_io.joystick_1_rumble!==16'h1010)
+            $fatal(1,"GPA disabled an explicit USB P2 motor request");
+        usb_count_before_adapter=dut.usb_change_count[1];
+        dut.hps_io.status[98]=0;expect_ports(2'b01);
+        if(dut.usb_change_count[1]!=usb_count_before_adapter ||
+           dut.selected_buttons[1]!==32'h21 || dut.extended_ack_mode[0]!==0 ||
+           dut.hps_io.joystick_1_rumble!==16'h1010)
+            $fatal(1,"return to BlisSTer reset USB or failed to restore its saved ACK choice");
+        dut.hps_io.status[32]=1;ticks(2);dut.hps_io.status[32]=0;ticks(1);
+        if(dut.hps_io.joystick_1_rumble!==0)$fatal(1,"Stop did not end the preserved USB motor request");
+
+        // Returning P2 to the real two-port LLAPI adapter must reacquire its
+        // report, without replaying the old held button as a fresh autofire.
+        dut.hps_io.status[73]=0;expect_ports(2'b11);ticks(8);
+        if(dut.port_unavailable!=0 || !dut.selected_valid[1] ||
+           dut.selected_buttons[1]!==32'h10 || dut.auto_running[1] ||
+           dut.hps_io.status_menumask[11] || !dut.firmware_update.package_allowed)
+            $fatal(1,"BlisSTer P2 did not recover cleanly after GPA/USB");
+        adapter_buttons[1]=0;ticks(8);adapter_buttons[1]=32'h10;ticks(8);
+        if(!dut.auto_running[1])$fatal(1,"restored P2 ignored a fresh release/press");
+        release dut.physical_valid;release dut.physical_update;release dut.physical_buttons;
+        dut.hps_io.status[13]=0;dut.hps_io.status[10]=0;ticks(5);
+        $display("PASS emu: PLL/reset, driver versions, USB isolation, firmware gate, held-Test no replay, hot-swap Auto, BlisSTer/GPA handoff, forced ACK and stale-P2 clearing");
         $finish;
     end
     initial begin #2000000;$fatal(1,"emu smoke timed out");end

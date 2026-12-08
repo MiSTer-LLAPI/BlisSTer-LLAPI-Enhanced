@@ -137,6 +137,20 @@ module emu_snac_ownership_tb;
                    "quiet state retained pin drive or an enabled host");
         end
     endtask
+    task automatic expect_slots(input [1:0] unavailable,input [1:0] motors_disabled);
+        begin
+            check(dut.port_unavailable==unavailable &&
+                  dut.video.port_unavailable==unavailable &&
+                  dut.hps_io.status_menumask[11:10]==unavailable,
+                   "native port availability disagrees between input/video/OSD");
+            check(dut.hps_io.status_menumask[8:7]==motors_disabled &&
+                  dut.hps_io.status_menumask[5:4]==3 &&
+                  dut.hps_io.status_menumask[9] && !dut.hps_io.status_menumask[12],
+                   "SNAC/USB motor, LLAPI or GPA ACK menu capability differs");
+            check(!dut.firmware_update.package_allowed && dut.video.user_mode_snac,
+                   "SNAC mode lost its firmware guard or header identity");
+        end
+    endtask
     task automatic capture_drawing(input [31:0] wanted);
         begin
             // Advance only the test raster counters to its two-phase frame
@@ -180,12 +194,18 @@ module emu_snac_ownership_tb;
         release dut.llapi_rumble_busy;
         snes_model=1;
         await_native(1,0,0,3);
+        expect_slots(0,3);
         await_buttons(32'h10);
         check(dut.snac_presence_known==0 && dut.selected_type[0]==0,
                "passive SNES sample invented a detected identity");
         check(dut.snac_native_report[0][15:0]==16'hfffe,
                "native SNES report was replaced by normalized bits");
         capture_drawing(32'h10);
+        // A stored LLAPI adapter choice has no authority over native wiring.
+        // Both SNES ports stay available even when GPA 1P is left selected.
+        dut.hps_io.status[98]=1;ticks(10);expect_slots(0,3);
+        check(dut.snac_enabled_ports==3 && dut.selected_valid[0],
+               "stored GPA selection disabled a native SNES port");
 
         // Verify the canonical reader/legacy display axis ABI boundary with
         // distinct report sentinels. The accompanying button/update still
@@ -215,6 +235,7 @@ module emu_snac_ownership_tb;
         dut.hps_io.status[73]=1;
         dut.hps_io.joystick_1=32'h20;
         await_native(1,0,0,1);ticks(10);
+        expect_slots(0,1);
         check(dut.source_usb[1] && dut.selected_valid[1] && dut.selected_buttons[1]==32'h20,
                "independent USB state was lost while SNAC owned USER");
         dut.hps_io.status[31]=1;ticks(5);dut.hps_io.status[31]=0;
@@ -225,6 +246,14 @@ module emu_snac_ownership_tb;
         dut.hps_io.status[32]=1;ticks(5);dut.hps_io.status[32]=0;
         check(dut.hps_io.joystick_1_rumble==0,"Stop did not clear the independent USB request");
 
+        // Native user-port mode still identifies itself correctly if both
+        // dashboard slots are temporarily USB; the package remains blocked.
+        dut.hps_io.status[72]=1;await_native(1,0,0,0);ticks(10);
+        expect_slots(0,0);
+        check(dut.source_usb==3 && dut.source_snac==0 && dut.selected_valid==3,
+               "both USB slots were disabled by an idle native owner");
+        dut.hps_io.status[72]=0;await_native(1,0,0,1);
+
         // Change protocol mid-scan. An externally held passive input must not
         // prevent the released-time guard, or become a new protocol too soon.
         limit=0;while(!dut.snac_bus.classic.busy)begin ticks(1);limit=limit+1;
@@ -234,6 +263,7 @@ module emu_snac_ownership_tb;
         check(dut.snac_protocol==1 && dut.snac_enabled_ports==0,
                "protocol changed before the old SNES scan drained");
         await_native(4,0,0,1);
+        expect_slots(0,1); // The physical one-port reader does not disable USB P2.
         await_buttons(32'h8);
         check(!user_in[1] && dut.snac_presence_known==0,
                "passive held input was treated as reliable presence");
@@ -242,6 +272,7 @@ module emu_snac_ownership_tb;
         // Unsupported adapter/protocol combinations are parked without a
         // fallback to another host or speculative electrical probing.
         select_native(11,0,0);await_native(11,0,0,0);ticks(50);
+        expect_slots(1,1);
         check(!dut.snac_configuration_ok && user_out==7'h7f && !dut.selected_valid[0],
                "PSX on classic wiring drove pins or retained an old sample");
         select_native(15,3,0);await_native(15,3,0,0);ticks(20);
@@ -252,9 +283,11 @@ module emu_snac_ownership_tb;
         // hardware exposes two dashboard slots from the selected physical pair.
         dut.hps_io.status[73]=0;
         select_native(12,0,1);await_native(12,0,1,1);
+        expect_slots(2,3);
         check(dut.snac_supported_ports==1 && dut.snac_bus.n64.bank==0,
                "mini acquired an imaginary second N64 port or physical bank");
         select_native(12,2,0);await_native(12,2,0,3);
+        expect_slots(0,3);
         check(dut.snac_supported_ports==3 && dut.snac_bus.n64.bank==0,
                "dedicated N64 first bank missing");
         limit=0;while(!dut.snac_bus.n64.busy)begin ticks(1);limit=limit+1;
@@ -263,6 +296,7 @@ module emu_snac_ownership_tb;
         check(!dut.snac_bank && dut.snac_enabled_ports==0,
                "N64 bank changed during the old transaction");
         await_native(12,2,1,3);
+        expect_slots(0,3);
         check(dut.snac_bus.n64.bank,"dedicated N64 second bank not applied");
 
         // Firmware cannot acknowledge quiet during the active native frame.
@@ -274,18 +308,20 @@ module emu_snac_ownership_tb;
         await_quiet;ticks(5);
         check(dut.firmware_hold_tests && dut.firmware_ports_quiet,
                "firmware interlock failed after native drain and guard");
+        check(dut.hps_io.status_menumask[14] && !dut.firmware_update.package_allowed,
+               "native firmware hold did not lock source/adapter changes or block BlisSTer package");
         dut.hps_io.status[82]=0;await_native(12,2,1,3);
         check(session_events==old_sessions,"firmware pause/release invented a native session");
 
         // Returning to LLAPI must complete the native handoff first. USB is
         // selected on P2 to check that only its independent native host stays off.
-        dut.hps_io.status[73]=1;dut.hps_io.status[90]=0;
+        dut.hps_io.status[73]=1;dut.hps_io.status[98]=0;dut.hps_io.status[90]=0;
         limit=0;while(dut.port_enabled!=1 || !dut.snac_llapi_allow)begin
             ticks(1);limit=limit+1;if(limit>200000)$fatal(1,"return to LLAPI did not complete");end
         check(!dut.snac_active && dut.snac_bus.host_enable==0 && user_out[2]==0,
                "native host survived return to LLAPI");
         check(guard_events>=12,"handoff/guard scenarios were not all exercised");
-        $display("PASS emu SNAC ownership: %0d checks, %0d released guards, SNES wire->snapshot->drawing, axis ABI, LLAPI drain, USB, banks, invalid wiring, OSD and firmware",checks,guard_events);
+        $display("PASS emu SNAC ownership: %0d checks, %0d released guards, SNES wire->snapshot->drawing, axis ABI, LLAPI drain, USB, 1P/2P capability masks, banks, invalid wiring, OSD and firmware",checks,guard_events);
         $finish;
     end
     initial begin #100000000;$fatal(1,"SNAC ownership integration timed out");end

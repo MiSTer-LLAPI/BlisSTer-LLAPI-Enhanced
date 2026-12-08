@@ -3,7 +3,7 @@
 // UART/session transport is exercised separately by firmware_link_tb.
 module firmware_gate_tb;
     reg clk=0; always #10 clk=~clk;
-    reg reset=1, mode=0, quiet=0, linked=0, pending=0, ready=0;
+    reg reset=1, mode=0, package_allowed=1, quiet=0, linked=0, pending=0, ready=0;
     reg [3:0] actions=0, state=0;
     reg [1:0] target=0, active_port=0;
     reg [7:0] flags=0;
@@ -11,9 +11,10 @@ module firmware_gate_tb;
     wire [3:0] disabled;
     wire [2:0] command;
     wire [1:0] command_port;
-    integer sent=0;
+    integer sent=0,blocked_sent;
     llapi_firmware_gate dut (
         .clk(clk),.reset(reset),.request_mode(mode),.actions(actions),
+        .package_allowed(package_allowed),
         .target(target),.ports_quiet(quiet),.linked(linked),.pending(pending),
         .command_ready(ready),.state(state),.active_port(active_port),.flags(flags),
         .hold_tests(hold_tests),.menu_disable(disabled),.action(action),
@@ -83,7 +84,42 @@ module firmware_gate_tb;
         actions=0; ticks(2); expect_command(4,3,1);
         acknowledge(6,0); mode=0; ticks(4);
         if(hold_tests) $fatal(1,"completed operation remains held");
-        $display("PASS: firmware interlock drains ports, gates flash, requires fresh confirmations and retains lock through link loss");
+
+        // GPA/SNAC cannot start the BlisSTer programmer, even when the helper
+        // is fully linked. Blocked Check/Prepare edges are consumed; changing
+        // the adapter while a control is held must not replay that command.
+        mode=1;package_allowed=0;ticks(3);blocked_sent=sent;
+        if(disabled!==4'hb)$fatal(1,"foreign package must leave only Cancel available");
+        for(integer request=1;request<=2;request=request+1)begin
+            actions=request;ticks(3);
+            if(sent!=blocked_sent)$fatal(1,"foreign package accepted Check/Prepare");
+            package_allowed=1;ticks(3);
+            if(sent!=blocked_sent)$fatal(1,"blocked package action replayed on return to BlisSTer");
+            actions=0;ticks(2);package_allowed=0;ticks(2);
+        end
+        package_allowed=1;ticks(2);
+        expect_command(1,1,0);acknowledge(2,0);
+        expect_command(2,2,1);acknowledge(3,1);
+        mode=0;package_allowed=0;ticks(3);blocked_sent=sent;
+        if(!hold_tests || disabled!==4'hb)
+            $fatal(1,"package change lost the old WAIT_RESET session or enabled flash");
+        actions=4;ticks(3);package_allowed=1;ticks(3);
+        if(sent!=blocked_sent)$fatal(1,"blocked WAIT_RESET confirmation replayed after adapter change");
+        actions=0;ticks(2);expect_command(4,3,1);acknowledge(5,1);
+        package_allowed=0;ticks(3);
+        if(disabled!==4'h9 || !hold_tests)
+            $fatal(1,"foreign package must retain the old release-reset acknowledgement");
+        expect_command(4,3,1);acknowledge(6,0);ticks(4);
+        if(hold_tests)$fatal(1,"old session could not close after package changed");
+
+        // Cancellation is also allowed after a package switch; it cannot be
+        // made inaccessible by the very restriction that blocked new flash.
+        mode=1;package_allowed=1;state=0;ticks(3);
+        expect_command(2,2,1);acknowledge(3,1);
+        mode=0;package_allowed=0;ticks(3);
+        expect_command(8,4,0);acknowledge(7,0);ticks(4);
+        if(hold_tests)$fatal(1,"foreign-package cancellation retained a completed session");
+        $display("PASS firmware: drain/interlock, link loss, package Check/Prepare/flash gating, blocked-edge no replay, old-session release and Cancel");
         $finish;
     end
     initial begin #200000; $fatal(1,"firmware gate test timed out"); end

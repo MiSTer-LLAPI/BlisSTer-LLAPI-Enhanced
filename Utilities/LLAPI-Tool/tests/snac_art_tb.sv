@@ -89,9 +89,16 @@ module snac_art_tb;
             @(negedge clk);request=0;
         end
     endtask
-    function automatic [23:0] released_color(input integer aid);
-        // controller_art.json declares zone_idle_palette=7.
-        released_color=reference_metadata[aid][191:168];
+    function automatic [23:0] released_color(input integer aid,input integer canonical);
+        integer slot, palette_index;
+        begin
+            palette_index=7;
+            if(reference_metadata[aid][472])
+                for(slot=0;slot<24;slot=slot+1)
+                    if(reference_metadata[aid][192+slot*6 +:6]==canonical)
+                        palette_index=reference_metadata[aid][400+slot*3 +:3];
+            released_color=reference_metadata[aid][palette_index*24 +:24];
+        end
     endfunction
     task control_point(input integer aid,input integer canonical,output integer xx,output integer yy);
         integer x,y,texel,slot;
@@ -159,7 +166,7 @@ module snac_art_tb;
                 require(controls[0]==(32'd1<<button),"native canonical bit must activate only its physical control");
                 expect_control(0,button,DIGITAL,"pressed native button must light on the selected body");
                 raw_buttons=0;load_frame();
-                expect_control(0,button,released_color(selected_art),"released native button must clear its body zone");
+                expect_control(0,button,released_color(selected_art,button),"released native button must clear its body zone");
             end
             raw_buttons=mask;valid=0;load_frame();
             require(controls==0,"invalid native snapshot must remove every pressed highlight");
@@ -175,7 +182,7 @@ module snac_art_tb;
         expect_control(0,14,24'hffc07d,"native DS2 L2 pressure is visible without inventing a digital press");
         expect_control(0,15,24'hffc07d,"native DS2 R2 pressure is visible on the separate R2 zone");
         native_id=8'h73;load_frame();
-        expect_control(0,14,released_color(10),"ordinary DualShock mode must not infer pressure axes");
+        expect_control(0,14,released_color(10,14),"ordinary DualShock mode must not infer pressure axes");
         protocol=8;native_id=8'h16;raw_analog=NEUTRAL;raw_analog[23:16]=91;raw_analog[47:40]=173;load_frame();
         require(axes[0][23:16]==91 && axes[0][47:40]==173,
             "Saturn3D LT/RT retain the normalized trigger slots");

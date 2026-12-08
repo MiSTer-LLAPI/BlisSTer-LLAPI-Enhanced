@@ -6,6 +6,8 @@ module video_tb;
     always #10 clk=~clk;
     reg reset=1;
     reg [1:0] enabled=3,valid=3,report_seen=3,interval_valid=3;
+    reg [1:0] port_unavailable=0;
+    reg llapi_gpa=0,user_mode_snac=0;
     // The Legacy fixture on P2 has no valid modes snapshot.
     reg [1:0] fault_seen=0,modes_valid=1;
     reg [1:0] source_usb=0,usb_osd_paused=0,id_legacy=0;
@@ -102,15 +104,27 @@ module video_tb;
     reg [63:0] left_hash=0,right_hash=0;
     reg [63:0] firmware_hash=0,baseline_firmware=0;
     reg [63:0] baseline_left=0,baseline_right=0,changed_left=0;
+    reg [63:0] shaded_right=0;
     reg [23:0] previous_rgb=0;
     reg previous_hs=1,previous_vs=1,previous_de=0;
     reg sample_pixel;
-    integer ppm=0;
+    integer ppm=0,capture_frame=1;
     integer lamp_index, lamp_port, lamp_checks=0;
     reg [1:0][31:0] expected_buttons=0;
+    reg [1:0] expected_unavailable=0;
+    reg expected_gpa=0;
+    wire [63:0] expected_adapter_label=expected_gpa?"GPA ADV ":"BLISSTER";
+    wire [7:0] expected_adapter_character=(x>=16 && x<80)?
+        expected_adapter_label[(7-((x-16)>>3))*8 +: 8]:8'h20;
+    wire [7:0] expected_adapter_glyph;
+    llapi_test_font adapter_label_font (
+        .character(expected_adapter_character),.row(y[2:0]),.pixels(expected_adapter_glyph)
+    );
     reg [31:0] expected_port_buttons;
     reg [23:0] expected_lamp;
     string capture_path;
+    reg adapter_port_test=0;
+    integer shade_pixels=0,adapter_label_checks=0;
 
     initial begin
         controller_type[0]=27;controller_type[1]=19;
@@ -165,6 +179,7 @@ module video_tb;
             auto_rumble_notice_kind={2'd2,2'd1};
         end
         if ($test$plusargs("SNAC_PREVIEW") || $test$plusargs("SNAC_PSX") || $test$plusargs("SNAC_N64")) begin
+            user_mode_snac=1;
             source_snac=2'b01;source_usb=2'b10;legacy_mode=0;manual_selected=1;
             snac_configuration_ok=1;snac_supported_ports=3;modes_valid=0;
             effective_profile[0]=3;effective_profile[1]=1;
@@ -206,12 +221,18 @@ module video_tb;
             minimum_analog=analog;maximum_analog=analog;
         end
         if ($test$plusargs("BUTTONS_ALL")) buttons={64{1'b1}};
+        adapter_port_test=$test$plusargs("ADAPTER_PORTS");
+        if(adapter_port_test)buttons[1]=32'hffffffff;
         if ($test$plusargs("RAW_FIRST")) firmware_map[0]=0;
         if ($test$plusargs("V13_FIRST")) profile_name[0]="ENH1.3X IMM/EXT ";
         if ($test$plusargs("FIRMWARE_UPDATE") || $test$plusargs("FIRMWARE_PREVIEW")) begin
             firmware_hold=1;firmware_linked=1;firmware_state=3;
             firmware_active_port=1;firmware_flags=8'h0f;
             enabled=0;valid=0;
+        end
+        if($value$plusargs("CAPTURE_FRAME=%d",capture_frame))begin
+            if(capture_frame<1 || capture_frame>(adapter_port_test?5:3))
+                $fatal(1,"CAPTURE_FRAME is outside the completed scenario frames");
         end
         if ($value$plusargs("CAPTURE=%s",capture_path)) begin
             ppm=$fopen(capture_path,"wb");
@@ -247,7 +268,7 @@ module video_tb;
             if(!vsync)vs_low=vs_low+1;
             if(de) begin
                 active_pixels=active_pixels+1;
-                if(frame==1 && ppm!=0)$fwrite(ppm,"%c%c%c",red,green,blue);
+                if(frame==capture_frame && ppm!=0)$fwrite(ppm,"%c%c%c",red,green,blue);
                 if(frame>=1) begin
                     // Inspect the public RGB output at every raw lamp, including
                     // the high16 bits absent from the old static silhouettes.
@@ -256,7 +277,8 @@ module video_tb;
                         lamp_port=x>=320?1:0;
                         lamp_index=(x-(lamp_port?336:16))/8;
                         expected_port_buttons=expected_buttons[lamp_port];
-                        expected_lamp=valid[lamp_port] && expected_port_buttons[lamp_index]?24'h59d8db:24'h314757;
+                        expected_lamp=expected_unavailable[lamp_port]?24'h101820:
+                            valid[lamp_port] && expected_port_buttons[lamp_index]?24'h59d8db:24'h314757;
                         if({red,green,blue}!==expected_lamp)
                             $fatal(1,"raw lamp P%0d bit%0d frame%0d got%h expected%h",lamp_port+1,lamp_index,frame,{red,green,blue},expected_lamp);
                         lamp_checks=lamp_checks+1;
@@ -264,11 +286,31 @@ module video_tb;
                     if(y>=432 && y<472 && x>=16 && x<632)
                         firmware_hash=(firmware_hash*64'd1099511628211)^{40'd0,red,green,blue};
                     if(y>=40 && y<424 && x>=8 && x<312) begin
-                        left_hash=(left_hash*64'd1099511628211)^{40'd0,red,green,blue};
+                        // Only the adapter's eight-character name is allowed
+                        // to change on P1; verify its literal glyphs separately.
+                        if(!(adapter_port_test && y>=168 && y<176 && x>=16 && x<80))
+                            left_hash=(left_hash*64'd1099511628211)^{40'd0,red,green,blue};
                         if({red,green,blue}!=24'h182634)card_pixels=card_pixels+1;
+                    end
+                    if(adapter_port_test && y>=168 && y<176 && x>=16 && x<80)begin
+                        if({red,green,blue}!==
+                           (expected_adapter_glyph[7-(x&7)]?24'h59d8db:24'h182634))
+                            $fatal(1,"incorrect adapter label pixel frame%0d at %0d,%0d",frame,x,y);
+                        adapter_label_checks=adapter_label_checks+1;
                     end
                     if(y>=40 && y<424 && x>=328 && x<632)
                         right_hash=(right_hash*64'd1099511628211)^{40'd0,red,green,blue};
+                    // Inspect the entire unavailable card, not just its raw
+                    // lamps. No stale sprite, axis bar or active test colour
+                    // may survive the muted text/background/border palette.
+                    if(adapter_port_test && expected_unavailable[1] &&
+                       y>=40 && y<424 && x>=328 && x<632)begin
+                        if({red,green,blue}!==24'h101820 &&
+                           {red,green,blue}!==24'h24313b &&
+                           {red,green,blue}!==24'h74818c)
+                            $fatal(1,"unavailable P2 leaked an active pixel at %0d,%0d: %h",x,y,{red,green,blue});
+                        shade_pixels=shade_pixels+1;
+                    end
                     if(y>=8 && y<24 && x>=16 && x<96 &&
                        {red,green,blue}==24'h59d8db)title_pixels=title_pixels+1;
                     if(y>=184 && y<216 && x>=8 && x<312 &&
@@ -278,7 +320,7 @@ module video_tb;
                 end
             end
             // A mid-frame P2 change must not tear the current frame.
-            if(frame==2 && x==400 && y==240) begin
+            if(!adapter_port_test && frame==2 && x==400 && y==240) begin
                 buttons[1]=32'h04000001;
                 analog[1]=72'h08000080808080ff00;
                 report_count[1]=32'd4294967295;
@@ -286,9 +328,19 @@ module video_tb;
                     firmware_state=4;firmware_progress=37;
                 end
             end
+            // Flip the adapter in the middle of the visible frame. Like the
+            // input report, availability and adapter labels are a snapshot.
+            if(adapter_port_test && frame==2 && x==400 && y==240)begin
+                port_unavailable=2;llapi_gpa=1;
+            end
+            if(adapter_port_test && frame==3 && x==400 && y==240)begin
+                buttons[1]=0;analog[1]=72'h08000080808080ff00;
+                report_count[1]=32'hffffffff;rumble_busy[1]=1;rumble_active[1]=1;
+                autofire_enabled[1]=1;autofire_running[1]=1;autofire_output[1]=1;
+            end
             // Reset the display in vertical blank; timing must keep running.
-            if(frame==3 && x==100 && y==500)reset=1;
-            if(frame==3 && x==120 && y==500)reset=0;
+            if(!adapter_port_test && frame==3 && x==100 && y==500)reset=1;
+            if(!adapter_port_test && frame==3 && x==120 && y==500)reset=0;
             if(x==799) begin
                 x=0;
                 if(y==524) begin
@@ -297,28 +349,30 @@ module video_tb;
                     if(frame>=1 && (title_pixels<30 || card_pixels<3000 ||
                                    button_pixels<500 || axis_pixels<500))
                         $fatal(1,"missing title/card/raw buttons/axes graphics");
+                    if(frame==capture_frame && $test$plusargs("CAPTURE_ONLY"))begin
+                        if(ppm!=0)$fclose(ppm);
+                        $display("CAPTURE frame %0d complete: deterministic RTL frame; full regression is a separate run",capture_frame);
+                        $finish;
+                    end
                     if(frame==1) begin
                         baseline_left=left_hash;baseline_right=right_hash;
                         baseline_firmware=firmware_hash;
-                        if($test$plusargs("CAPTURE_ONLY")) begin
-                            if(ppm!=0)$fclose(ppm);
-                            $display("CAPTURE complete: deterministic RTL frame; full regression is a separate run");
-                            $finish;
+                        if(!adapter_port_test)begin
+                            buttons[0]=32'h090003af;
+                            analog[0]=72'h08000080c02080ff00;
+                            autofire_enabled[0]=1;autofire_armed[0]=1;
+                            autofire_running[0]=1;autofire_output[0]=1;
+                            autofire_count[0]=42;
                         end
-                        buttons[0]=32'h090003af;
-                        analog[0]=72'h08000080c02080ff00;
-                        autofire_enabled[0]=1;autofire_armed[0]=1;
-                        autofire_running[0]=1;autofire_output[0]=1;
-                        autofire_count[0]=42;
                     end
-                    if(frame==2) begin
+                    if(!adapter_port_test && frame==2) begin
                         if(left_hash==baseline_left || right_hash!=baseline_right)
                             $fatal(1,"P1 update changed P2 or was not displayed");
                         changed_left=left_hash;
                         if(firmware_hold && firmware_hash!=baseline_firmware)
                             $fatal(1,"firmware helper state tore the current display frame");
                     end
-                    if(frame==3) begin
+                    if(!adapter_port_test && frame==3) begin
                         if(left_hash!=changed_left || right_hash==baseline_right)
                             $fatal(1,"frame snapshot/P2 update isolation failed");
                         if(ppm!=0)$fclose(ppm);
@@ -328,8 +382,38 @@ module video_tb;
                         $display("PASS video: raster,25MHz CE,blanking,reset,frame snapshots,port isolation,firmware footer mode=%b",firmware_hold);
                         $finish;
                     end
+                    if(adapter_port_test && frame>=2)begin
+                        if(left_hash!=baseline_left)$fatal(1,"P2 adapter change altered the live P1 panel");
+                        case(frame)
+                            2:if(right_hash!=baseline_right)$fatal(1,"adapter selection tore the current P2 frame");
+                            3:begin
+                                if(right_hash==baseline_right)$fatal(1,"GPA P2 remained visually active");
+                                shaded_right=right_hash;
+                            end
+                            4:begin
+                                if(right_hash!=shaded_right)$fatal(1,"stale buttons/axes/tests changed the shaded P2 card");
+                                if(shade_pixels!=2*304*384)$fatal(1,"incomplete shaded-card RGB coverage: %0d",shade_pixels);
+                                // Restore the original two-port sample; the
+                                // entire P2 panel must return byte-for-byte.
+                                port_unavailable=0;llapi_gpa=0;
+                                buttons[1]=32'hffffffff;analog[1]=72'h080000808080808080;
+                                report_count[1]=5678;rumble_busy[1]=0;rumble_active[1]=0;
+                                autofire_enabled[1]=0;autofire_running[1]=0;autofire_output[1]=0;
+                            end
+                            5:begin
+                                if(right_hash!=baseline_right)$fatal(1,"BlisSTer two-port image did not return after GPA");
+                                if(lamp_checks!=320)$fatal(1,"missing adapter raw-lamp coverage: %0d",lamp_checks);
+                                if(adapter_label_checks!=5*64*8)$fatal(1,"missing literal adapter-label coverage: %0d",adapter_label_checks);
+                                if(ppm!=0)$fclose(ppm);
+                                $display("PASS video adapters: raster/CE, frame-coherent BlisSTer->GPA->BlisSTer, full shaded RGB, stale buttons/axes/tests hidden, P1 isolation");
+                                $finish;
+                            end
+                        endcase
+                    end
                     frame=frame+1;y=0;
                     expected_buttons=buttons;
+                    expected_unavailable=port_unavailable;
+                    expected_gpa=llapi_gpa;
                     active_pixels=0;hs_low=0;vs_low=0;
                     left_hash=0;right_hash=0;
                     firmware_hash=0;
@@ -340,5 +424,5 @@ module video_tb;
         previous_rgb={red,green,blue};
         previous_hs=hsync;previous_vs=vsync;previous_de=de;
     end
-    initial begin #70000000;$fatal(1,"video testbench timeout");end
+    initial begin #105000000;$fatal(1,"video testbench timeout");end
 endmodule

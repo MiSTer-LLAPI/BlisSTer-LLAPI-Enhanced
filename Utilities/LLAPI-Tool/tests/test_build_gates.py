@@ -1,6 +1,7 @@
 """Exercise binary publication independently of an installed Quartus toolchain."""
 from pathlib import Path
 import json
+import re
 import shutil
 import sys
 import tarfile
@@ -89,6 +90,64 @@ class ControllerArtBuildGate(unittest.TestCase):
                     catalog["generated_files"][relative]["sha256"] = build.sha256(path)
                     catalog_path.write_text(json.dumps(catalog))
                     with self.assertRaisesRegex(ValueError, "binary ROM word count or width"):
+                        build.validate_controller_art(root)
+
+    def test_self_consistent_mif_hash_cannot_hide_missing_or_different_texels(self):
+        # Quartus consumes MIF while simulation consumes MEM. A matching file
+        # hash alone must not qualify missing addresses or a different picture.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.copy_art_inputs(root)
+            catalog_path = root / "controller_art.json"
+            catalog = json.loads(catalog_path.read_text())
+            relative = "rtl/controller_art_pixels.mif"
+            path = root / relative
+            original = path.read_bytes()
+            self.assertIn(relative, build.validate_controller_art(root)["generated_files"])
+            mutations = {
+                "wrong depth": original.replace(b"DEPTH = 860160;", b"DEPTH = 860159;", 1),
+                "wrong width": original.replace(b"WIDTH = 5;", b"WIDTH = 6;", 1),
+                "different pixels": original.replace(b" : 00000;", b" : 00001;", 1),
+                "first address missing": original.replace(b"[00000..", b"[00001..", 1),
+                "six-bit value": re.sub(rb" : [01]{5};", b" : 000000;", original, count=1),
+                "truncated record": b"\n".join(original.split(b"\n")[:-3]) + b"\nEND;\n",
+                "missing terminator": original[:-5],
+            }
+            for reason, content in mutations.items():
+                with self.subTest(reason=reason):
+                    self.assertNotEqual(content, original)
+                    path.write_bytes(content)
+                    catalog["generated_files"][relative]["sha256"] = build.sha256(path)
+                    catalog_path.write_text(json.dumps(catalog))
+                    with self.assertRaisesRegex(ValueError, "artwork MIF"):
+                        build.validate_controller_art(root)
+
+    def test_idle_palette_schema_requires_flag_valid_indices_and_zero_padding(self):
+        # Update the recorded metadata hash too, exercising the ABI gate.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.copy_art_inputs(root)
+            catalog_path = root / "controller_art.json"
+            original_catalog = json.loads(catalog_path.read_text())
+            relative = "rtl/controller_art_metadata.hex"
+            path = root / relative
+            original_words = [int(x, 16) for x in path.read_text().split()]
+            for reason in ("missing flag", "reserved bit", "wrong idle index", "invalid catalogue index"):
+                with self.subTest(reason=reason):
+                    catalog = json.loads(json.dumps(original_catalog))
+                    words = original_words.copy()
+                    if reason == "missing flag":
+                        words[29] &= ~(1 << 8)
+                    elif reason == "reserved bit":
+                        words[29] |= 1 << 9
+                    elif reason == "wrong idle index":
+                        words[25] ^= 1
+                    else:
+                        catalog["arts"][0]["zone_idle_palette"][0] = 8
+                    path.write_text("".join(f"{word:04x}\n" for word in words))
+                    catalog["generated_files"][relative]["sha256"] = build.sha256(path)
+                    catalog_path.write_text(json.dumps(catalog))
+                    with self.assertRaisesRegex(ValueError, "idle palette extension"):
                         build.validate_controller_art(root)
 
     def test_staged_archive_contains_exact_regeneration_sources_and_roms(self):
