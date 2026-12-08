@@ -1,12 +1,108 @@
 """Exercise binary publication independently of an installed Quartus toolchain."""
 from pathlib import Path
+import json
+import shutil
 import sys
+import tarfile
 import tempfile
 import unittest
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import build
+
+
+class ControllerArtBuildGate(unittest.TestCase):
+    def copy_art_inputs(self, destination):
+        for relative in ("controller_art.json", "requirements-art.txt", "tools/generate_controller_art.py",
+                         "reference/controller-art-LICENSE", "rtl/llapi_legacy_josh.sv",
+                         *build.ART_GENERATED_FILES):
+            target = destination / relative
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(build.TOOL_ROOT / relative, target)
+
+    @staticmethod
+    def git_stub(template):
+        def result(directory, *args):
+            if args == ("status", "--porcelain"):
+                return ""
+            if args == ("rev-parse", "HEAD"):
+                return build.TEMPLATE_COMMIT if directory == template else "a" * 40
+            if args == ("rev-parse", "HEAD^{tree}"):
+                return "b" * 40
+            if args == ("rev-parse", "--abbrev-ref", "HEAD"):
+                return "controller-lab-test"
+            raise AssertionError(f"Unexpected git query: {directory} {args}")
+        return result
+
+    def test_missing_or_changed_rom_stops_staging_before_project_creation(self):
+        # A successful checkout simulation must not hide an absent/truncated
+        # file when the separate Quartus job stages its source tree.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            inputs = root / "inputs"
+            self.copy_art_inputs(inputs)
+            pixels = inputs / "rtl/controller_art_pixels.hex"
+            template = root / "template"
+            for content in (None, b"00\n"):
+                with self.subTest(content=content):
+                    if content is None:
+                        pixels.unlink()
+                    else:
+                        pixels.write_bytes(content)
+                    project = root / "staged"
+                    with mock.patch.object(build, "TOOL_ROOT", inputs), \
+                         mock.patch.object(build, "git", side_effect=self.git_stub(template)), \
+                         mock.patch.object(build.shutil, "copytree") as copying:
+                        with self.assertRaisesRegex(ValueError, "artwork.*missing|artwork.*mismatch"):
+                            build.stage(template, project, allow_dirty=False)
+                        copying.assert_not_called()
+                    self.assertFalse(project.exists())
+
+    def test_self_consistent_hash_does_not_allow_out_of_range_pixel(self):
+        # A catalogue/hash edit alone cannot widen the five-bit hardware ROM.
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            self.copy_art_inputs(root)
+            relative = "rtl/controller_art_pixels.hex"
+            path = root / relative
+            lines = path.read_text().splitlines()
+            lines[0] = "FF"
+            path.write_text("\n".join(lines) + "\n")
+            catalog_path = root / "controller_art.json"
+            catalog = json.loads(catalog_path.read_text())
+            catalog["generated_files"][relative]["sha256"] = build.sha256(path)
+            catalog_path.write_text(json.dumps(catalog))
+            with self.assertRaisesRegex(ValueError, "word count or value"):
+                build.validate_controller_art(root)
+
+    def test_staged_archive_contains_exact_regeneration_sources_and_roms(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            template = root / "template"
+            (template / "sys").mkdir(parents=True)
+            (template / "sys/pll_q17.qip").write_text(
+                'set_global_assignment -name QIP_FILE rtl/pll.qip\n')
+            (template / "LICENSE").write_text("Fixture template license\n")
+            (template / "Template.qsf").write_text(
+                'set_global_assignment -name LAST_QUARTUS_VERSION "17.0.2 Standard Edition"\n'
+                'set_global_assignment -name TIMEQUEST_MULTICORNER_ANALYSIS OFF\n')
+            project = root / "staged"
+            with mock.patch.object(build, "git", side_effect=self.git_stub(template)):
+                identity = build.stage(template, project, allow_dirty=False)
+            self.assertEqual(identity["version"], build.PROJECT_VERSION)
+            self.assertEqual(identity["controller_art"], build.validate_controller_art(project))
+            artifacts = root / "artifacts"
+            artifacts.mkdir()
+            build.archive_sources(project, artifacts)
+            with tarfile.open(artifacts / "LLAPITest-sources.tar.gz", "r:gz") as bundle:
+                hashes = json.load(bundle.extractfile("LLAPITest/source_hashes.json"))
+                for relative in ("controller_art.json", "requirements-art.txt", "tools/generate_controller_art.py",
+                                 "reference/controller-art-LICENSE", *build.ART_GENERATED_FILES):
+                    with self.subTest(path=relative):
+                        self.assertEqual(bundle.extractfile("LLAPITest/" + relative).read(),
+                                         (build.TOOL_ROOT / relative).read_bytes())
+                        self.assertEqual(hashes[relative], build.sha256(build.TOOL_ROOT / relative))
 
 
 class BuildArtifactGate(unittest.TestCase):

@@ -1,6 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")/../../.."
+repository=$(pwd)
 template=${1:?Usage: Utilities/LLAPI-Tool/tests/run.sh /path/to/pinned/Template_MiSTer [artifact-directory]}
 artifacts=${2:-artifacts/simulation}
 mkdir -p "$artifacts"
@@ -11,9 +12,10 @@ trap 'rm -rf "$build"' EXIT
 python3 -m unittest discover -s Utilities/LLAPI-Tool/tests -p 'test_*.py'
 python3 -m unittest discover -s Utilities/LLAPI-Tool/firmware/tests -p 'test_*.py'
 python3 Utilities/LLAPI-Tool/tools/generate_controller_maps.py --check
+python3 Utilities/LLAPI-Tool/tools/generate_controller_art.py --check
 
-for fixture in diagnostics_tb autofire_tb axis_tb profiles_tb profile_follow_tb controller_maps_tb diagram_tb usb_input_tb usb_rumble_tb auto_rumble_tb rumble_tb legacy_rumble_tb rumble_wire_tb core_link_tb firmware_gate_tb video_tb; do
-    iverilog -g2012 -s "$fixture" -o "$build/$fixture" rtl/llapi_enhanced.sv rtl/llapi_enhanced_v13.sv \
+for fixture in diagnostics_tb autofire_tb axis_tb profiles_tb profile_follow_tb controller_maps_tb art_select_tb art_render_tb art_axes_tb diagram_tb usb_input_tb usb_rumble_tb auto_rumble_tb rumble_tb legacy_rumble_tb rumble_wire_tb core_link_tb firmware_gate_tb video_tb; do
+    iverilog -g2012 -DLLAPI_TEST_SIMULATION -s "$fixture" -o "$build/$fixture" rtl/llapi_enhanced.sv rtl/llapi_enhanced_v13.sv \
         Utilities/LLAPI-Tool/rtl/*.sv "Utilities/LLAPI-Tool/tests/$fixture.sv" 2>"$artifacts/$fixture.compile.log"
     if [ "$fixture" = video_tb ]; then
         vvp -N "$build/$fixture" "+CAPTURE=$artifacts/dashboard.ppm"
@@ -21,6 +23,20 @@ for fixture in diagnostics_tb autofire_tb axis_tb profiles_tb profile_follow_tb 
         vvp -N "$build/$fixture"
     fi
 done
+
+# Exercise the exact default ROM paths used by Quartus, from a self-contained
+# staged project without the repository-only simulation path macro. This catches
+# an atlas that works in the checkout but disappears from the source archive.
+python3 Utilities/LLAPI-Tool/build.py --template "$template" --output "$build/staged" \
+    --allow-dirty > "$artifacts/art-staging.log"
+(
+    cd "$build/staged"
+    python3 tools/generate_controller_art.py --check --no-gallery
+    iverilog -g2012 -s art_render_tb -o "$build/art_render_staged" rtl/*.sv \
+        "$repository/Utilities/LLAPI-Tool/tests/art_render_tb.sv" \
+        2>"$artifacts/art_render_staged.compile.log"
+    vvp -N "$build/art_render_staged"
+)
 
 # Only this simulation uses the HPS stub; Quartus uses the official system.
 for fixture in emu_smoke_tb emu_auto_rumble_tb; do
