@@ -64,6 +64,24 @@ atlas ROM is required to avoid duplicating its storage for P1 and P2. Actual
 ALM/M10K usage, ROM inference and multicorner timing must be checked in a new
 full Quartus compile before publishing a qualified RBF.
 
+### Bounded synthesis check
+
+The build of `68d0d47a512c5ce578e269680f60563270d74896`
+([run 48129274427](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48129274427))
+passed simulation but was cancelled after the compiler produced no new messages
+for 2 h 45 min. Its last message was during elaboration of
+`llapi_diagram_state`; it produced no completed synthesis, Fitter, timing report
+or RBF. That observation does not establish an internal Quartus root cause.
+
+The native SNAC slot bypass is now selected outside the legacy label-decoding
+function. The function itself matches the compiled 1.1 implementation; labels,
+canonical SNAC slots, LLAPI/USB mappings and frame sequencing are preserved.
+A separate CI job synthesizes this module with the same pinned Quartus image
+and a three-minute process limit. Both that job and the complete simulation
+suite must pass before the full FPGA build starts. The isolated check does not
+qualify a core: complete compilation and all five multicorner timing categories
+remain mandatory. The new full-build result is still required.
+
 ## Validation status and scope
 
 Simulation, full FPGA compilation and physical tests are separate gates. The
