@@ -61,17 +61,19 @@ module emu (
     localparam CONF_STR = {
         "Controller Lab;;",
         "O[1],Inputs,On,Off;",
-        "O[90],User port mode,LLAPI,SNAC;",
+        "DEO[90],User port mode,LLAPI,SNAC;",
+        "D9DEO[98],LLAPI adapter,BlisSTer 2P,GPA Advanced 1P;",
         "O[55],User port OSD,Continue tests,Suspend ports;",
         "O[54:53],Test sync,60 Hz,50 Hz,Video 59.52 Hz,None;",
         "T[2],Clear statistics;",
         "P1,Port 1 controls;",
-        "P1O[3],Port 1,On,Off;",
+        "DAP1O[3],Port 1,On,Off;",
         "P1O[72],Source,User port,MiSTer USB;",
         "D4P1O[6],Driver,Enhanced,Legacy + Josh rumble;",
         "D4P1O[80],Enhanced version,1.2,1.3 EXP;",
         "D4P1O[8],Enhanced polling,Immediate,Frame sync;",
-        "D4P1O[10],Enhanced ACK,Extended,Standard;",
+        "D4HCP1O[10],Enhanced ACK,Extended,Standard;",
+        "hCP1-,GPA ACK: Extended;",
         "D4P1O[44:39],Guide,",PROFILE_OPTIONS,";",
         "P1-,Guide returns Auto on swap;",
         "D4P1O[51],ID table,Current,Legacy IDs;",
@@ -79,7 +81,7 @@ module emu (
         "P1-,Driver/ID/FW: LLAPI only;",
         "P1-,USB generic / OSD pauses;",
         "P2,Port 2 controls;",
-        "P2O[4],Port 2,On,Off;",
+        "DBP2O[4],Port 2,On,Off;",
         "P2O[73],Source,User port,MiSTer USB;",
         "D5P2O[7],Driver,Enhanced,Legacy + Josh rumble;",
         "D5P2O[81],Enhanced version,1.2,1.3 EXP;",
@@ -92,28 +94,28 @@ module emu (
         "P2-,Driver/ID/FW: LLAPI only;",
         "P2-,USB generic / OSD pauses;",
         "P3,Autofire tests;",
-        "P3O[12],Port 1 generator,Off,Hold;",
-        "P3O[24:20],Port 1 raw bit,",BIT_OPTIONS,";",
-        "P3O[16:14],Port 1 rate,5 Hz,10 Hz,15 Hz,20 Hz,30 Hz;",
+        "DAP3O[12],Port 1 generator,Off,Hold;",
+        "DAP3O[24:20],Port 1 raw bit,",BIT_OPTIONS,";",
+        "DAP3O[16:14],Port 1 rate,5 Hz,10 Hz,15 Hz,20 Hz,30 Hz;",
         "P3-;",
-        "P3O[13],Port 2 generator,Off,Hold;",
-        "P3O[29:25],Port 2 raw bit,",BIT_OPTIONS,";",
-        "P3O[19:17],Port 2 rate,5 Hz,10 Hz,15 Hz,20 Hz,30 Hz;",
+        "DBP3O[13],Port 2 generator,Off,Hold;",
+        "DBP3O[29:25],Port 2 raw bit,",BIT_OPTIONS,";",
+        "DBP3O[19:17],Port 2 rate,5 Hz,10 Hz,15 Hz,20 Hz,30 Hz;",
         "P3-,Raw and generated separate;",
         "P4,Analog controls;",
-        "P4O[56],Port 1 display,Raw,Calibrated;",
-        "P4T[58],Capture port 1 center;",
-        "P4O[62:60],Port 1 deadzone,0,2,4,8,16;",
-        "P4O[66],Port 1 invert X,Off,On;",
-        "P4O[67],Port 1 invert Y,Off,On;",
-        "P4O[70],Port 1 swap sticks,Off,On;",
+        "DAP4O[56],Port 1 display,Raw,Calibrated;",
+        "DAP4T[58],Capture port 1 center;",
+        "DAP4O[62:60],Port 1 deadzone,0,2,4,8,16;",
+        "DAP4O[66],Port 1 invert X,Off,On;",
+        "DAP4O[67],Port 1 invert Y,Off,On;",
+        "DAP4O[70],Port 1 swap sticks,Off,On;",
         "P4-;",
-        "P4O[57],Port 2 display,Raw,Calibrated;",
-        "P4T[59],Capture port 2 center;",
-        "P4O[65:63],Port 2 deadzone,0,2,4,8,16;",
-        "P4O[68],Port 2 invert X,Off,On;",
-        "P4O[69],Port 2 invert Y,Off,On;",
-        "P4O[71],Port 2 swap sticks,Off,On;",
+        "DBP4O[57],Port 2 display,Raw,Calibrated;",
+        "DBP4T[59],Capture port 2 center;",
+        "DBP4O[65:63],Port 2 deadzone,0,2,4,8,16;",
+        "DBP4O[68],Port 2 invert X,Off,On;",
+        "DBP4O[69],Port 2 invert Y,Off,On;",
+        "DBP4O[71],Port 2 swap sticks,Off,On;",
         "P4-,Calibration: display only;",
         "P4-,USB center: cached pre-OSD;",
         "P5,Rumble tests;",
@@ -138,6 +140,7 @@ module emu (
         "D2P6T[88],Cancel operation;",
         "P6-;",
         "P6-,Target 3.0.034.1 / EXP;",
+        "P6-,BlisSTer firmware only;",
         "P6-,Installed firmware: unknown;",
         "P6-,Hold target RESET to flash;",
         "P6-,Release RESET when prompted;",
@@ -178,8 +181,11 @@ module emu (
     hps_io #(.CONF_STR(CONF_STR)) hps_io (
         .clk_sys(clk_sys), .HPS_BUS(HPS_BUS), .EXT_BUS(), .gamma_bus(),
         .buttons(hps_buttons), .status(status), .status_in(guide_status_in),
-        .status_set(guide_status_set), .status_menumask({7'd0,source_snac[1],source_snac[0],!status[90],
-            source_usb[1] || source_snac[1],source_usb[0] || source_snac[0],firmware_menu_disable}),
+        .status_set(guide_status_set), .status_menumask({1'b0,firmware_hold_tests,1'b0,
+            !status[90] && status[98] && !source_usb[0],port_unavailable,status[90],
+            source_snac[1] || port_unavailable[1],source_snac[0] || port_unavailable[0],!status[90],
+            source_usb[1] || source_snac[1] || port_unavailable[1],
+            source_usb[0] || source_snac[0] || port_unavailable[0],firmware_menu_disable}),
         .forced_scandoubler(forced_scandoubler), .ps2_key(),
         .info_req(1'b0), .info(8'd0), .ioctl_wait(1'b0),
         .new_vmode(1'b0), .video_rotated(1'b0),
@@ -223,18 +229,26 @@ module emu (
     wire [1:0] source_snac = ~source_usb & {2{status[90]}};
     reg [1:0] previous_source_usb = 0;
     reg [7:0] previous_snac_settings = 0;
+    reg previous_llapi_adapter = 0;
     always @(posedge clk_sys) begin
         previous_source_usb <= source_usb;
         previous_snac_settings <= status[97:90];
+        previous_llapi_adapter <= status[98];
     end
     wire snac_settings_changed = previous_snac_settings[0] != status[90] ||
         (status[90] && previous_snac_settings[7:1] != status[97:91]);
+    wire llapi_adapter_changed = !status[90] && previous_llapi_adapter != status[98];
     wire [1:0] source_changed = (previous_source_usb ^ source_usb) |
-        (~source_usb & {2{snac_settings_changed}});
+        (~source_usb & {2{snac_settings_changed || llapi_adapter_changed}});
     wire snac_llapi_allow, snac_active, snac_bank, snac_switch_pending;
     wire snac_session_changed, snac_bus_quiet, snac_configuration_ok;
     wire [3:0] snac_protocol;
     wire [1:0] snac_adapter, snac_enabled_ports, snac_supported_ports;
+    // GPA through the documented level shifter exposes P1 only. Native
+    // capabilities come from the active SNAC host, not guessed pad presence.
+    // A Main USB source is independent of either physical adapter.
+    wire [1:0] port_unavailable = ~source_usb & (status[90] ?
+        ~snac_supported_ports : {status[98],1'b0});
     wire [1:0] snac_update, snac_valid, snac_fault, snac_presence_known;
     wire [1:0][1:0] snac_fault_code;
     wire [1:0][31:0] snac_buttons;
@@ -380,13 +394,13 @@ module emu (
     generate for(p=0;p<2;p=p+1) begin: ports
         localparam integer LATCH_PIN = p==0 ? 0 : 4;
         localparam integer DATA_PIN = p==0 ? 1 : 5;
-        wire slot_enabled = !status[1] && !status[3+p] && !firmware_hold_tests;
+        wire slot_enabled = !status[1] && !status[3+p] && !firmware_hold_tests && !port_unavailable[p];
         wire requested_enable = slot_enabled && !source_usb[p] && snac_llapi_allow &&
-                                !(status[55] && OSD_STATUS);
+                                !(status[55] && OSD_STATUS) && !llapi_adapter_changed;
         wire input_reset = core_reset || source_changed[p] ||
             (!source_usb[p] && (snac_session_changed || (!source_snac[p] && profile_changed[p])));
         assign physical_enabled[p] = source_snac[p] ? snac_enabled_ports[p] :
-            (!status[90] && !snac_active && port_enabled[p]);
+            (!status[90] && !snac_active && !port_unavailable[p] && port_enabled[p]);
         assign physical_valid[p] = source_snac[p] ? snac_valid[p] : snapshot_valid[p];
         assign physical_update[p] = source_snac[p] ? snac_update[p] : snapshot_update[p];
         assign physical_fault[p] = source_snac[p] ? snac_fault[p] : link_fault[p];
@@ -453,7 +467,7 @@ module emu (
             .clk(clk_sys),.reset(core_reset),.requested_enable(requested_enable),
             .requested_legacy(status[6+p]),.requested_v13(status[80+p] && !source_usb[p]),
             .requested_immediate(!status[8+p]),
-            .requested_extended_ack(!status[10+p]),.poll_sync(poll_sync),
+            .requested_extended_ack((p==0 && status[98]) || !status[10+p]),.poll_sync(poll_sync),
             .io_latch_in(USER_IN[LATCH_PIN]),.io_data_in(USER_IN[DATA_PIN]),
             .rumble_busy(llapi_rumble_busy[p]),.legacy_rumble_enable(legacy_rumble_enable[p]),
             .cmd_valid(cmd_valid[p]),.cmd_opcode(cmd_opcode[p]),.cmd_payload(cmd_payload[p]),
@@ -507,7 +521,7 @@ module emu (
             .snapshot_valid(source_usb[p] ? (slot_enabled && usb_state_seen[p]) : diag_valid[p]),
             .snapshot_update(selected_update[p]),
             .type_changed(selected_type_changed[p]),.raw_analog(selected_analog[p]),
-            .capture_center(status[58+p]),.calibrated_mode(status[56+p]),
+            .capture_center(status[58+p] && !port_unavailable[p]),.calibrated_mode(status[56+p]),
             .deadzone_select(deadzone_select[p]),.invert_x(status[66+p*2]),
             .invert_y(status[67+p*2]),.swap_sticks(status[70+p]),
             .adjusted_analog(adjusted_analog[p]),.minimum_analog(minimum_analog[p]),
@@ -625,6 +639,7 @@ module emu (
     llapi_firmware_update firmware_update (
         .clk(clk_sys),.reset(!pll_locked_sync[1] || !(&startup)),
         .request_mode(status[82]),.actions(status[88:85]),.target(status[84:83]),
+        .package_allowed(!status[90] && !status[98]),
         .ports_quiet(firmware_ports_quiet),.uart_rx(UART_RXD),.uart_tx(UART_TXD),
         .hold_tests(firmware_hold_tests),.linked(firmware_linked),.pending(firmware_pending),
         .state(firmware_state),.active_port(firmware_active_port),
@@ -659,6 +674,7 @@ module emu (
 
     llapi_test_video video (
         .clk(clk_sys),.reset(core_reset),.enabled(input_enabled),.valid(selected_valid),
+        .port_unavailable(port_unavailable),.llapi_gpa(status[98]),.user_mode_snac(status[90]),
         .report_seen(selected_seen),.interval_valid(selected_interval_valid),.fault_seen(selected_fault_seen),
         .modes_valid(selected_modes_valid),.controller_type(selected_type),
         .source_usb(source_usb),.source_snac(source_snac),

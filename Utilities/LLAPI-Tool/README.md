@@ -2,7 +2,7 @@
 
 This experimental core puts **two controller slots on one 640×480 dashboard**.
 Each slot selects a native input or the corresponding **USB/HPS input slot
-from MiSTer Main**. The global USER I/O mode chooses **BlisSTer/LLAPI** or
+from MiSTer Main**. The global USER I/O mode chooses **LLAPI** (BlisSTer or GPA Advanced) or
 experimental **SNAC** for native slots. LLAPI can run **Legacy with Josh's rumble**, the preserved
 **Enhanced 1.2**, or **Enhanced 1.3 EXP**, independently for P1 and P2. The normal
 MiSTer OSD configures tests; all diagnostic results stay on the main screen.
@@ -39,6 +39,11 @@ generic pad. USB always uses the same generic MiSTer logical-input drawing.
 The [artwork gallery](docs/controller-art-gallery.png) shows all 83 illustrations;
 the atlas also includes one empty RAW entry.
 
+Every illustrated family now has a filled shell, static light/shadow and clearer
+control rims. Resting button colors distinguish the major controller families;
+pressed controls keep the diagnostic cyan highlight. The original live-zone
+positions and input bindings are preserved. See the [artwork implementation](docs/CONTROLLER_ART_VISUAL_DEVELOPMENT.md).
+
 Mapped inputs illuminate their corresponding controls only where their assignments
 are documented. All 32 raw input indicators remain visible, including inputs with
 no verified physical label, and invalid input clears live highlights. An image is
@@ -47,7 +52,24 @@ The preserved Legacy and Enhanced 1.2 transport drivers remain unchanged.
 Native SNAC illustrations follow the explicit protocol selection; their input
 mapping is separate from the LLAPI firmware-map selector.
 
-## Native SNAC inputs
+## Adapter and port availability
+
+In LLAPI mode, **LLAPI adapter** selects **BlisSTer 2P** or **GPA Advanced 1P**.
+The GPA level-shifter connection uses P1 and forces Extended ACK for Enhanced;
+the driver revision remains a separate choice. See the [adapter/port table](docs/ADAPTERS.md).
+
+A physical slot unavailable in the selected configuration is shaded and labelled
+on the main screen. It shows no stale controls or measurements, and its autofire,
+calibration and motor actions are disabled. The same behavior follows the native
+SNAC reader's actual port capacity. **Source** remains selectable: MiSTer USB can
+still use P2 independently of a one-player native adapter. Changing back to a
+compatible two-player configuration restores P2 after the bus handoff.
+
+The included firmware helper is explicitly **BlisSTer-only**; new firmware
+actions are blocked for GPA/SNAC. GPA firmware flashing requires its own
+programmer/package and is not included in this revision.
+
+## Native SNAC reader scope
 
 The [SNAC coverage and wiring guide](docs/SNAC.md) lists the experimental native
 readers, adapter types, physical-port limits and pinned reference sources. Choose
@@ -346,12 +368,16 @@ pin in a temporary virtual environment. Quartus staging needs only Python's
 standard library and validates the already generated ROMs by hash and format.
 
 `rtl/controller_art_pixels.mem` stores exactly **860,160 five-bit binary words**,
-one five-digit word and LF per line, loaded with `$readmemb`. The 16-bit metadata
-remains in `rtl/controller_art_metadata.hex`. This expresses the pixel ROM's
-actual width without truncating eight-bit hexadecimal tokens. Staging rejects
-wider, shorter, nonbinary or incomplete pixel data even if its catalogue hash
-has been updated. The pixel values, palette and controller illustrations are
-unchanged by this file-format correction.
+one five-digit word and LF per line, loaded with `$readmemb` in simulation.
+Quartus initializes the same inferred M10K ROM from
+`rtl/controller_art_pixels.mif` through `ram_init_file`; the large simulation
+initializer is excluded from synthesis. The generated MIF declares the exact
+five-bit width and depth. Staging independently checks every MIF address and
+value against the MEM, rejecting gaps, overlaps, wider words and incomplete
+coverage even if catalogue hashes have been updated. Both files are retained
+in the staged source archive. Metadata remains 16-bit hexadecimal; schema 2
+uses previously reserved bits for resting control colors without growing the
+ROM. The initialization format itself does not change pixel values or latency.
 
 The build records the source commit, template pin, tool version and all three driver hashes,
 and packages staged sources, raw reports and a machine-readable timing summary.

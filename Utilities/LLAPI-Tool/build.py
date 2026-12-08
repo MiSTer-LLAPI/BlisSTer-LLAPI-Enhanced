@@ -28,6 +28,7 @@ PROJECT_VERSION = "1.1.1"
 REPORT_SUFFIXES = {".rpt", ".summary", ".smsg", ".pin", ".done"}
 ART_GENERATED_FILES = (
     "rtl/controller_art_pixels.mem",
+    "rtl/controller_art_pixels.mif",
     "rtl/controller_art_metadata.hex",
     "rtl/llapi_controller_art_catalog.svh",
 )
@@ -51,6 +52,28 @@ def write_json(path: Path, value: dict) -> None:
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
 
 
+def validate_pixel_mif(data: bytes, pixels: bytes) -> None:
+    """Independently decode every MIF address and compare with simulation MEM."""
+    lines = data.decode("ascii").splitlines()
+    if (lines[:5] != ["WIDTH = 5;", "DEPTH = 860160;", "ADDRESS_RADIX = HEX;",
+                     "DATA_RADIX = BIN;", "CONTENT BEGIN"] or
+            len(lines) < 7 or lines[-1] != "END;" or not data.endswith(b"\n")):
+        raise ValueError("Controller artwork MIF header or termination is invalid")
+    values = bytearray()
+    for line in lines[5:-1]:
+        record = re.fullmatch(
+            r"    (?:([0-9A-F]{5})|\[([0-9A-F]{5})\.\.([0-9A-F]{5})\]) : ([01]{5});", line)
+        if record is None:
+            raise ValueError("Controller artwork MIF record is invalid")
+        first = int(record[1] or record[2], 16)
+        last = int(record[1] or record[3], 16)
+        if first != len(values) or last < first or last >= 860160:
+            raise ValueError("Controller artwork MIF has a gap, overlap or invalid address")
+        values.extend([int(record[4], 2)] * (last - first + 1))
+    if len(values) != 860160 or values != bytes(int(word, 2) for word in pixels.splitlines()):
+        raise ValueError("Controller artwork MIF differs from simulation MEM")
+
+
 def validate_controller_art(tool_root: Path) -> dict:
     """Check the exact ROM inputs without adding Pillow to the Quartus image.
 
@@ -60,8 +83,10 @@ def validate_controller_art(tool_root: Path) -> dict:
     """
     catalog_path = tool_root / "controller_art.json"
     catalog = json.loads(catalog_path.read_text())
-    if (catalog.get("schema_version"), catalog.get("sprite_width"),
-            catalog.get("sprite_height"), catalog.get("pixel_bits")) != (1, 160, 64, 5):
+    schema = catalog.get("schema_version")
+    if (type(schema) is not int or schema not in (1, 2) or
+            (catalog.get("sprite_width"), catalog.get("sprite_height"),
+             catalog.get("pixel_bits")) != (160, 64, 5)):
         raise ValueError("Unsupported controller artwork ROM layout")
     count = catalog.get("art_count")
     if type(count) is not int or count != 84:
@@ -111,11 +136,33 @@ def validate_controller_art(tool_root: Path) -> dict:
                         or int(word, 16) >= (1 << bits) for word in words):
                     raise ValueError(f"Controller artwork ROM word count or value is invalid: {relative}")
             checked[relative].update(words=expected_words, word_bits=bits)
+        elif path.suffix == ".mif":
+            if entry.get("words") != 860160 or entry.get("word_bits") != 5:
+                raise ValueError("Controller artwork MIF dimensions differ from the atlas")
+            validate_pixel_mif(path.read_bytes(), (tool_root / "rtl/controller_art_pixels.mem").read_bytes())
+            checked[relative].update(words=860160, word_bits=5)
         else:
             definition = re.search(r"^\s*`define\s+LLAPI_CONTROLLER_ART_COUNT\s+(\d+)\s*$",
                                    path.read_text(), re.MULTILINE)
             if definition is None or int(definition.group(1)) != count:
                 raise ValueError("Controller artwork RTL count differs from the catalogue")
+    # Schema 2 extends only formerly reserved words. Check it independently of
+    # the generator; schema-1 zero padding keeps its original palette[7] ABI.
+    metadata_words = [int(word, 16) for word in
+                      (tool_root / "rtl/controller_art_metadata.hex").read_text().split()]
+    for number, art in enumerate(catalog["arts"]):
+        value = sum(word << (16 * i) for i, word in enumerate(
+            metadata_words[number * 32:(number + 1) * 32]))
+        if schema == 1:
+            if value >> 400:
+                raise ValueError("Legacy controller artwork metadata padding is nonzero")
+        else:
+            indices = art.get("zone_idle_palette")
+            if (not isinstance(indices, list) or len(indices) != 24 or
+                    any(type(index) is not int or not 0 <= index < 8 for index in indices) or
+                    value >> 473 or ((value >> 472) & 1) != 1 or
+                    [(value >> (400 + 3 * i)) & 7 for i in range(24)] != indices):
+                raise ValueError(f"Controller artwork idle palette extension is invalid: {number}")
     return {
         "catalogue_sha256": sha256(catalog_path),
         "generator_sha256": sha256(tool_root / "tools/generate_controller_art.py"),

@@ -50,6 +50,24 @@ da seleção de firmware LLAPI.
 
 ## Testes SNAC
 
+### Adaptador e disponibilidade de P2
+
+Em LLAPI, **LLAPI adapter** distingue **BlisSTer 2P** de **GPA Advanced 1P**.
+O GPA com level shifter usa apenas P1 e, nos drivers Enhanced, força o ACK
+Extended. A escolha do adaptador é independente da versão do driver.
+
+Quando o adaptador/protocolo selecionado só disponibiliza P1, o painel P2 fica
+sombreado, identificado como indisponível e sem botões, medições ou testes
+ativos. Isto também se aplica aos protocolos SNAC de uma porta. O OSD desativa
+as ações correspondentes. A opção **Source** continua acessível: se escolheres
+**MiSTer USB** para P2, esse painel funciona de forma independente. Ao regressar
+a uma configuração compatível com duas portas, P2 volta a ficar disponível.
+Vê a [tabela de adaptadores e portas](docs/ADAPTERS.md).
+
+O atualizador incluído continua a usar firmware **BlisSTer**. As ações de
+atualização ficam bloqueadas para GPA/SNAC; o firmware GPA requer um pacote e
+programador próprios e ainda não está integrado.
+
 A [matriz SNAC](docs/SNAC.md) documenta os protocolos experimentais, pinouts e
 limites de cada adaptador. Escolhe explicitamente o modo USER I/O, o protocolo
 e a cablagem compatível. O core usa sete sinais USER: leitores clássicos, PSX
@@ -236,12 +254,16 @@ projeto Quartus verifica os hashes das ROMs sem precisar de Pillow.
 
 Os píxeis ficam em `rtl/controller_art_pixels.mem`: **860 160 palavras binárias
 de cinco bits**, com cinco dígitos e uma mudança de linha LF por palavra, lidas
-com `$readmemb`. Os metadados mantêm o formato hexadecimal de 16 bits em
-`rtl/controller_art_metadata.hex`. Assim, o ficheiro exprime a largura real da
-ROM sem truncar palavras hexadecimais de oito bits. A preparação do projeto
-rejeita larguras erradas, valores não binários e ficheiros incompletos, mesmo
-que o hash do catálogo tenha sido atualizado. Os valores dos píxeis, a paleta e
-as ilustrações não mudam com esta correção de formato.
+com `$readmemb` na simulação. O Quartus inicializa a mesma ROM M10K através de
+`ram_init_file` e do ficheiro `rtl/controller_art_pixels.mif`, excluindo da
+síntese o inicializador usado pela simulação. A preparação do projeto compara
+todos os endereços e valores entre MIF e MEM; rejeita lacunas, sobreposições,
+larguras erradas e dados incompletos, mesmo com hashes atualizados. Ambos os
+ficheiros seguem no arquivo das fontes. Os metadados continuam a usar palavras
+hexadecimais de 16 bits: o esquema 2 ocupa bits anteriormente reservados para
+as cores dos botões em repouso. As 83 ilustrações têm agora corpos preenchidos,
+sombra e contornos mais claros, mantendo as posições e os mapeamentos dos
+controlos que respondem à entrada.
 
 Consulta também o [manual técnico](README.md), as [imagens do OSD](docs/OSD_PREVIEWS.md)
 e os [créditos e licenças](NOTICE.md).
