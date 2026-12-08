@@ -1,4 +1,4 @@
-# Controller Lab 1.1 — laboratório de comandos para MiSTer
+# Controller Lab 1.1.1 — laboratório de comandos para MiSTer
 
 O Controller Lab é um core independente de diagnóstico. Apresenta **P1 e P2 no mesmo
 ecrã**, com botões, analógicos, identificação disponível, estatísticas, autofire
@@ -16,12 +16,29 @@ Na instalação manual, coloca o conteúdo do pacote na raiz do cartão da MiSTe
 As fontes, licenças e resultados da compilação acompanham o pacote. O estado
 experimental e os testes físicos pendentes estão registados por build.
 
-![Ecrã simulado do Controller Lab 1.1](docs/controller-lab-1.1-simulation.png)
+![Ecrã simulado do Controller Lab 1.1.1 com as ilustrações por perfil](docs/controller-lab-1.1.1-simulation.png)
 
-Esta imagem é uma captura da simulação do renderer, com dados de exemplo.
-A porta USB usa um desenho genérico. Não é uma fotografia de comandos ligados
-a hardware nem uma medição de latência. As alterações estão descritas nas
-[notas da revisão 1.1](docs/REVISION-1.1.md).
+Esta imagem é uma captura da simulação real do renderer com o atlas e dados
+de exemplo. Não é uma fotografia de hardware nem uma medição de latência.
+A compilação FPGA e os ensaios físicos têm evidências separadas. As alterações
+estão descritas nas [notas da revisão 1.1.1](docs/REVISION-1.1.1.md).
+
+## Desenhos por perfil na revisão 1.1.1
+
+O ecrã usa um atlas original de ilustrações de comandos. O tipo recebido por
+LLAPI e a escolha do guia determinam o desenho, independentemente do mapa de
+botões do firmware. Em Auto, a troca de família de comando atualiza a imagem;
+um guia manual escolhe a ilustração correspondente. Um mapa desconhecido ou
+ambíguo conserva a imagem do perfil e mostra as entradas na grelha RAW.
+A [galeria do atlas](docs/controller-art-gallery.png) reúne as 83 ilustrações;
+existe ainda uma entrada RAW sem imagem de modelo.
+
+Só os botões com associações documentadas acendem nos controlos correspondentes.
+Os 32 indicadores RAW continuam sempre disponíveis, incluindo entradas sem nome
+físico confirmado. USB conserva um desenho genérico, sem atribuir marca ou
+modelo. A ilustração não certifica o comando, o cabo nem o firmware ligado.
+Esta é uma correção visual: ainda não acrescenta transações SNAC nem altera
+os drivers Legacy e Enhanced 1.2 preservados.
 
 ## Começar a testar
 
@@ -100,7 +117,7 @@ novo teste. Mudar apenas o modo digital/analógico do PSX não repete o rumble;
 o ID do PSX digital não o inicia. O teste automático Enhanced usa os bytes
 `duration=08` e `level=20`, sem alterar as opções dos testes manuais.
 
-![Avisos simulados de deteção PSX e N64](docs/controller-lab-1.1-auto-rumble.png)
+![Avisos simulados de deteção PSX e N64](docs/controller-lab-1.1.1-auto-rumble.png)
 
 Em USB, a observação pausa com o OSD aberto porque o Main suspende ou neutraliza
 entradas durante a navegação. **Capture Center usa o último estado observado
@@ -166,8 +183,17 @@ corners exigidos. Cada pacote conserva o SHA da fonte e as evidências originais
 
 **Os ensaios físicos continuam pendentes**, incluindo a gravação de firmware.
 As ferramentas de pressão adicional, cartões de memória, EEPROM e configuração
-USB do DeviceBuddy não fazem parte deste core. Os desenhos são guias ilustrativos; a grelha de bits e os
-valores brutos são a referência para observar as entradas.
+USB do DeviceBuddy e a leitura SNAC não fazem parte deste core. Os desenhos são
+guias ilustrativos; a grelha de bits e os valores brutos são a referência para
+observar as entradas. O pacote de fontes conserva o catálogo, o gerador e os
+dados ROM do atlas, com as licenças. A utilização real de memória, lógica e
+timing tem de ser medida de novo no Quartus para esta revisão.
+
+A regeneração do atlas exige **Pillow 13.0.0**, fixado em
+`requirements-art.txt`; outras versões são recusadas porque podem rasterizar
+as mesmas formas de maneira diferente. O [manual técnico](README.md#build-and-verification)
+mostra como instalar essa dependência num ambiente temporário. A preparação do
+projeto Quartus verifica os hashes das ROMs sem precisar de Pillow.
 
 Consulta também o [manual técnico](README.md), as [imagens do OSD](docs/OSD_PREVIEWS.md)
 e os [créditos e licenças](NOTICE.md).

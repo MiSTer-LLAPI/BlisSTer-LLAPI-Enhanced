@@ -8,6 +8,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -23,7 +24,13 @@ TEMPLATE_COMMIT = "d6324f239f43d3b357ddcd82326e10533e32af6e"
 DRIVER_SHA256 = "b03acafd0f92f50ce86f5c838a8c5bf5f6a4474bab43e2cb3181b28a9aadaf02"
 LEGACY_SHA256 = "2406eaefbb70e9b03e830ceafca8411b0c466545cce79f5979837eb50865ab10"
 EXPECTED_QUARTUS = "Version 20.1.1 Build 720"
+PROJECT_VERSION = "1.1.1"
 REPORT_SUFFIXES = {".rpt", ".summary", ".smsg", ".pin", ".done"}
+ART_GENERATED_FILES = (
+    "rtl/controller_art_pixels.hex",
+    "rtl/controller_art_metadata.hex",
+    "rtl/llapi_controller_art_catalog.svh",
+)
 
 
 def sha256(path: Path) -> str:
@@ -36,6 +43,69 @@ def git(directory: Path, *args: str) -> str:
 
 def write_json(path: Path, value: dict) -> None:
     path.write_text(json.dumps(value, indent=2, allow_nan=False) + "\n")
+
+
+def validate_controller_art(tool_root: Path) -> dict:
+    """Check the exact ROM inputs without adding Pillow to the Quartus image.
+
+    The simulation job regenerates the artwork with Pillow. This independent
+    staging gate checks the recorded hashes, supported hardware layout and ROM
+    word counts before Quartus can consume a partial or stale atlas.
+    """
+    catalog_path = tool_root / "controller_art.json"
+    catalog = json.loads(catalog_path.read_text())
+    if (catalog.get("schema_version"), catalog.get("sprite_width"),
+            catalog.get("sprite_height"), catalog.get("pixel_bits")) != (1, 160, 64, 5):
+        raise ValueError("Unsupported controller artwork ROM layout")
+    count = catalog.get("art_count")
+    if not isinstance(count, int) or not 1 <= count <= 96:
+        raise ValueError("Controller artwork count exceeds the supported ROM range")
+    if len(catalog.get("arts", [])) != count:
+        raise ValueError("Controller artwork catalogue count is inconsistent")
+    contract = catalog.get("metadata_contract", {})
+    if (contract.get("words_per_art"), contract.get("word_bits")) != (32, 16):
+        raise ValueError("Unsupported controller artwork metadata layout")
+    if catalog.get("rasterizer") != {"library": "Pillow", "version": "13.0.0"}:
+        raise ValueError("Controller artwork rasterizer differs from the reviewed version")
+    declared = catalog.get("generated_files", {})
+    if set(declared) != set(ART_GENERATED_FILES):
+        raise ValueError("Controller artwork generated-file manifest is incomplete")
+    for relative in ("tools/generate_controller_art.py", "reference/controller-art-LICENSE",
+                     "requirements-art.txt"):
+        if not (tool_root / relative).is_file() or not (tool_root / relative).stat().st_size:
+            raise ValueError(f"Controller artwork source or license is missing: {relative}")
+    checked = {}
+    for relative in ART_GENERATED_FILES:
+        path = tool_root / relative
+        entry = declared[relative]
+        if not path.is_file() or sha256(path) != entry.get("sha256"):
+            raise ValueError(f"Controller artwork hash mismatch or missing file: {relative}")
+        checked[relative] = {"sha256": sha256(path), "bytes": path.stat().st_size}
+        if path.suffix == ".hex":
+            words = path.read_text().split()
+            bits = 5 if "pixels" in relative else 16
+            expected_words = count * (160 * 64 if bits == 5 else 32)
+            if entry.get("words") != expected_words or entry.get("word_bits") != bits:
+                raise ValueError(f"Controller artwork ROM declaration mismatch: {relative}")
+            if len(words) != expected_words or any(
+                    not word or any(c not in "0123456789abcdefABCDEF" for c in word)
+                    or int(word, 16) >= (1 << bits) for word in words):
+                raise ValueError(f"Controller artwork ROM word count or value is invalid: {relative}")
+            checked[relative].update(words=expected_words, word_bits=bits)
+        else:
+            definition = re.search(r"^\s*`define\s+LLAPI_CONTROLLER_ART_COUNT\s+(\d+)\s*$",
+                                   path.read_text(), re.MULTILINE)
+            if definition is None or int(definition.group(1)) != count:
+                raise ValueError("Controller artwork RTL count differs from the catalogue")
+    return {
+        "catalogue_sha256": sha256(catalog_path),
+        "generator_sha256": sha256(tool_root / "tools/generate_controller_art.py"),
+        "license_sha256": sha256(tool_root / "reference/controller-art-LICENSE"),
+        "requirements_sha256": sha256(tool_root / "requirements-art.txt"),
+        "rasterizer": catalog["rasterizer"],
+        "art_count": count, "sprite_width": 160, "sprite_height": 64, "pixel_bits": 5,
+        "generated_files": checked,
+    }
 
 
 def logged(command: list[str], cwd: Path, destination: Path) -> int:
@@ -63,6 +133,7 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
         raise ValueError("Enhanced 1.2 source differs from the reviewed driver")
     if sha256(TOOL_ROOT / "rtl/llapi_legacy_josh.sv") != LEGACY_SHA256:
         raise ValueError("Legacy + Josh source differs from the preserved driver")
+    controller_art = validate_controller_art(TOOL_ROOT)
     v13_hash = sha256(ROOT / "rtl/llapi_enhanced_v13.sv")
     if destination.exists():
         raise ValueError(f"Build directory already exists: {destination}")
@@ -74,12 +145,16 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
     shutil.copy(ROOT / "rtl/llapi_enhanced_v13.sv", destination / "rtl/llapi_enhanced_v13.sv")
     for name in ("LLAPITest.sv", "LLAPITest.sdc", "files.qip"):
         shutil.copy(TOOL_ROOT / name, destination / name)
-    for name in ("README.md", "NOTICE.md", "LICENSE", "profiles.json", "controller_maps.json"):
+    for name in ("README.md", "README.pt.md", "NOTICE.md", "LICENSE", "profiles.json", "controller_maps.json",
+                 "controller_art.json", "requirements-art.txt"):
         source = TOOL_ROOT / name
         if source.exists():
             shutil.copy(source, destination / name)
     shutil.copy(ROOT / "LICENSE", destination / "DRIVER_LICENSE")
     shutil.copytree(TOOL_ROOT / "reference", destination / "reference")
+    shutil.copytree(TOOL_ROOT / "tools", destination / "tools",
+                    ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+    shutil.copytree(TOOL_ROOT / "docs", destination / "docs")
     shutil.copytree(TOOL_ROOT / "firmware", destination / "firmware",
                     ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
     provenance = destination / "provenance"
@@ -95,6 +170,12 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
         "  quartus_sta LLAPITest --multicorner=on --do_report_timing\n"
         "The repository staging/build scripts are retained in provenance/.\n"
         "They are provenance copies; this staged tree needs no template download.\n"
+        "Artwork regeneration sources, dependency pin and licenses are included.\n"
+        "To verify the atlas without changing the Quartus Python environment:\n"
+        "  art_env=$(mktemp -d)\n"
+        "  python3 -m venv \"$art_env\"\n"
+        "  \"$art_env/bin/python\" -m pip install -r requirements-art.txt\n"
+        "  \"$art_env/bin/python\" tools/generate_controller_art.py --check --no-gallery\n"
         "source_identity.json and source_hashes.json identify this build.\n"
         "Physical hardware validation remains separate from build timing.\n")
     qsf = (template / "Template.qsf").read_text()
@@ -114,7 +195,7 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
     (destination / "sys/pll_q20.qip").write_text("\n".join(
         line for line in pll if "rtl/pll.qip" not in line) + "\n")
     metadata = {
-        "project": "Controller Lab", "version": "1.1", "source_commit": git(ROOT, "rev-parse", "HEAD"),
+        "project": "Controller Lab", "version": PROJECT_VERSION, "source_commit": git(ROOT, "rev-parse", "HEAD"),
         "source_tree": git(ROOT, "rev-parse", "HEAD^{tree}"),
         "source_branch": git(ROOT, "rev-parse", "--abbrev-ref", "HEAD"),
         "source_dirty": bool(dirty), "template_commit": TEMPLATE_COMMIT,
@@ -122,6 +203,7 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
         "enhanced_v13_driver_sha256": v13_hash,
         "legacy_driver_sha256": LEGACY_SHA256,
         "driver_versions": ["legacy-josh", "1.2", "1.3-experimental"],
+        "controller_art": controller_art,
         "firmware_updater": {"target": "3.0.034.1", "installed_version": None,
                              "default_mode": "check-only", "physical_flash_validated": False},
         "experimental": True, "physical_hardware_validated": False,

@@ -1,0 +1,3 @@
+# ImageDraw rasterization changes between releases; the ROM is byte reproducible
+# with the exact version used to generate and review the committed atlas.
+Pillow==13.0.0

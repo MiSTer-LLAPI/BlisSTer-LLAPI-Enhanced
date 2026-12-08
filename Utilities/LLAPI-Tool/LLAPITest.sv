@@ -148,7 +148,7 @@ module emu (
         "R[0],Reset laboratory;",
         "J1,South,East,West,North,L1,R1,Select,Start,L3,R3,L2,R2;",
         "v,1;",
-        "V,Controller Lab 1.1 ",`BUILD_DATE
+        "V,Controller Lab 1.1.1 ",`BUILD_DATE
     };
 
     wire [127:0] status, guide_status_in;

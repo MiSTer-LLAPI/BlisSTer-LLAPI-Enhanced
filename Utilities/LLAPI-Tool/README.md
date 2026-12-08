@@ -1,4 +1,4 @@
-# Controller Lab 1.1 — standalone MiSTer controller laboratory
+# Controller Lab 1.1.1 — standalone MiSTer controller laboratory
 
 This experimental core puts **two controller slots on one 640×480 dashboard**.
 Each slot selects **BlisSTer/LLAPI** or the corresponding **USB/HPS input slot
@@ -14,12 +14,31 @@ This describes the test interface and documented mappings. It does not certify
 that every physical cable, firmware, accessory or third-party controller has
 passed a hardware test. See the [coverage matrix](docs/CABLE_PROFILE_COVERAGE.md).
 
-![Actual simulated Controller Lab 1.1 dashboard](docs/controller-lab-1.1-simulation.png)
+![Actual simulated Controller Lab 1.1.1 dashboard](docs/controller-lab-1.1.1-simulation.png)
 
-*This is a testbench raster with synthetic controller data, not a photograph of
-connected hardware. The FPGA build and hardware checks have separate status.*
+*This is the actual RTL testbench raster with the profile atlas and synthetic
+controller data. It is not a hardware photograph or a latency measurement.
+FPGA compilation and physical hardware checks have separate evidence.*
 
-[Guia rápido em português](README.pt.md) · [Revision 1.1 changes](docs/REVISION-1.1.md) · [Cobertura de cabos e perfis](docs/CABLE_PROFILE_COVERAGE.md)
+[Guia rápido em português](README.pt.md) · [Revision 1.1.1 changes](docs/REVISION-1.1.1.md) · [Cobertura de cabos e perfis](docs/CABLE_PROFILE_COVERAGE.md)
+
+## Profile artwork in revision 1.1.1
+
+The dashboard uses an original, generated atlas of controller illustrations.
+LLAPI identity and the selected guide choose the image independently of the
+firmware button map. Changing a controller's reported family in Auto changes its
+picture; a manual guide selects the matching illustration. A missing or ambiguous
+button map no longer replaces a recognized controller's picture with an unrelated
+generic pad. USB always uses the same generic MiSTer logical-input drawing.
+The [artwork gallery](docs/controller-art-gallery.png) shows all 83 illustrations;
+the atlas also includes one empty RAW entry.
+
+Mapped inputs illuminate their corresponding controls only where their assignments
+are documented. All 32 raw input indicators remain visible, including inputs with
+no verified physical label, and invalid input clears live highlights. An image is
+an illustrative profile, not proof of a physical model, cable or firmware version.
+This visual correction does not add SNAC transactions or change the preserved
+Legacy and Enhanced 1.2 transport drivers.
 
 ## What stays on the main screen
 
@@ -27,7 +46,7 @@ connected hardware. The FPGA build and hardware checks have separate status.*
 | --- | --- |
 | Link and identity | Input source, LLAPI enabled/valid state and received ID/name/modes; USB identity and physical presence explicitly unavailable |
 | Selected configuration | LLAPI/USB, Legacy/Enhanced, immediate/frame polling, extended/standard ACK, Auto/manual guide and independent firmware map |
-| Controller drawing | Digital/analog pad, keypad, joystick, wheel/paddles, gun, twin-stick or raw guide |
+| Controller drawing | Illustration selected from LLAPI identity/manual guide independently of the button map; USB always generic |
 | Buttons | Full 32-bit value, raw offsets, and three-character names where the selected source/map has documented assignments |
 | Analog data | Eight LLAPI analog bytes plus raw HAT; USB sticks, triggers, paddle and spinner; adjusted values, observed ranges and bars |
 | Analog settings | Calibration, center-capture validity, deadzone, inversion and stick swap |
@@ -35,9 +54,10 @@ connected hardware. The FPGA build and hardware checks have separate status.*
 | Autofire | Selected raw bit, Off/Hold, rate, raw input, generated output, arming state, presses, generated pulses and press interval |
 | Rumble | Legacy/Enhanced/USB exercise, selected parameters, request state and result; driver error and command count where available |
 
-A pressed button lights its corresponding schematic control and clears on
-release. A 32-bit activity strip covers additional raw inputs on every diagram;
-unknown maps use a full 32-button raw diagram. Invalid data clears live highlights.
+A pressed button lights its documented corresponding control and clears on
+release. A 32-bit activity strip covers raw inputs on every illustration.
+Unknown maps retain the selected controller artwork and expose their inputs
+through the raw indicators. Invalid data clears live highlights.
 
 The report/press counts and times are decimal. IDs, buttons, axes, mode bytes,
 rumble parameters and the compact `T/R/S HEX` fault counters are hexadecimal.
@@ -145,7 +165,7 @@ new test. PSX digital/analog/pressure mode changes alone do not repeat it, and
 the digital PSX ID never starts rumble. Automatic Enhanced tests use raw bytes
 `duration=08`, `level=20`; explicit tests retain the operator's own presets.
 
-![Simulated PSX and N64 detection notices](docs/controller-lab-1.1-auto-rumble.png)
+![Simulated PSX and N64 detection notices](docs/controller-lab-1.1.1-auto-rumble.png)
 
 
 - **Legacy:** the explicit Test action enables Josh's finite-jolt requests for
@@ -206,8 +226,9 @@ manual fallbacks and firmware restrictions.
 **Detected ID/name, selected guide, firmware map and transport driver are
 independent.** Legacy does not imply firmware 3.x; Enhanced 1.2/1.3 does not imply
 firmware 4.x. The Unknown firmware-map default uses only documented mappings identical
-across both firmware references. Conflicting or undocumented maps use an
-interactive raw-button diagram until the operator selects a known mapping. The optional old ID namespace remains a
+across both firmware references. Conflicting or undocumented maps retain the
+identity-selected illustration and show those inputs as raw bits until the
+operator selects a known mapping. The optional old ID namespace remains a
 separate setting. Firmware conflicts at IDs `12` and `66` stay explicit. Type
 `0` retains its documented no-detection meaning; DeviceBuddy's differing fallback
 is not sufficient evidence to change the released transport.
@@ -271,6 +292,10 @@ asserted until the PLL lock indication has crossed its synchronizer.
 ```sh
 git clone https://github.com/MiSTer-devel/Template_MiSTer.git template-checkout
 git -C template-checkout checkout d6324f239f43d3b357ddcd82326e10533e32af6e
+art_env=$(mktemp -d)
+python3 -m venv "$art_env"
+. "$art_env/bin/activate"
+python3 -m pip install -r Utilities/LLAPI-Tool/requirements-art.txt
 bash tests/run.sh
 bash tests/run_v13.sh
 bash Utilities/LLAPI-Tool/tests/run.sh "$PWD/template-checkout"
@@ -284,14 +309,23 @@ and USB state/rumble tests, real serial fixture tests, profile-switch tests, a c
 test and a top-level test with the official port ABI and a simulation-only HPS
 stub. The stub is never part of the FPGA build.
 
+Artwork generation requires **Pillow 13.0.0**, pinned in `requirements-art.txt`.
+The generator rejects other versions: ImageDraw can produce different ROM
+pixels across Pillow releases even with identical geometry. CI installs the
+pin in a temporary virtual environment. Quartus staging needs only Python's
+standard library and validates the already generated ROMs by hash and format.
+
 The build records the source commit, template pin, tool version and all three driver hashes,
 and packages staged sources, raw reports and a machine-readable timing summary.
+The staged project also retains the artwork catalogue, generators, ROM data and
+licenses. Generated-asset consistency and ROM loading are checked in simulation;
+actual ROM placement, FPGA resource usage and timing require the Quartus build.
 It copies an RBF into the artifact only if compilation and all required
 multicorner setup/hold/recovery/removal/pulse-width checks pass. Both simulation
 and FPGA jobs must pass for a qualified candidate. Build success is still
 separate from physical BlisSTer/gamepad validation.
 
-The published package places its experimental RBF in
+The installation target for a qualified experimental RBF is
 `_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_20261208.rbf`.
 Launch it directly from **SNAC+LLAPI Enhanced → Utilities → Controller Lab**.
 For manual installation, extract the package at the root of the MiSTer SD card.
@@ -308,7 +342,7 @@ recovery/no-replay assertions remain intact and the driver source is unchanged.
 
 ## Credits and licenses
 
-See [NOTICE.md](NOTICE.md) for Josh's exact legacy source, the MiSTer Addons /
-Porkchop controller-button artwork, the pinned MiSTer system and controller ID
-sources. The combined diagnostic distribution is GPL-3.0-or-later; its MIT
+See [NOTICE.md](NOTICE.md) for the original profile atlas, Josh's exact legacy
+source, the retained MiSTer Addons / Porkchop button-mask attribution, the pinned
+MiSTer system and controller ID sources. The combined diagnostic distribution is GPL-3.0-or-later; its MIT
 components retain their notices and the standalone Enhanced driver remains MIT.

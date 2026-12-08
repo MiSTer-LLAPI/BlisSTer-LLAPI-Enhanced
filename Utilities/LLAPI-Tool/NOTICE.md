@@ -19,16 +19,27 @@ instrumented source is byte-identical to the original.
 
 ## Controller artwork
 
-Round, pill and arrow pixel masks in `rtl/llapi_test_video.sv` are adapted from
-MiSTer Addons / Porkchop's GPL-3.0 Reflex Adapt project:
+The profile atlas introduced in Controller Lab 1.1.1 is original programmatically
+drawn artwork. `controller_art.json`, `tools/generate_controller_art.py`,
+`rtl/controller_art_pixels.hex`, `rtl/controller_art_metadata.hex` and the
+generated catalogue header describe and reproduce these illustrations. The
+generator, catalogue and original artwork carry MIT permissions; the complete
+notice is retained in `reference/controller-art-LICENSE`. No external controller photographs or DeviceBuddy artwork
+are incorporated. Physical controller shapes are illustrative references, not
+claims of endorsement or successful hardware identification.
+
+Earlier revisions adapted round, pill and arrow pixel masks in the schematic
+renderer from MiSTer Addons / Porkchop's GPL-3.0 Reflex Adapt project:
 
 - [Repository](https://github.com/misteraddons/Reflex-Adapt)
 - Commit `269a145aed5a434a00832a18a85245c55160bb8e`
 - Source `firmware/menu/oled_button_art.h`
 
-Controller bodies, dashboard composition and the diagnostic font are original
-for this core. The generic diagrams are guides, not model-specific photographs.
-The artwork's GPL license is included as `LICENSE` in this directory.
+Those schematic drawing functions were replaced by the original atlas in
+1.1.1; this historical attribution is retained. The new atlas does not copy
+those masks. Dashboard composition and the diagnostic font are original for
+this core. The diagrams are guides, not photographs. The combined core's GPL
+license is included as `LICENSE` in this directory.
 
 ## MiSTer system
 
