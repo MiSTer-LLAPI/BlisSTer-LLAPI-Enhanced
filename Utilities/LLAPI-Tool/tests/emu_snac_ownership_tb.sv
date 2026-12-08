@@ -1,5 +1,5 @@
 // Copyright 2026 Ricardo Saraiva. SPDX-License-Identifier: MIT
-// Real top-level USER ownership and a native SNES wire report through the
+// Real top-level USER ownership and native NES/SNES wire reports through the
 // diagnostic snapshot and drawing decoder. Protocol timing has separate BFMs.
 `timescale 1ns/1ps
 module emu_snac_ownership_tb;
@@ -35,7 +35,7 @@ module emu_snac_ownership_tb;
     defparam dut.snac_bus.n64.POLL_US=40;
     defparam dut.ports[1].usb_rumble.HOST_TEST_MS=1;
 
-    // Independent SNES shift-register model. Latch loads the wire word;
+    // Independent NES/SNES shift-register model. Latch loads the wire word;
     // rising clocks advance it. The FPGA sees only open-drain pin values.
     always @* begin
         pad_out=external_pull;
@@ -53,6 +53,8 @@ module emu_snac_ownership_tb;
         shift1<={1'b1,shift1[15:1]};
 
     integer guard_run=0,guard_events=0,session_events=0,checks=0;
+    reg monitor_classic1p=0;
+    integer classic1p_cycles=0,classic1p_reports=0;
     reg [1:0] previous_bus_state=0;
     always @(negedge clk) begin
         if(dut.core_reset) begin guard_run=0;previous_bus_state=0;end
@@ -81,11 +83,100 @@ module emu_snac_ownership_tb;
             else guard_run=0;
             previous_bus_state=dut.snac_bus.state;
             if(dut.snac_session_changed)session_events=session_events+1;
+            if(monitor_classic1p)begin
+                classic1p_cycles=classic1p_cycles+1;
+                if(user_out[3]!==1'b1 || dut.snac_update[1] || dut.snac_valid[1] ||
+                   dut.snac_bus.classic.report_update[1] ||
+                   dut.snac_buttons[1]!=0 || dut.snac_native_report[1]!=0)
+                    $fatal(1,"Classic 1P drove the P2 clock or published a P2 native report");
+                if(dut.snac_update[0])classic1p_reports=classic1p_reports+1;
+            end
         end
     end
 
     task automatic ticks(input integer n);
         repeat(n)@(negedge clk);
+    endtask
+
+    task automatic await_p2_buttons(input [31:0] wanted);
+        integer limit;
+        begin
+            limit=0;
+            while(!(dut.selected_valid[1] && dut.selected_buttons[1]==wanted))begin
+                ticks(1);limit=limit+1;
+                if(limit>100000)$fatal(1,"P2 wire report did not reach selected snapshot: wanted=%h got=%h valid=%b",
+                                       wanted,dut.selected_buttons[1],dut.selected_valid);
+            end
+            checks=checks+1;
+        end
+    endtask
+
+    task automatic exercise_classic1p(input [3:0] protocol,input [31:0] p1_button);
+        integer limit,cycles_before,reports_before;
+        begin
+            snes_word0=16'hfffe;snes_word1=16'hfff7; // P1 A/B, P2 Start.
+            select_native(protocol,0,0);await_native(protocol,0,0,3);
+            expect_slots(0,3);
+            await_buttons(p1_button);await_p2_buttons(32'h800);
+            check(dut.snac_presence_known==0,"dual NES/SNES inferred controller presence");
+
+            // Change the adapter while the real P2 serial clock is low. The
+            // old poll must drain before the single-port tuple becomes active.
+            limit=0;
+            while(user_out[3] || !dut.snac_bus.classic.busy)begin
+                ticks(1);limit=limit+1;
+                if(limit>100000)$fatal(1,"dual NES/SNES never clocked P2");
+            end
+            select_native(protocol,3,0);ticks(3);
+            check(dut.snac_adapter==0 && dut.snac_enabled_ports==0,
+                   "Classic 1P replaced the dual wiring before its poll drained");
+            await_native(protocol,3,0,1);ticks(10);
+            expect_slots(2,3);
+            check(dut.snac_configuration_ok && dut.snac_supported_ports==1 &&
+                  !dut.selected_valid[1] && dut.selected_buttons[1]==0,
+                   "Classic 1P kept an available P2 or its previous held button");
+            cycles_before=classic1p_cycles;reports_before=classic1p_reports;
+            monitor_classic1p=1;
+            await_buttons(p1_button);
+            snes_word0=16'hffff;await_buttons(0);
+            snes_word0=16'hfffe;await_buttons(p1_button);
+
+            // P2's physical mask does not restrict its independent Main USB
+            // source, button changes or motor request. Native P2 stays quiet.
+            dut.hps_io.status[73]=1;dut.hps_io.joystick_1=32'h20;
+            await_native(protocol,3,0,1);ticks(10);expect_slots(0,1);
+            check(dut.source_usb[1] && dut.selected_valid[1] &&
+                  dut.selected_buttons[1]==32'h20,
+                   "Classic 1P disabled independent USB P2");
+            dut.hps_io.joystick_1=32'h40;ticks(10);
+            check(dut.selected_buttons[1]==32'h40,"Classic 1P froze USB P2 updates");
+            dut.hps_io.status[31]=1;ticks(5);dut.hps_io.status[31]=0;
+            check(dut.hps_io.joystick_1_rumble!=0 && dut.cmd_valid==0 &&
+                  dut.legacy_rumble_enable==0 && dut.auto_rumble_request==0,
+                   "Classic 1P blocked USB rumble or emitted a native motor request");
+            dut.hps_io.status[32]=1;ticks(5);dut.hps_io.status[32]=0;
+            check(dut.hps_io.joystick_1_rumble==0,"Classic 1P did not stop USB rumble");
+            dut.hps_io.status[73]=0;
+            await_native(protocol,3,0,1);ticks(10);expect_slots(2,3);
+            check(!dut.selected_valid[1] && dut.selected_buttons[1]==0,
+                   "USB-to-native P2 retained live state on Classic 1P");
+            await_buttons(p1_button);
+            check(classic1p_cycles-cycles_before>1000 &&
+                  classic1p_reports-reports_before>=3,
+                   "Classic 1P quiet-P2 checks did not cover real P1 polls");
+            monitor_classic1p=0;
+
+            // A different physical P2 button must arrive after dual routing is
+            // restored; its old Start press and the USB value cannot resurface.
+            snes_word1=16'hfffb; // Select.
+            select_native(protocol,0,0);await_native(protocol,0,0,3);
+            expect_slots(0,3);
+            await_buttons(p1_button);await_p2_buttons(32'h400);
+            check(dut.snac_supported_ports==3 && dut.snac_presence_known==0,
+                   "return to dual NES/SNES lost capacity or invented presence");
+            snes_word0=16'hffff;snes_word1=16'hffff;
+            await_buttons(0);await_p2_buttons(0);
+        end
     endtask
     task automatic check(input bit condition,input [767:0] message);
         begin checks=checks+1;if(!condition)$fatal(1,"%0s",message);end
@@ -221,6 +312,9 @@ module emu_snac_ownership_tb;
         snes_word0=16'hffff;
         await_buttons(0);capture_drawing(0);
 
+        exercise_classic1p(0,32'h20); // NES A.
+        exercise_classic1p(1,32'h10); // SNES B.
+
         // Ordinary OSD suspension must not create a new controller session or
         // erase its accumulated samples. The configured guard still applies.
         old_count=dut.selected_count[0];old_sessions=session_events;
@@ -275,9 +369,18 @@ module emu_snac_ownership_tb;
         expect_slots(1,1);
         check(!dut.snac_configuration_ok && user_out==7'h7f && !dut.selected_valid[0],
                "PSX on classic wiring drove pins or retained an old sample");
+        dut.hps_io.status[73]=0;
+        select_native(11,3,0);await_native(11,3,0,0);ticks(50);expect_slots(3,3);
+        check(!dut.snac_configuration_ok && dut.snac_supported_ports==0 &&
+              dut.snac_bus.host_enable==0 && user_out==7'h7f && dut.selected_valid==0,
+               "Classic 1P incorrectly accepted dedicated PSX wiring");
+        select_native(12,3,0);await_native(12,3,0,0);ticks(50);expect_slots(3,3);
+        check(!dut.snac_configuration_ok && dut.snac_supported_ports==0 &&
+              dut.snac_bus.host_enable==0 && user_out==7'h7f && dut.selected_valid==0,
+               "Classic 1P incorrectly accepted N64 instead of the mini selection");
         select_native(15,3,0);await_native(15,3,0,0);ticks(20);
         check(!dut.snac_configuration_ok && user_out==7'h7f,
-               "reserved protocol/adapter drove USER pins");
+               "reserved protocol on Classic 1P drove USER pins");
 
         // Mini is physically one N64 line even if bank1 is stored. Dedicated
         // hardware exposes two dashboard slots from the selected physical pair.
@@ -321,7 +424,7 @@ module emu_snac_ownership_tb;
         check(!dut.snac_active && dut.snac_bus.host_enable==0 && user_out[2]==0,
                "native host survived return to LLAPI");
         check(guard_events>=12,"handoff/guard scenarios were not all exercised");
-        $display("PASS emu SNAC ownership: %0d checks, %0d released guards, SNES wire->snapshot->drawing, axis ABI, LLAPI drain, USB, 1P/2P capability masks, banks, invalid wiring, OSD and firmware",checks,guard_events);
+        $display("PASS emu SNAC ownership: %0d checks, %0d released guards, %0d Classic-1P quiet-P2 cycles over %0d P1 reports; NES/SNES dual->1P->dual, wire->snapshot->drawing, axis ABI, LLAPI drain, USB, 1P/2P capability masks, banks, invalid wiring, OSD and firmware",checks,guard_events,classic1p_cycles,classic1p_reports);
         $finish;
     end
     initial begin #100000000;$fatal(1,"SNAC ownership integration timed out");end

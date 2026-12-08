@@ -127,8 +127,10 @@ class OsdMenuTests(unittest.TestCase):
 
     def test_snac_slots_follow_wiring_capabilities_not_report_presence(self):
         for protocol, adapter, supported in ((0, 0, 3), (1, 0, 3),
+                                              (0, 3, 1), (1, 3, 1), (10, 3, 1),
                                               (2, 0, 1), (10, 0, 1),
                                               (11, 1, 3), (11, 0, 0),
+                                              (11, 3, 0), (12, 3, 0),
                                               (12, 0, 1), (12, 2, 3), (15, 3, 0)):
             for usb in (0, 2):
                 with self.subTest(protocol=protocol, adapter=adapter, usb=usb):
@@ -151,6 +153,7 @@ class OsdMenuTests(unittest.TestCase):
         # A new submenu must not push Reset/footer off the main page or cut
         # a protocol/adapter instruction at the 28-column content boundary.
         for status in (0, (1 << 98), (1 << 98) | (1 << 73),
+                       (1 << 90) | (1 << 91) | (3 << 95),
                        (1 << 90) | (12 << 91), (1 << 90) | (11 << 91),
                        (1 << 90) | (12 << 91) | (2 << 95) | (1 << 97)):
             pages = preview.menu_pages(self.conf, status, preview.sample_disabled_mask(status))

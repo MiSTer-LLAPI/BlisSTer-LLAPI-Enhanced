@@ -178,7 +178,8 @@ module video_tb;
             auto_rumble_notice_active=3;
             auto_rumble_notice_kind={2'd2,2'd1};
         end
-        if ($test$plusargs("SNAC_PREVIEW") || $test$plusargs("SNAC_PSX") || $test$plusargs("SNAC_N64")) begin
+        if ($test$plusargs("SNAC_PREVIEW") || $test$plusargs("SNAC_SINGLE") ||
+            $test$plusargs("SNAC_PSX") || $test$plusargs("SNAC_N64")) begin
             user_mode_snac=1;
             source_snac=2'b01;source_usb=2'b10;legacy_mode=0;manual_selected=1;
             snac_configuration_ok=1;snac_supported_ports=3;modes_valid=0;
@@ -193,6 +194,14 @@ module video_tb;
             snac_native_report[0]=64'h000000000000f6e6;
             last_interval_us[0]=2210;max_interval_us[0]=2210;report_count[0]=986;
             rumble_result[0]=3;rumble_count=0;auto_rumble_notice_active=0;
+            if ($test$plusargs("SNAC_SINGLE")) begin
+                snac_adapter=3;source_snac=3;source_usb=0;
+                snac_supported_ports=1;port_unavailable=2;
+                enabled=1;valid=1;report_seen=1;interval_valid=1;
+                controller_name[1]="SUPER NINTENDO          ";
+                guide_name[1]="SNES            ";profile_name[1]="SNAC / NATIVE   ";
+                effective_profile[1]=3;rumble_result=8'h33;
+            end
             if ($test$plusargs("SNAC_PSX")) begin
                 snac_protocol=11;snac_adapter=1;source_snac=3;source_usb=0;
                 snac_presence_known=3;manual_selected=3;
@@ -303,7 +312,7 @@ module video_tb;
                     // Inspect the entire unavailable card, not just its raw
                     // lamps. No stale sprite, axis bar or active test colour
                     // may survive the muted text/background/border palette.
-                    if(adapter_port_test && expected_unavailable[1] &&
+                    if((adapter_port_test || $test$plusargs("SNAC_SINGLE")) && expected_unavailable[1] &&
                        y>=40 && y<424 && x>=328 && x<632)begin
                         if({red,green,blue}!==24'h101820 &&
                            {red,green,blue}!==24'h24313b &&
