@@ -1,0 +1,320 @@
+name: Controller Lab bounded context probes
+
+on:
+  push:
+    branches: [controller-lab-synthesis-probes]
+    paths: ['.github/workflows/llapi-context-probes.yml']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: llapi-context-probes-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  context_probes:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      SOURCE_COMMIT: a5554d5e6657b9a5fa4a39dc0ac19e179bbaf3d8
+      TEMPLATE_COMMIT: d6324f239f43d3b357ddcd82326e10533e32af6e
+      BUILD_IMAGE: jotego/jtcore20@sha256:a0397645aeac483f90718c89e5fd491c4889db6e4202bcba7f7f7770e14beb6b
+    steps:
+      - name: Retain the exact diagnostic workflow
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          path: probe-checkout
+          persist-credentials: false
+      - name: Check out the exact Controller Lab source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: a5554d5e6657b9a5fa4a39dc0ac19e179bbaf3d8
+          path: source-checkout
+          persist-credentials: false
+      - name: Check out the exact MiSTer Template
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          repository: MiSTer-devel/Template_MiSTer
+          ref: d6324f239f43d3b357ddcd82326e10533e32af6e
+          path: template-checkout
+          persist-credentials: false
+      - name: Prepare unchanged sources and matching global assignments
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import shutil
+          import subprocess
+
+          base = Path.cwd()
+          source = base / "source-checkout"
+          template = base / "template-checkout"
+          launcher = base / "probe-checkout"
+          root = base / "artifacts/context-probes"
+          common = root / "common"
+          common.mkdir(parents=True, exist_ok=False)
+
+          def git(path, *args):
+              return subprocess.check_output(["git", "-C", str(path), *args], text=True).strip()
+
+          identity = {
+              "scope": "bounded Analysis & Synthesis diagnostics only; no fit, STA or RBF qualification",
+              "source_commit": git(source, "rev-parse", "HEAD"),
+              "template_commit": git(template, "rev-parse", "HEAD"),
+              "workflow_commit": git(launcher, "rev-parse", "HEAD"),
+              "workflow_ref": os.environ["GITHUB_REF"],
+              "github_run_id": os.environ["GITHUB_RUN_ID"],
+              "github_run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
+              "build_image": os.environ["BUILD_IMAGE"],
+              "source_clean": not git(source, "status", "--porcelain"),
+              "template_clean": not git(template, "status", "--porcelain"),
+              "workflow_clean": not git(launcher, "status", "--porcelain"),
+          }
+          (common / "identity.json").write_text(json.dumps(identity, indent=2) + "\n")
+          if (identity["source_commit"] != os.environ["SOURCE_COMMIT"]
+                  or identity["template_commit"] != os.environ["TEMPLATE_COMMIT"]
+                  or identity["workflow_commit"] != os.environ["GITHUB_SHA"]
+                  or not all(identity[key] for key in ("source_clean", "template_clean", "workflow_clean"))):
+              raise SystemExit("Checkout identity or cleanliness verification failed")
+
+          shutil.copyfile(launcher / ".github/workflows/llapi-context-probes.yml", common / "workflow.yml")
+          shutil.copyfile(template / "Template.qsf", common / "Template.original.qsf")
+          shutil.copyfile(template / "sys/sys.tcl", common / "sys.original.tcl")
+          tool = source / "Utilities/LLAPI-Tool"
+          shutil.copyfile(tool / "LLAPITest.sdc", common / "LLAPITest.original.sdc")
+
+          # Match build.py's changes to the pinned Template. Copy every active
+          # global assignment, not a hand-maintained subset of optimization flags.
+          qsf = (template / "Template.qsf").read_text()
+          qsf = qsf.replace('"17.0.2 Standard Edition"', '"20.1.1 Lite Edition"')
+          qsf = qsf.replace("TIMEQUEST_MULTICORNER_ANALYSIS OFF", "TIMEQUEST_MULTICORNER_ANALYSIS ON")
+          settings = [line.strip() for line in qsf.splitlines()
+                      if re.match(r"^\s*set_global_assignment\s", line)]
+          required = {
+              'set_global_assignment -name NUM_PARALLEL_PROCESSORS ALL',
+              'set_global_assignment -name OPTIMIZATION_MODE "HIGH PERFORMANCE EFFORT"',
+              'set_global_assignment -name MUX_RESTRUCTURE ON',
+              'set_global_assignment -name PRE_MAPPING_RESYNTHESIS ON',
+              'set_global_assignment -name TIMEQUEST_MULTICORNER_ANALYSIS ON',
+          }
+          if not required.issubset(settings):
+              raise SystemExit("The expected real-project synthesis assignments are missing")
+          # Device globals only: no physical pin assignments, system QIP,
+          # pre-flow script, or references to unrelated system modules.
+          device_keys = {"FAMILY", "DEVICE", "DEVICE_FILTER_PACKAGE",
+                         "DEVICE_FILTER_PIN_COUNT", "DEVICE_FILTER_SPEED_GRADE"}
+          device = []
+          for line in (template / "sys/sys.tcl").read_text().splitlines():
+              match = re.match(r"^\s*set_global_assignment\s+-name\s+(\w+)\s+", line)
+              if match and match.group(1) in device_keys:
+                  device.append(line.strip())
+          if len(device) != 5 or 'set_global_assignment -name DEVICE 5CSEBA6U23I7' not in device:
+              raise SystemExit("Unexpected pinned device assignments")
+          partition = [line.strip() for line in qsf.splitlines()
+                       if re.match(r"^\s*set_instance_assignment\s+-name\s+PARTITION_HIERARCHY\s", line)]
+          if len(partition) != 1:
+              raise SystemExit("Expected one real-project root partition assignment")
+          shared = "\n".join(settings + device + partition) + "\n"
+          (common / "template-global-assignments.qsf").write_text(shared)
+          (common / "scope.txt").write_text(
+              "Source RTL is copied byte-for-byte from the pinned clean checkout.\n"
+              "All active Template.qsf global assignments and the root partition are retained.\n"
+              "The top entity and output directory are overridden for each diagnostic project.\n"
+              "The pinned sys.tcl contributes only its five device global assignments.\n"
+              "No MiSTer system modules, physical pin locations, or system PLLs are instantiated.\n"
+              "A direct 20 ns input clock represents the core's documented 50 MHz domain.\n"
+              "This is not the full system SDC or an interface timing model.\n"
+              "No fit, STA, bitstream, firmware update, or release qualification is performed.\n"
+              "Video runs only if decoder Analysis & Synthesis returns success.\n"
+              "Each quartus_map has timeout 180 s and forced termination after another 15 s.\n"
+              "Process samples contain elapsed/cumulative CPU, RSS/VSZ in KiB, state and wait channel.\n"
+          )
+          projects = {
+              "decoder": ("diagram_context_probe", "llapi_diagram_state", [
+                  "llapi_diagram_state.sv",
+              ]),
+              "video": ("video_context_probe", "llapi_test_video", [
+                  "llapi_test_video.sv", "llapi_diagram_state.sv",
+                  "llapi_controller_art_select.sv", "llapi_controller_art.sv",
+                  "llapi_test_font.sv", "llapi_controller_art_catalog.svh",
+                  "controller_art_pixels.mem", "controller_art_metadata.hex",
+              ]),
+          }
+          for folder, (project, top, names) in projects.items():
+              target = root / folder
+              (target / "rtl").mkdir(parents=True, exist_ok=False)
+              for name in names:
+                  shutil.copyfile(tool / "rtl" / name, target / "rtl" / name)
+              (target / (project + ".qpf")).write_text(
+                  'QUARTUS_VERSION = "20.1"\nPROJECT_REVISION = "' + project + '"\n')
+              (target / "probe.sdc").write_text(
+                  "create_clock -name clk -period 20.000 [get_ports {clk}]\n")
+              project_qsf = shared
+              project_qsf += "set_global_assignment -name TOP_LEVEL_ENTITY " + top + "\n"
+              project_qsf += "set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files\n"
+              project_qsf += "set_global_assignment -name SDC_FILE probe.sdc\n"
+              for name in names:
+                  if name.endswith(".sv"):
+                      project_qsf += "set_global_assignment -name SYSTEMVERILOG_FILE rtl/" + name + "\n"
+              (target / (project + ".qsf")).write_text(project_qsf)
+              (target / "project.txt").write_text(project + "\n")
+              (target / "quartus-map.exit").write_text("NOT_RUN\n")
+              (target / "probe.status").write_text("NOT_RUN\n")
+              (target / "process-samples.log").write_text("")
+              inputs = sorted([p for p in target.rglob("*")
+                               if p.is_file() and p.suffix in (".sv", ".svh", ".mem", ".hex", ".qsf", ".qpf", ".sdc")])
+              (target / "inputs.sha256").write_text("".join(
+                  hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.relative_to(target).as_posix() + "\n"
+                  for path in inputs))
+          PY
+          cat > artifacts/context-probes/common/run-probe.sh <<'PROBE'
+          #!/bin/bash
+          set -euo pipefail
+          map_pid=
+          map_finished=0
+          sample() {
+            {
+              printf '\nUTC '
+              date -u '+%Y-%m-%dT%H:%M:%SZ'
+              ps -eo pid,ppid,stat,pcpu,rss,vsz,etime,time,wchan:32,args
+            } >> process-samples.log 2>&1
+          }
+          finalize() {
+            script_exit=$?
+            trap - EXIT
+            set +e
+            if [[ -n "$map_pid" && "$map_finished" -eq 0 ]]; then
+              kill -TERM "$map_pid" 2>/dev/null
+              wait "$map_pid"
+              interrupted_exit=$?
+              printf '%s\n' "$interrupted_exit" > quartus-map.exit
+              printf 'INTERRUPTED\n' > probe.status
+            elif [[ "$map_finished" -eq 0 ]]; then
+              printf 'LAUNCHER_FAILED\n' > probe.status
+            fi
+            sample
+            printf '%s\n' "$script_exit" > probe-script.exit
+            date -u '+%Y-%m-%dT%H:%M:%SZ' > probe-ended-utc.txt
+            if [[ -f quartus-map.log ]]; then tail -n 120 quartus-map.log; fi
+            printf 'Probe status: '
+            cat probe.status
+            printf 'quartus_map exit: '
+            cat quartus-map.exit
+            exit "$script_exit"
+          }
+          trap finalize EXIT
+          printf 'STARTING\n' > probe.status
+          date -u '+%Y-%m-%dT%H:%M:%SZ' > probe-started-utc.txt
+          test -r "$LD_PRELOAD"
+          command -v timeout
+          command -v ps
+          command -v quartus_map
+          (cd /common && sha256sum -c inputs.sha256) > common-inputs-verified.log
+          sha256sum -c inputs.sha256 > inputs-verified.log
+          quartus_sh --version > quartus-version.txt
+          grep -F 'Version 20.1.1 Build 720' quartus-version.txt
+          {
+            uname -a
+            getconf GNU_LIBC_VERSION
+            free -m
+            ulimit -a
+          } > runtime-summary.txt
+          project=$(cat project.txt)
+          case "$project" in diagram_context_probe|video_context_probe) ;; *) exit 125 ;; esac
+          printf 'RUNNING\n' > probe.status
+          sample
+          date -u '+%Y-%m-%dT%H:%M:%SZ' > quartus-map-started-utc.txt
+          timeout --kill-after=15s 180s quartus_map \
+            --read_settings_files=on --write_settings_files=off \
+            "$project" -c "$project" > quartus-map.log 2>&1 &
+          map_pid=$!
+          printf '%s\n' "$map_pid" > timeout.pid
+          while kill -0 "$map_pid" 2>/dev/null; do
+            sample
+            sleep 5
+          done
+          if wait "$map_pid"; then map_exit=0; else map_exit=$?; fi
+          map_finished=1
+          date -u '+%Y-%m-%dT%H:%M:%SZ' > quartus-map-ended-utc.txt
+          printf '%s\n' "$map_exit" > quartus-map.exit
+          if [[ "$map_exit" -eq 0 ]]; then
+            printf 'PASS\n' > probe.status
+          elif [[ "$map_exit" -eq 124 ]]; then
+            printf 'TIMEOUT\n' > probe.status
+          elif [[ "$map_exit" -eq 137 ]]; then
+            # SIGKILL can be the timeout grace deadline or an external/OOM kill.
+            printf 'KILLED\n' > probe.status
+          else
+            printf 'FAIL\n' > probe.status
+          fi
+          exit "$map_exit"
+          PROBE
+          chmod 755 artifacts/context-probes/common/run-probe.sh
+          bash -n artifacts/context-probes/common/run-probe.sh
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+          root = Path("artifacts/context-probes/common")
+          paths = sorted(p for p in root.iterdir() if p.is_file())
+          (root / "inputs.sha256").write_text("".join(
+              hashlib.sha256(path.read_bytes()).hexdigest() + "  " + path.name + "\n"
+              for path in paths))
+          PY
+      - name: Pull the pinned Quartus image
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker pull "$BUILD_IMAGE" 2>&1 | tee artifacts/context-probes/common/docker-pull.log
+          docker image inspect "$BUILD_IMAGE" > artifacts/context-probes/common/docker-image.json
+      - name: Decoder with real global synthesis assignments (180 seconds)
+        shell: bash
+        run: |
+          set -euo pipefail
+          set +e
+          docker run --rm --network none --entrypoint /bin/bash \
+            -e LD_PRELOAD=/lib/x86_64-linux-gnu/libudev.so.1 \
+            -v "$PWD/artifacts/context-probes/common:/common:ro" \
+            -v "$PWD/artifacts/context-probes/decoder:/probe" -w /probe \
+            "$BUILD_IMAGE" /common/run-probe.sh 2>&1 | tee artifacts/context-probes/decoder/container.log
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${statuses[0]}" > artifacts/context-probes/decoder/docker.exit
+          printf '%s\n' "${statuses[1]}" > artifacts/context-probes/decoder/tee.exit
+          if [[ "${statuses[0]}" -ne 0 ]]; then exit "${statuses[0]}"; fi
+          exit "${statuses[1]}"
+      - name: Complete video context and real atlas (180 seconds, after decoder success)
+        if: ${{ success() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat artifacts/context-probes/decoder/quartus-map.exit)" = 0
+          set +e
+          docker run --rm --network none --entrypoint /bin/bash \
+            -e LD_PRELOAD=/lib/x86_64-linux-gnu/libudev.so.1 \
+            -v "$PWD/artifacts/context-probes/common:/common:ro" \
+            -v "$PWD/artifacts/context-probes/video:/probe" -w /probe \
+            "$BUILD_IMAGE" /common/run-probe.sh 2>&1 | tee artifacts/context-probes/video/container.log
+          statuses=("${PIPESTATUS[@]}")
+          set -e
+          printf '%s\n' "${statuses[0]}" > artifacts/context-probes/video/docker.exit
+          printf '%s\n' "${statuses[1]}" > artifacts/context-probes/video/tee.exit
+          if [[ "${statuses[0]}" -ne 0 ]]; then exit "${statuses[0]}"; fi
+          exit "${statuses[1]}"
+      - name: Preserve diagnostic inputs, logs, reports and process samples
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: llapi-context-probes-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            artifacts/context-probes/
+            !artifacts/context-probes/*/db/
+            !artifacts/context-probes/*/incremental_db/
+          if-no-files-found: warn
+          retention-days: 30
