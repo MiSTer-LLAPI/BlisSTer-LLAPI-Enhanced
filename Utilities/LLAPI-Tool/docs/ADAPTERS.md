@@ -18,7 +18,8 @@ channel. Use the documented level shifter and corresponding wiring.
 | --- | --- | --- |
 | LLAPI / BlisSTer | P1 and P2 | Both slots can run independently |
 | LLAPI / GPA Advanced with level shifter | P1 | P2 is shaded and labelled unavailable |
-| SNAC / NES or SNES, compatible dual wiring | P1 and P2 | Both slots available |
+| SNAC / NES or SNES, Classic 7pin-mini with compatible dual wiring | P1 and P2 | Both slots available |
+| SNAC / Classic 1P, including NES or SNES single-port adapters | P1 | P2 is shaded; no native P2 clocks or reports |
 | SNAC / MD 3/6, SMS, PCE 2/6, Saturn digital/3D, Atari 2600/7800 | P1 | P2 is shaded and labelled unavailable |
 | SNAC / dedicated PlayStation dual adapter | P1 and P2 | Both slots available |
 | SNAC / Nintendo 64 on mini wiring | P1 | P2 is shaded and labelled unavailable |
@@ -29,6 +30,14 @@ channel. Use the documented level shifter and corresponding wiring.
 The [SNAC guide](SNAC.md) specifies the exact readers, seven-bit USER routing
 and experimental hardware limits. A selected picture or a port-capacity flag
 does not establish that a controller is connected.
+
+For a classic adapter with only one physical controller port, select **Classic
+1P**. It uses adapter code 3 and the existing P1 wiring for classic protocols
+0–10; the original codes 0–2 are unchanged. Select **Classic 7pin-mini** for
+NES/SNES dual wiring or N64 mini. Classic 1P does not select dedicated PSX or
+N64 wiring: those combinations remain unavailable. A dual adapter with only
+one pad connected still has two available ports; empty ports are not inferred
+from passive controller samples.
 
 An unavailable panel contains no live controller highlights or old measurements.
 Its autofire, calibration and motor actions are disabled in the OSD and blocked

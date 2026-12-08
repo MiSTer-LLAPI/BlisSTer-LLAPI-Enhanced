@@ -1,16 +1,27 @@
 {
-  "description": "Eight actual RTL raster captures with synthetic fixture inputs, plus configuration-derived OSD previews. Not captures from a running MiSTer.",
-  "local_base_commit": "f3e12fe9430d47ebf84c3c9f3207fe36a9e3ddef",
+  "description": "Nine actual RTL raster captures with synthetic fixture inputs, plus configuration-derived OSD previews. Not captures from a running MiSTer.",
+  "local_base_commit": "87b2aaede9deacbb70678f8fcec12e27d1fa91f8",
+  "clean_checkout_claimed": false,
   "provenance_note": {
-    "local_base_commit": "Starting local commit only; this is not the final integrated source commit and does not claim that final verification used a clean checkout of that commit.",
-    "exact_provenance": "The SHA-256 values of the renderer sources, atlas MEM/MIF/metadata, fixture and emitted captures identify the exact bytes used.",
-    "capture_fixture": "The eight rasters were emitted by the first compiled fixture, identified by capture_fixture_sha256. Source-Commit in their PNG metadata identifies the same local base only.",
-    "final_regression_fixture": "The final complete adapter regression used regression_fixture_sha256 after a test-only adjustment: exclude the eight-character P1 adapter-name rectangle from the unchanged-panel hash, and separately verify every glyph pixel against BLISSTER or GPA ADV. The renderer and atlas bytes did not change between capture and the final passing regression."
+    "local_base_commit": "Starting local commit only; it is not the final integrated source commit and does not claim a clean checkout of that commit.",
+    "exact_provenance": "The recorded source, ROM, fixture, compositor, font and image hashes identify the exact stable working-tree bytes used. At the capture snapshot these recorded inputs matched local base 87b2aaede9deacbb70678f8fcec12e27d1fa91f8. This does not claim that a final full-core build used a clean checkout of that base.",
+    "capture_scope": "All nine images were emitted with CAPTURE_ONLY. This verifies deterministic frame capture and active fixture assertions, not a complete video, native-host, FPGA or physical-hardware regression.",
+    "previous_raster_comparison": "The eight previous PPM files are byte-identical and RGB-identical. Their prior source/fixture hashes remain historical in git; no previous full-regression result is relabelled as a new run.",
+    "new_classic_single": "SNAC_SINGLE/frame 1 uses the explicit Classic 1P SNES sample. Every pixel inside the unavailable P2 card was checked against its muted palette during simulation and again in the emitted raster."
   },
+  "worktree_inputs_differ_from_base": [],
   "source_files": {
     "Utilities/LLAPI-Tool/LLAPITest.sv": {
-      "bytes": 42952,
-      "sha256": "665f408549f2fc67abd2532d4e88661702ab942673c070b2afc337673bf95eed"
+      "bytes": 42964,
+      "sha256": "168b794b51618451becde22d3d17635772aae0899bad848e06eae59979a7aaca"
+    },
+    "Utilities/LLAPI-Tool/controller_art.json": {
+      "bytes": 93897,
+      "sha256": "e482075cc33e985b2cd3058ddcd242f95ca7caa547ab90f8aedee3b142ae0c49"
+    },
+    "Utilities/LLAPI-Tool/reference/main-charfont.json": {
+      "bytes": 14035,
+      "sha256": "04d94d3e426f8b7301138e530eeefe5b02cc1da6367a89a74ee2b680569df3b6"
     },
     "Utilities/LLAPI-Tool/rtl/bu_link.sv": {
       "bytes": 7383,
@@ -93,8 +104,8 @@
       "sha256": "39de462d8001683fc1a26b254692e4681b67dfe558d0693670c083cb60804bf1"
     },
     "Utilities/LLAPI-Tool/rtl/llapi_snac_bus.sv": {
-      "bytes": 7777,
-      "sha256": "25058d417056ae7023bc8b16c9e3787f59d9595f4223f963006954eb59fc5027"
+      "bytes": 7987,
+      "sha256": "d2a1ff259991a54e1eb316f51a5add0122c51250df45341a19f415c3c13e2516"
     },
     "Utilities/LLAPI-Tool/rtl/llapi_snac_classic.sv": {
       "bytes": 17366,
@@ -136,32 +147,121 @@
       "bytes": 3473,
       "sha256": "c87757039dbaa68a2682dcda72685e3593f72ec889c3db2a75b3fbd82f81ef1b"
     },
+    "Utilities/LLAPI-Tool/tests/emu_snac_ownership_tb.sv": {
+      "bytes": 23308,
+      "sha256": "a674948381cb3a0c3eb6f49d5744b8a43c65a18db047307536a6443ea7369dec"
+    },
+    "Utilities/LLAPI-Tool/tests/test_osd_menu.py": {
+      "bytes": 10203,
+      "sha256": "c5b1c4d88c89dc0edde851297e8dd869e355d2af7b68713fdfbb320356e88ac4"
+    },
     "Utilities/LLAPI-Tool/tests/video_tb.sv": {
-      "bytes": 22554,
-      "sha256": "af37187b7d8d1934621bc561bbb577639a26b7983fce71fabfe1c5e285a288ec"
+      "bytes": 24360,
+      "sha256": "d294e7de8a6d82d374955eb69073dbee4c3bbeb7a758292169e1f7af48c825f6"
     },
     "Utilities/LLAPI-Tool/tools/render_osd_previews.py": {
-      "bytes": 12989,
-      "sha256": "0b50389af220588f02553bba1acbbe33ed384196cc9981efc096d603d78aaded"
+      "bytes": 13358,
+      "sha256": "76be15f958ab4c87108fc4b6a8ba97b6200954a0594f933d3cff63b7e5b378ea"
+    },
+    "rtl/llapi_enhanced.sv": {
+      "bytes": 28103,
+      "sha256": "b03acafd0f92f50ce86f5c838a8c5bf5f6a4474bab43e2cb3181b28a9aadaf02"
+    },
+    "rtl/llapi_enhanced_v13.sv": {
+      "bytes": 29539,
+      "sha256": "8af6ab093840482d04d18b52168b74e864af65341955ec1148254a666fb48b8b"
     }
   },
-  "capture_fixture_sha256": "af37187b7d8d1934621bc561bbb577639a26b7983fce71fabfe1c5e285a288ec",
-  "regression_fixture_sha256": "ebbe130731371ddbc5be3c5bfeca0ac4199d73d003e89725618c535b18b537b8",
+  "capture_fixture_sha256": "d294e7de8a6d82d374955eb69073dbee4c3bbeb7a758292169e1f7af48c825f6",
   "atlas_schema": 2,
+  "tool_versions": {
+    "iverilog": "Icarus Verilog version 12.0 (stable) ()",
+    "pillow": "13.0.0"
+  },
+  "capture_compile": {
+    "exit_code": 0,
+    "language_flags": [
+      "-g2012",
+      "-DLLAPI_TEST_SIMULATION"
+    ],
+    "top": "video_tb",
+    "compiled_image_sha256": "fdf81a974174add777cdcc6ed6a9d72f2e2487deb6e3ca21d45a02b1dcbd08b8"
+  },
   "captures": [
     {
+      "file": "controller-lab-1.1.1-simulation.png",
+      "scenario": "simulation",
+      "frame": 1,
+      "fixture_args": [
+        "+USB_SECOND",
+        "+DIAGRAM_PREVIEW",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 21860,
+      "png_sha256": "327c81086b1010860aedfdc9f802d510e53bbe0f3e5bbe27cf00c0a2f280fa81",
+      "ppm_sha256": "fb086372840b1af1260bf02ecc989ce3cab5ed4ed5384f707f14dcf7bd18065e",
+      "rgb_sha256": "21cd8b32aa00cb199c9877a96c90668bb0b18295b0cc3dc65839b3c62dd57b68",
+      "capture_only": true,
+      "full_regression_claimed": false,
+      "previous_raster_comparison": {
+        "scenario": "simulation",
+        "previous_ppm_sha256": "fb086372840b1af1260bf02ecc989ce3cab5ed4ed5384f707f14dcf7bd18065e",
+        "current_ppm_sha256": "fb086372840b1af1260bf02ecc989ce3cab5ed4ed5384f707f14dcf7bd18065e",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      }
+    },
+    {
+      "file": "controller-lab-1.1.1-raw.png",
+      "scenario": "raw",
+      "frame": 1,
+      "fixture_args": [
+        "+RAW_FIRST",
+        "+BUTTONS_ALL",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 19159,
+      "png_sha256": "cce416a8aa37c2a88ff652083ff43ac5188eeb2ca691682ca122bdeb1e52c50e",
+      "ppm_sha256": "e61597ab624cb258a5f62a45c13ff85dfe741b728b1b29dd84b10c353bf2a4a4",
+      "rgb_sha256": "7600d881332abf6ff68397a91d96bc1217b1190f17e87c08f0d90f9970d2f3d6",
+      "capture_only": true,
+      "full_regression_claimed": false,
+      "previous_raster_comparison": {
+        "scenario": "raw",
+        "previous_ppm_sha256": "e61597ab624cb258a5f62a45c13ff85dfe741b728b1b29dd84b10c353bf2a4a4",
+        "current_ppm_sha256": "e61597ab624cb258a5f62a45c13ff85dfe741b728b1b29dd84b10c353bf2a4a4",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      }
+    },
+    {
       "file": "controller-lab-1.1.1-auto-rumble.png",
+      "scenario": "auto-rumble",
       "frame": 1,
       "fixture_args": [
         "+AUTO_RUMBLE_PREVIEW",
         "+CAPTURE_ONLY"
       ],
-      "png_bytes": 19573,
-      "png_sha256": "dd3d97bb6d63543214cf32f2df6d5c2c05ce075e3ef523d527db6748deea2705",
-      "ppm_sha256": "5a437fdf68959231becd607f45ab05318d4feafea067648685789523aec932c1"
+      "png_bytes": 19892,
+      "png_sha256": "9b1a5a1745baed85fcc6c21ae4796a723100d0aee2447d67f7ad990d6da7a983",
+      "ppm_sha256": "5a437fdf68959231becd607f45ab05318d4feafea067648685789523aec932c1",
+      "rgb_sha256": "144f7f833f904d704be76fc0734970530454931c79cddea00715fe92b599ab7c",
+      "capture_only": true,
+      "full_regression_claimed": false,
+      "previous_raster_comparison": {
+        "scenario": "auto-rumble",
+        "previous_ppm_sha256": "5a437fdf68959231becd607f45ab05318d4feafea067648685789523aec932c1",
+        "current_ppm_sha256": "5a437fdf68959231becd607f45ab05318d4feafea067648685789523aec932c1",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      }
     },
     {
       "file": "controller-lab-1.1.1-firmware.png",
+      "scenario": "firmware",
       "frame": 1,
       "fixture_args": [
         "+USB_SECOND",
@@ -169,236 +269,415 @@
         "+FIRMWARE_PREVIEW",
         "+CAPTURE_ONLY"
       ],
-      "png_bytes": 21797,
-      "png_sha256": "23a609f4f4ffe33fcfc5bf9821ff0e8b347374f8acce3958650cb403ccd517e4",
-      "ppm_sha256": "393cce4e3b1b17bfb7f510296acc5fee22f80c82fdd899a47c0fd51541888d54"
+      "png_bytes": 22116,
+      "png_sha256": "c5798cab729018b3b32cd3a28f5dc061c0edf38f2643b1090120b0add9588a89",
+      "ppm_sha256": "393cce4e3b1b17bfb7f510296acc5fee22f80c82fdd899a47c0fd51541888d54",
+      "rgb_sha256": "53930f83ffc3e79fd05a16fd9d81653e56c8bf041e2847c3f4fc73b063b9c93a",
+      "capture_only": true,
+      "full_regression_claimed": false,
+      "previous_raster_comparison": {
+        "scenario": "firmware",
+        "previous_ppm_sha256": "393cce4e3b1b17bfb7f510296acc5fee22f80c82fdd899a47c0fd51541888d54",
+        "current_ppm_sha256": "393cce4e3b1b17bfb7f510296acc5fee22f80c82fdd899a47c0fd51541888d54",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      }
+    },
+    {
+      "file": "controller-lab-1.1.1-snac-snes-usb.png",
+      "scenario": "snac-snes-usb",
+      "frame": 1,
+      "fixture_args": [
+        "+SNAC_PREVIEW",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 20927,
+      "png_sha256": "ab80d3ae5171b5f4b0bfd59858ee7f462fb6276dafa237a2f50fd32e8962c734",
+      "ppm_sha256": "bb94970cff0bc84e4f45dcb12a8dccd48939c0ab9a3279c76dda483a803c3370",
+      "rgb_sha256": "0fe66bfd3da5b38fd7f7c274f6bb8d12f51f51cdf94482b33f6a045c93a46a6c",
+      "capture_only": true,
+      "full_regression_claimed": false,
+      "previous_raster_comparison": {
+        "scenario": "snac-snes-usb",
+        "previous_ppm_sha256": "bb94970cff0bc84e4f45dcb12a8dccd48939c0ab9a3279c76dda483a803c3370",
+        "current_ppm_sha256": "bb94970cff0bc84e4f45dcb12a8dccd48939c0ab9a3279c76dda483a803c3370",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      }
+    },
+    {
+      "file": "controller-lab-1.1.1-snac-psx.png",
+      "scenario": "snac-psx",
+      "frame": 1,
+      "fixture_args": [
+        "+SNAC_PSX",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 17988,
+      "png_sha256": "b1f7f450e5f563d3e8bb44f4ed5f13012b83b817b9ccc5263ac771341d55c02a",
+      "ppm_sha256": "53b1ac5e45690d3765b08be1e01ab65efc6d217f8f82c1bd879acf5dae31f05a",
+      "rgb_sha256": "feba2b1a9cc0eae42ecbffbfa7c2221496c792cd2ffce845b062364c4e406ed5",
+      "capture_only": true,
+      "full_regression_claimed": false,
+      "previous_raster_comparison": {
+        "scenario": "snac-psx",
+        "previous_ppm_sha256": "53b1ac5e45690d3765b08be1e01ab65efc6d217f8f82c1bd879acf5dae31f05a",
+        "current_ppm_sha256": "53b1ac5e45690d3765b08be1e01ab65efc6d217f8f82c1bd879acf5dae31f05a",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      }
+    },
+    {
+      "file": "controller-lab-1.1.1-snac-n64.png",
+      "scenario": "snac-n64",
+      "frame": 1,
+      "fixture_args": [
+        "+SNAC_N64",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 17469,
+      "png_sha256": "27e147eddd251a9b143e36253284a584062e4560f54dd1ca30ac0caf12735397",
+      "ppm_sha256": "5e3b8b14cb630cc16f71963cb39d8125223931161e13a3cea625f17e3b958a73",
+      "rgb_sha256": "9e700dbe946c8cacc087619bb345438c48adc7a2ac74cc42c0112c4679ce0353",
+      "capture_only": true,
+      "full_regression_claimed": false,
+      "previous_raster_comparison": {
+        "scenario": "snac-n64",
+        "previous_ppm_sha256": "5e3b8b14cb630cc16f71963cb39d8125223931161e13a3cea625f17e3b958a73",
+        "current_ppm_sha256": "5e3b8b14cb630cc16f71963cb39d8125223931161e13a3cea625f17e3b958a73",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      }
     },
     {
       "file": "controller-lab-1.1.1-gpa-1p.png",
+      "scenario": "gpa-1p",
       "frame": 3,
       "fixture_args": [
         "+ADAPTER_PORTS",
         "+CAPTURE_FRAME=3",
         "+CAPTURE_ONLY"
       ],
-      "png_bytes": 15765,
-      "png_sha256": "846fca72fa3d1894d54f1aed699f8b542762908ad5637989e9a29892d095d3e9",
-      "ppm_sha256": "51d97a9c114571d70b31350205a96943438152bc71b172fcc3ccf95cb173f9c1"
+      "png_bytes": 16084,
+      "png_sha256": "51f8084049ec646d65398205d982beccaa5790b2e1485e1a77cad4307a5e4407",
+      "ppm_sha256": "51d97a9c114571d70b31350205a96943438152bc71b172fcc3ccf95cb173f9c1",
+      "rgb_sha256": "76a4ce527b7c0527f89777adb1746102060aa79a32bfd981791d6f209d5b0707",
+      "capture_only": true,
+      "full_regression_claimed": false,
+      "previous_raster_comparison": {
+        "scenario": "gpa-1p",
+        "previous_ppm_sha256": "51d97a9c114571d70b31350205a96943438152bc71b172fcc3ccf95cb173f9c1",
+        "current_ppm_sha256": "51d97a9c114571d70b31350205a96943438152bc71b172fcc3ccf95cb173f9c1",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      }
     },
     {
-      "file": "controller-lab-1.1.1-raw.png",
+      "file": "controller-lab-1.1.1-snac-classic-1p.png",
+      "scenario": "snac-classic-1p",
       "frame": 1,
       "fixture_args": [
-        "+RAW_FIRST",
-        "+BUTTONS_ALL",
+        "+SNAC_SINGLE",
         "+CAPTURE_ONLY"
       ],
-      "png_bytes": 18840,
-      "png_sha256": "a35e27b662284a2d373fd082202ffabec39af8d712737a4203794a90759b7790",
-      "ppm_sha256": "e61597ab624cb258a5f62a45c13ff85dfe741b728b1b29dd84b10c353bf2a4a4"
-    },
-    {
-      "file": "controller-lab-1.1.1-simulation.png",
-      "frame": 1,
-      "fixture_args": [
-        "+USB_SECOND",
-        "+DIAGRAM_PREVIEW",
-        "+CAPTURE_ONLY"
-      ],
-      "png_bytes": 21541,
-      "png_sha256": "63fa4d88fa98d249e671f50a0b715a3cabc3c4bf0cd408e26236f1b0aa5e087a",
-      "ppm_sha256": "fb086372840b1af1260bf02ecc989ce3cab5ed4ed5384f707f14dcf7bd18065e"
-    },
-    {
-      "file": "controller-lab-1.1.1-snac-n64.png",
-      "frame": 1,
-      "fixture_args": [
-        "+SNAC_N64",
-        "+CAPTURE_ONLY"
-      ],
-      "png_bytes": 17150,
-      "png_sha256": "1c1ed3f6c22562af949d8a24bc43f6e40053211a7eb09ee541b63e184540c5b2",
-      "ppm_sha256": "5e3b8b14cb630cc16f71963cb39d8125223931161e13a3cea625f17e3b958a73"
-    },
-    {
-      "file": "controller-lab-1.1.1-snac-psx.png",
-      "frame": 1,
-      "fixture_args": [
-        "+SNAC_PSX",
-        "+CAPTURE_ONLY"
-      ],
-      "png_bytes": 17669,
-      "png_sha256": "1b3b4b239029868d90951c3c0d4aa3a09694f9565ddba635564cfd889c00b1f7",
-      "ppm_sha256": "53b1ac5e45690d3765b08be1e01ab65efc6d217f8f82c1bd879acf5dae31f05a"
-    },
-    {
-      "file": "controller-lab-1.1.1-snac-snes-usb.png",
-      "frame": 1,
-      "fixture_args": [
-        "+SNAC_PREVIEW",
-        "+CAPTURE_ONLY"
-      ],
-      "png_bytes": 20608,
-      "png_sha256": "737484e2a76931f11671954bbc53892b7b95749067c885349e55fbb85b0f060e",
-      "ppm_sha256": "bb94970cff0bc84e4f45dcb12a8dccd48939c0ab9a3279c76dda483a803c3370"
+      "png_bytes": 14993,
+      "png_sha256": "5869b9000045abd0d6a1188e64f0f92a93815d3f1f30f6175e7e7bd62f828ddd",
+      "ppm_sha256": "aff05b45a1f20cba97a0521c7d9c9c42ee1d7483363ed8912dc579a157d6e715",
+      "rgb_sha256": "5a15a0944817a3e0c42c74dd13a26f6f0797205d207a4ee3a50cae36536561ee",
+      "capture_only": true,
+      "full_regression_claimed": false,
+      "previous_raster_comparison": null
     }
   ],
   "osd": [
     {
       "file": "osd-analog-native.png",
       "bytes": 29534,
-      "sha256": "e121adc022ed7cc75451471bf0da9fb4260b4730464cc3c73459d3696742f9ab",
+      "sha256": "618c5140eedc5bcf7bbf1925a68f637d846eaffe371e1cdcc4995eaeadf79990",
       "group": "main"
     },
     {
       "file": "osd-analog.png",
       "bytes": 40523,
-      "sha256": "d2606a0527cdf3dedefa7ff47410bb62bdd4c8b2539b562b07d1eb7f24f81909",
+      "sha256": "452c97221634f38624f19458ef9ec38663642a08ca7f1276f976c60906a005cb",
       "group": "main"
     },
     {
       "file": "osd-autofire-native.png",
       "bytes": 27188,
-      "sha256": "135a48188aa3bf2bd98b4b83efefaa03fffed1c167273e4d05c927eb1e44684e",
+      "sha256": "ca4dd6880220dcb3e26d4639562c7a9aaa54ec06d18d3c4d0524db99405ae690",
       "group": "main"
     },
     {
       "file": "osd-autofire.png",
       "bytes": 38112,
-      "sha256": "5f3c4e0406c423011ef136f27c847ae68dd56a70836189b3f77f9ef6d25ee476",
+      "sha256": "2a0289a633d8065dfbeea99ce8375a9386bf564665079aaa0e993aeceb094efc",
       "group": "main"
     },
     {
       "file": "osd-firmware-native.png",
       "bytes": 29952,
-      "sha256": "6b19df50378d5b5cbc41c9fd41d2bc2a2e605e6285aff88ae213ea58c258112a",
+      "sha256": "e976cd935eaa12839afcf95e616f72a0a09be57fc36d4d17ba69a07a59553aec",
       "group": "firmware"
     },
     {
       "file": "osd-firmware-preview-manifest.json",
-      "bytes": 23721,
-      "sha256": "9c79d58a9cf6333f58afcbb10cb34c5f4c74f7306277742868886b09650bff25",
+      "bytes": 24936,
+      "sha256": "ba207adbded0d3f64f1ed384c4282d9dc8a2dc0a0dedea6e60837b9d80ba8829",
       "group": "firmware"
     },
     {
       "file": "osd-firmware.png",
       "bytes": 40824,
-      "sha256": "334820ca6ca4b120e8903bb4d4a149d0d77c2fedda22d7ceac65ffc55efdaed4",
+      "sha256": "89af28886d0c7676331a55d8b02c76487a6a5c00825c5107d9210e12bc0f510b",
       "group": "firmware"
     },
     {
       "file": "osd-gpa-main-native.png",
       "bytes": 21272,
-      "sha256": "f7a2bdf0b62cda8bb9da44de88f74e97a15d042f34bb03b002717f1c7d782363",
+      "sha256": "3d8b85bf774a3f6ee4c992040c28d30338878a327095989647ff6daa0a6ce5a9",
       "group": "gpa"
     },
     {
       "file": "osd-gpa-main.png",
       "bytes": 30356,
-      "sha256": "10029d93d6b09e89ffaf1e31636dd29be4bf7f13f2742b1214826e6c002bc543",
+      "sha256": "28544fdf619f673235cd47b012544e7f845954e5fb4a87be3b5194532632c806",
       "group": "gpa"
     },
     {
       "file": "osd-gpa-port2-native.png",
       "bytes": 21503,
-      "sha256": "7ac392b25417ea47e76e68090ce6f2729adb341474a875a6fb6faad5b030f1bb",
+      "sha256": "c4d57eaa595a34a99e7a99010af1dcf816eb043ee5ce6516918428a9a21dbb37",
       "group": "gpa"
     },
     {
       "file": "osd-gpa-port2.png",
       "bytes": 30610,
-      "sha256": "db535e0bd2b67eee6e47c4d4be00a8ae3a4776b74d463245912556c1df2cd15c",
+      "sha256": "2f95343045bac23ed10d182491cd19877bfbb0912ac5317199047853fca46001",
       "group": "gpa"
     },
     {
       "file": "osd-gpa-preview-manifest.json",
-      "bytes": 23696,
-      "sha256": "9210a3c2db1174f885131976e3160aeba113671849823fcfd6ff3aa6007549bb",
+      "bytes": 25320,
+      "sha256": "0f13b3735f597b02666d2896841d83a24272fe077fe1113a4defa3e810d218d8",
       "group": "gpa"
     },
     {
       "file": "osd-main-native.png",
       "bytes": 29048,
-      "sha256": "027ed3cb8ec109905f99fc745ff734d8771792f78be4f08ab335aed3bf3f36e0",
+      "sha256": "c78b96f266924ba331f8b74612dd4a6dc97a85221df9d72238f4dea3e0cd7fb6",
       "group": "main"
     },
     {
       "file": "osd-main.png",
       "bytes": 39992,
-      "sha256": "bcfd74c181bc657c4a7cc3c6dbd1e1025859ad4e85d1ee75dfb1c41ce9397a11",
+      "sha256": "a8a754c9ff4fc200955e2934ec60d0b54f18cf7e153ffa967b891f6f8e1500ab",
       "group": "main"
     },
     {
       "file": "osd-port1-native.png",
       "bytes": 28772,
-      "sha256": "0e5c295041c635caf9240bf5de937365b752a1233a3bfdc6fc71d52807f91eb5",
+      "sha256": "6de791ceece1be14fe3d9283b2bd06d61112b0f3c4aa5660fb81864e046b81e4",
       "group": "main"
     },
     {
       "file": "osd-port1.png",
       "bytes": 39464,
-      "sha256": "876eef5d1a45f3a5dce86ff7b656ebd5e80ae3c1ab15309e892cb9e905447441",
+      "sha256": "3b21b0cfb4e9ce9a419e833c12afcc423f7dd2ee456b8d2c9afe9a06a117802b",
       "group": "main"
     },
     {
       "file": "osd-port2-native.png",
       "bytes": 29190,
-      "sha256": "b3de8c76af4001faa78af133da4ed04fe872ed3bba2ad6a8217d5fc533479b24",
+      "sha256": "d6c6a1fd71eaf8b1bf232eb6682308babb0d86fdf3b01cef2db2350efdf420db",
       "group": "main"
     },
     {
       "file": "osd-port2.png",
       "bytes": 40230,
-      "sha256": "7dd895773f4f8f61041948d1a872e57d380c104cae98b1b5512688a921f83077",
+      "sha256": "cc2c9db6c6c76d8a4ec895aab40742bd9cb622db8a0c8f000ae3549bcf1c997a",
       "group": "main"
     },
     {
       "file": "osd-preview-manifest.json",
-      "bytes": 23718,
-      "sha256": "0a96227e7222d12c7b8829b0b80223f3eeb2b907365827418819681c1dfb375c",
+      "bytes": 26889,
+      "sha256": "a9d0b3cb8db6513bea75b2a85ffc6ae78f17a047837b31e91d7963cfdd28d426",
       "group": "main"
     },
     {
       "file": "osd-rumble-native.png",
       "bytes": 28833,
-      "sha256": "147ff08d6bd29100dfaddb74a35acf514258acb0af05f7f82bc3e6f20c8ec00d",
+      "sha256": "ceccf4b8f810f9ad3670eaa10a604d51d24c0aebc8ae1b76e57b2efb82017b86",
       "group": "main"
     },
     {
       "file": "osd-rumble.png",
       "bytes": 39960,
-      "sha256": "8c7d1763b992fab427ee1d1bb57f2d27810b6a39ec3f7822ac61dd055353a579",
+      "sha256": "e11c0be9c2d01ba572d4fcb4cf14463cd4349807f9a3a110eec97cff51d8ce9b",
       "group": "main"
     },
     {
+      "file": "osd-snac-classic-1p-native.png",
+      "bytes": 20012,
+      "sha256": "86d3620e2b45880faf4f8d3dad70e4583bef52cdbdc5370160b4f2cbec98f5d9",
+      "group": "snac-classic-1p"
+    },
+    {
+      "file": "osd-snac-classic-1p-port2-native.png",
+      "bytes": 19821,
+      "sha256": "e0a744eebd514c51c6cd1c4a905b264a6cc3ebd03c61631a3425af6b975c7278",
+      "group": "snac-classic-1p"
+    },
+    {
+      "file": "osd-snac-classic-1p-port2.png",
+      "bytes": 28312,
+      "sha256": "910a791668f96385c9e54add7b0538a4fb94c600d88f3def2834e7af6f2f62ff",
+      "group": "snac-classic-1p"
+    },
+    {
+      "file": "osd-snac-classic-1p-preview-manifest.json",
+      "bytes": 25734,
+      "sha256": "20f9f846259c36a8d6e6e63d22e5e4b13150db82e4a2852418a62ab7bf306d63",
+      "group": "snac-classic-1p"
+    },
+    {
+      "file": "osd-snac-classic-1p.png",
+      "bytes": 28742,
+      "sha256": "22e9ed397fd37e88293efe86cf17701fff7d8bd4b72c5311882889c6292d9626",
+      "group": "snac-classic-1p"
+    },
+    {
       "file": "osd-snac-native.png",
-      "bytes": 28275,
-      "sha256": "2a286dbe35fa59769ac3ff2941d8a73b5d6904d2e0b3297a8f2983bfa713c4b2",
+      "bytes": 28286,
+      "sha256": "83576a6ac6a33e6e08c38eeabe62bda07123cce8396f34601043dc1813e113c4",
       "group": "snac"
     },
     {
       "file": "osd-snac-preview-manifest.json",
-      "bytes": 23721,
-      "sha256": "b4c5defe91466c61ca100bd271c169a7bd38efd7b9c09f62701172d93aba0879",
+      "bytes": 24921,
+      "sha256": "f9e3d8346bc337fa28ea0c04cf759004e6a254c3a408a8e84717a3563040ac7d",
       "group": "snac"
     },
     {
       "file": "osd-snac.png",
-      "bytes": 38741,
-      "sha256": "04333e5f45a3daa100b6b2ac01fcb8efcbc7c70915f8b197256a15763d049182",
+      "bytes": 38713,
+      "sha256": "bd8bd7d580822fd8cfcf0ec267c81ded06c73547264088961e8e45284094ff69",
       "group": "snac"
     }
   ],
-  "adapter_regression": {
-    "result": "PASS",
-    "args": [
-      "+ADAPTER_PORTS"
+  "previous_raster_equivalence": {
+    "status": "PASS",
+    "previous_scenarios": 8,
+    "total_compared_pixels": 2457600,
+    "comparisons": [
+      {
+        "scenario": "simulation",
+        "previous_ppm_sha256": "fb086372840b1af1260bf02ecc989ce3cab5ed4ed5384f707f14dcf7bd18065e",
+        "current_ppm_sha256": "fb086372840b1af1260bf02ecc989ce3cab5ed4ed5384f707f14dcf7bd18065e",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      },
+      {
+        "scenario": "raw",
+        "previous_ppm_sha256": "e61597ab624cb258a5f62a45c13ff85dfe741b728b1b29dd84b10c353bf2a4a4",
+        "current_ppm_sha256": "e61597ab624cb258a5f62a45c13ff85dfe741b728b1b29dd84b10c353bf2a4a4",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      },
+      {
+        "scenario": "auto-rumble",
+        "previous_ppm_sha256": "5a437fdf68959231becd607f45ab05318d4feafea067648685789523aec932c1",
+        "current_ppm_sha256": "5a437fdf68959231becd607f45ab05318d4feafea067648685789523aec932c1",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      },
+      {
+        "scenario": "firmware",
+        "previous_ppm_sha256": "393cce4e3b1b17bfb7f510296acc5fee22f80c82fdd899a47c0fd51541888d54",
+        "current_ppm_sha256": "393cce4e3b1b17bfb7f510296acc5fee22f80c82fdd899a47c0fd51541888d54",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      },
+      {
+        "scenario": "snac-snes-usb",
+        "previous_ppm_sha256": "bb94970cff0bc84e4f45dcb12a8dccd48939c0ab9a3279c76dda483a803c3370",
+        "current_ppm_sha256": "bb94970cff0bc84e4f45dcb12a8dccd48939c0ab9a3279c76dda483a803c3370",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      },
+      {
+        "scenario": "snac-psx",
+        "previous_ppm_sha256": "53b1ac5e45690d3765b08be1e01ab65efc6d217f8f82c1bd879acf5dae31f05a",
+        "current_ppm_sha256": "53b1ac5e45690d3765b08be1e01ab65efc6d217f8f82c1bd879acf5dae31f05a",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      },
+      {
+        "scenario": "snac-n64",
+        "previous_ppm_sha256": "5e3b8b14cb630cc16f71963cb39d8125223931161e13a3cea625f17e3b958a73",
+        "current_ppm_sha256": "5e3b8b14cb630cc16f71963cb39d8125223931161e13a3cea625f17e3b958a73",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      },
+      {
+        "scenario": "gpa-1p",
+        "previous_ppm_sha256": "51d97a9c114571d70b31350205a96943438152bc71b172fcc3ccf95cb173f9c1",
+        "current_ppm_sha256": "51d97a9c114571d70b31350205a96943438152bc71b172fcc3ccf95cb173f9c1",
+        "ppm_byte_identical": true,
+        "rgb_identical": true,
+        "compared_pixels": 307200
+      }
+    ]
+  },
+  "classic_single_p2_shading": {
+    "status": "PASS",
+    "rectangle_xyxy_exclusive": [
+      328,
+      40,
+      632,
+      424
     ],
-    "frames": 6,
-    "shaded_pixel_checks": 233472,
-    "literal_adapter_label_pixel_checks": 2560,
-    "raw_lamp_checks": 320,
-    "p1_exclusion": "Only adapter-name glyph rectangle x=16..79,y=168..175; those pixels are checked separately against BLISSTER/GPA ADV.",
-    "note": "The initial fixture compared the adapter name as unchanged P1 content and failed when the corrected GPA label appeared. The parent-authorized fixture correction checks the name explicitly; the adjusted full RGB regression passed."
-  }
+    "pixels_checked": 116736,
+    "allowed_rgb_hex": [
+      "101820",
+      "24313b",
+      "74818c"
+    ],
+    "observed_rgb_counts": {
+      "101820": 113232,
+      "24313b": 1372,
+      "74818c": 2132
+    },
+    "fixture_per_pixel_assertions_active": true,
+    "capture_frame": 1,
+    "capture_only": true,
+    "full_regression_claimed": false
+  },
+  "renderer_and_atlas_unchanged_from_previous_capture_inputs": [
+    "Utilities/LLAPI-Tool/rtl/llapi_test_video.sv",
+    "Utilities/LLAPI-Tool/rtl/llapi_diagram_state.sv",
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_art_select.sv",
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_art.sv",
+    "Utilities/LLAPI-Tool/rtl/llapi_test_font.sv",
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_art_catalog.svh",
+    "Utilities/LLAPI-Tool/rtl/controller_art_pixels.mem",
+    "Utilities/LLAPI-Tool/rtl/controller_art_pixels.mif",
+    "Utilities/LLAPI-Tool/rtl/controller_art_metadata.hex"
+  ],
+  "input_hashes_rechecked_after_generation": true,
+  "physical_hardware_validated": false,
+  "full_regression_run_by_preview_regeneration": false,
+  "fpga_build_qualified_by_previews": false
 }

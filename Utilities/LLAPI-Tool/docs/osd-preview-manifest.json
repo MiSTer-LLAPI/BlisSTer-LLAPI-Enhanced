@@ -1,7 +1,7 @@
 {
   "description": "Configuration-derived OSD preview over RTL simulation; not hardware capture",
   "source": "LLAPITest.sv (relative to this core directory)",
-  "source_sha256": "665f408549f2fc67abd2532d4e88661702ab942673c070b2afc337673bf95eed",
+  "source_sha256": "168b794b51618451becde22d3d17635772aae0899bad848e06eae59979a7aaca",
   "status_hex": "0x2a000000004400044000",
   "disabled_mask": 111,
   "font_source": "https://github.com/MiSTer-devel/Main_MiSTer/blob/dc83c6c3ad6204ce963789d603e4d60110944326/charrom.cpp",
@@ -702,7 +702,7 @@
           "text": " Adapter:  Classic 7pin-mini",
           "selectable": false,
           "disabled": true,
-          "source": "D6P7O[96:95],Adapter,Classic 7pin-mini,PSX dual port,N64 four port"
+          "source": "D6P7O[96:95],Adapter,Classic 7pin-mini,PSX dual port,N64 four port,Classic 1P"
         },
         {
           "text": " N64 four-port ban:Ports 1-2",
@@ -723,10 +723,10 @@
           "source": "P7-,Protocol selects picture"
         },
         {
-          "text": " NES-SNES support two ports",
+          "text": " NES-SNES dual or Classic 1P",
           "selectable": false,
           "disabled": false,
-          "source": "P7-,NES-SNES support two ports"
+          "source": "P7-,NES-SNES dual or Classic 1P"
         },
         {
           "text": " Mini N64 supports port 1",
@@ -786,5 +786,91 @@
         }
       ]
     }
-  }
+  },
+  "local_base_commit": "87b2aaede9deacbb70678f8fcec12e27d1fa91f8",
+  "clean_checkout_claimed": false,
+  "provenance_note": "Local base commit only; exact stable working-tree file hashes below identify the source. Configuration-derived OSD composite over synthetic RTL capture, not a running MiSTer or hardware test.",
+  "renderer_source_sha256": "76be15f958ab4c87108fc4b6a8ba97b6200954a0594f933d3cff63b7e5b378ea",
+  "font_reference_sha256": "04d94d3e426f8b7301138e530eeefe5b02cc1da6367a89a74ee2b680569df3b6",
+  "background": {
+    "file": "controller-lab-1.1.1-simulation.png",
+    "bytes": 21860,
+    "sha256": "327c81086b1010860aedfdc9f802d510e53bbe0f3e5bbe27cf00c0a2f280fa81"
+  },
+  "published_images": [
+    {
+      "file": "osd-main.png",
+      "generated_name": "osd-main.png",
+      "bytes": 39992,
+      "sha256": "a8a754c9ff4fc200955e2934ec60d0b54f18cf7e153ffa967b891f6f8e1500ab"
+    },
+    {
+      "file": "osd-main-native.png",
+      "generated_name": "osd-main-native.png",
+      "bytes": 29048,
+      "sha256": "c78b96f266924ba331f8b74612dd4a6dc97a85221df9d72238f4dea3e0cd7fb6"
+    },
+    {
+      "file": "osd-port1.png",
+      "generated_name": "osd-port1.png",
+      "bytes": 39464,
+      "sha256": "3b21b0cfb4e9ce9a419e833c12afcc423f7dd2ee456b8d2c9afe9a06a117802b"
+    },
+    {
+      "file": "osd-port1-native.png",
+      "generated_name": "osd-port1-native.png",
+      "bytes": 28772,
+      "sha256": "6de791ceece1be14fe3d9283b2bd06d61112b0f3c4aa5660fb81864e046b81e4"
+    },
+    {
+      "file": "osd-port2.png",
+      "generated_name": "osd-port2.png",
+      "bytes": 40230,
+      "sha256": "cc2c9db6c6c76d8a4ec895aab40742bd9cb622db8a0c8f000ae3549bcf1c997a"
+    },
+    {
+      "file": "osd-port2-native.png",
+      "generated_name": "osd-port2-native.png",
+      "bytes": 29190,
+      "sha256": "d6c6a1fd71eaf8b1bf232eb6682308babb0d86fdf3b01cef2db2350efdf420db"
+    },
+    {
+      "file": "osd-autofire.png",
+      "generated_name": "osd-autofire.png",
+      "bytes": 38112,
+      "sha256": "2a0289a633d8065dfbeea99ce8375a9386bf564665079aaa0e993aeceb094efc"
+    },
+    {
+      "file": "osd-autofire-native.png",
+      "generated_name": "osd-autofire-native.png",
+      "bytes": 27188,
+      "sha256": "ca4dd6880220dcb3e26d4639562c7a9aaa54ec06d18d3c4d0524db99405ae690"
+    },
+    {
+      "file": "osd-analog.png",
+      "generated_name": "osd-analog.png",
+      "bytes": 40523,
+      "sha256": "452c97221634f38624f19458ef9ec38663642a08ca7f1276f976c60906a005cb"
+    },
+    {
+      "file": "osd-analog-native.png",
+      "generated_name": "osd-analog-native.png",
+      "bytes": 29534,
+      "sha256": "618c5140eedc5bcf7bbf1925a68f637d846eaffe371e1cdcc4995eaeadf79990"
+    },
+    {
+      "file": "osd-rumble.png",
+      "generated_name": "osd-rumble.png",
+      "bytes": 39960,
+      "sha256": "e11c0be9c2d01ba572d4fcb4cf14463cd4349807f9a3a110eec97cff51d8ce9b"
+    },
+    {
+      "file": "osd-rumble-native.png",
+      "generated_name": "osd-rumble-native.png",
+      "bytes": 28833,
+      "sha256": "ceccf4b8f810f9ad3670eaa10a604d51d24c0aebc8ae1b76e57b2efb82017b86"
+    }
+  ],
+  "render_arguments": [],
+  "physical_hardware_validated": false
 }

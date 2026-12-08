@@ -24,8 +24,8 @@ be indistinguishable from an idle or disconnected controller.
 
 | Selection | Reader | Dashboard slots | Inputs within this integration | Boundary |
 | --- | --- | --- | --- | --- |
-| NES | Classic seven-pin wiring | P1 and P2 | Eight serial button bits | Standard pads; no Zapper or other peripherals |
-| SNES | Classic seven-pin wiring | P1 and P2 | Standard twelve-button report | No mouse, multitap or Super Scope |
+| NES | Classic seven-pin wiring | P1 with Classic 1P; P1/P2 with compatible dual wiring | Eight serial button bits | Standard pads; no Zapper or other peripherals |
+| SNES | Classic seven-pin wiring | P1 with Classic 1P; P1/P2 with compatible dual wiring | Standard twelve-button report | No mouse, multitap or Super Scope |
 | Mega Drive 3-button | Classic seven-pin wiring | P1 | Directions, A/B/C and Start | Explicit selected protocol; no controller identity |
 | Mega Drive 6-button | Classic seven-pin wiring | P1 | Extended button handshake | No multitap; extension must be validated before its buttons are used |
 | Master System | Classic seven-pin wiring | P1 | Directions and two action buttons | No console Pause line or lightgun test |
@@ -50,6 +50,14 @@ direct N64 pad and the separate PCE adapter for six-button use. It also directs
 PlayStation users to a dedicated PSX adapter. The mini's second socket therefore
 does not imply a second player for every protocol, and an N64 bank selector
 cannot create additional physical ports.
+
+The OSD also offers **Classic 1P** for a classic adapter with one physical
+controller port. This selection uses the same P1 pins but limits the native
+mask to P1, including for NES/SNES. P2 is shaded and its clock/report path is
+inactive. MiSTer USB can still occupy the P2 slot. Classic 1P accepts the eleven
+classic protocols only; use the existing mini/dedicated choices for N64 and
+the dedicated choice for PSX. It is an explicit wiring selection, not automatic
+detection of a connector or a connected pad.
 
 The reference [SNAC-PSX][psx-adapter] provides two controller connectors. The
 reference [SNAC-N64][n64-adapter] provides four. Both are standalone 3.3 V designs;
@@ -119,8 +127,9 @@ provide no manufacturer or model identifier at all.
 ### Classic seven-pin routing
 
 These are also USER indices. NES/SNES share a latch and have independent clocks
-and data lines. Other classic selections expose one pad, with no duplicated P1
-report in P2.
+and data lines in dual mode. Classic 1P disables the P2 clock/report path and
+keeps the existing P1 pins. Other classic selections expose one pad, with no
+duplicated P1 report in P2.
 
 | Protocol | Outputs | Inputs |
 | --- | --- | --- |

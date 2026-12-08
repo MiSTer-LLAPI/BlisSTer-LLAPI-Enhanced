@@ -1,7 +1,7 @@
 {
   "description": "Configuration-derived OSD preview over RTL simulation; not hardware capture",
   "source": "LLAPITest.sv (relative to this core directory)",
-  "source_sha256": "665f408549f2fc67abd2532d4e88661702ab942673c070b2afc337673bf95eed",
+  "source_sha256": "168b794b51618451becde22d3d17635772aae0899bad848e06eae59979a7aaca",
   "status_hex": "0xc002a000000004400044000",
   "disabled_mask": 703,
   "font_source": "https://github.com/MiSTer-devel/Main_MiSTer/blob/dc83c6c3ad6204ce963789d603e4d60110944326/charrom.cpp",
@@ -702,7 +702,7 @@
           "text": " Adapter:  Classic 7pin-mini",
           "selectable": true,
           "disabled": false,
-          "source": "D6P7O[96:95],Adapter,Classic 7pin-mini,PSX dual port,N64 four port"
+          "source": "D6P7O[96:95],Adapter,Classic 7pin-mini,PSX dual port,N64 four port,Classic 1P"
         },
         {
           "text": " N64 four-port ban:Ports 1-2",
@@ -723,10 +723,10 @@
           "source": "P7-,Protocol selects picture"
         },
         {
-          "text": " NES-SNES support two ports",
+          "text": " NES-SNES dual or Classic 1P",
           "selectable": false,
           "disabled": false,
-          "source": "P7-,NES-SNES support two ports"
+          "source": "P7-,NES-SNES dual or Classic 1P"
         },
         {
           "text": " Mini N64 supports port 1",
@@ -786,5 +786,33 @@
         }
       ]
     }
-  }
+  },
+  "local_base_commit": "87b2aaede9deacbb70678f8fcec12e27d1fa91f8",
+  "clean_checkout_claimed": false,
+  "provenance_note": "Local base commit only; exact stable working-tree file hashes below identify the source. Configuration-derived OSD composite over synthetic RTL capture, not a running MiSTer or hardware test.",
+  "renderer_source_sha256": "76be15f958ab4c87108fc4b6a8ba97b6200954a0594f933d3cff63b7e5b378ea",
+  "font_reference_sha256": "04d94d3e426f8b7301138e530eeefe5b02cc1da6367a89a74ee2b680569df3b6",
+  "background": {
+    "file": "controller-lab-1.1.1-snac-snes-usb.png",
+    "bytes": 20927,
+    "sha256": "ab80d3ae5171b5f4b0bfd59858ee7f462fb6276dafa237a2f50fd32e8962c734"
+  },
+  "published_images": [
+    {
+      "file": "osd-snac.png",
+      "generated_name": "osd-snac.png",
+      "bytes": 38713,
+      "sha256": "bd8bd7d580822fd8cfcf0ec267c81ded06c73547264088961e8e45284094ff69"
+    },
+    {
+      "file": "osd-snac-native.png",
+      "generated_name": "osd-snac-native.png",
+      "bytes": 28286,
+      "sha256": "83576a6ac6a33e6e08c38eeabe62bda07123cce8396f34601043dc1813e113c4"
+    }
+  ],
+  "render_arguments": [
+    "--snac"
+  ],
+  "physical_hardware_validated": false
 }

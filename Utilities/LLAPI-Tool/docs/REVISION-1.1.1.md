@@ -108,6 +108,13 @@ autofire/motor actions disabled. SNAC obtains availability from the selected
 native reader and adapter. USB stays independent and generic; a USB selection
 can use P2 even when the native adapter is limited to one player.
 
+**Classic 1P** explicitly selects a single-port classic SNAC adapter, including
+NES/SNES. It keeps the established P1 wiring, suppresses the native P2 clock
+and reports, and shades P2. Adapter code 3 is new; codes 0–2 keep their previous
+meanings. This selection accepts classic protocols 0–10 only. N64 mini remains
+on Classic 7pin-mini, and PSX uses its dedicated routing. A dual adapter with
+one pad connected still exposes two available ports; presence is not guessed.
+
 The included BlisSTer firmware package cannot be started for GPA or SNAC.
 Target-specific GPA flashing remains unimplemented. See the [adapter guide](ADAPTERS.md)
 for the complete capacity table and firmware-session behavior.
@@ -148,6 +155,7 @@ These are captures of the actual RTL renderer using synthetic test inputs:
 - [Dedicated PSX: digital and DualShock reports](controller-lab-1.1.1-snac-psx.png)
 - [Dedicated N64: physical ports 3/4](controller-lab-1.1.1-snac-n64.png)
 - [GPA Advanced 1P: unavailable P2 shaded](controller-lab-1.1.1-gpa-1p.png)
+- [SNAC Classic 1P: SNES on P1 and unavailable P2 shaded](controller-lab-1.1.1-snac-classic-1p.png)
 
 The [source artwork gallery](controller-art-gallery.png) displays the atlas
 illustrations separately. [OSD previews](OSD_PREVIEWS.md) combine the actual
