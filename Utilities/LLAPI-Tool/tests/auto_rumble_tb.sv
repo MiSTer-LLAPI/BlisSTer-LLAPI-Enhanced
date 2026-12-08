@@ -82,11 +82,23 @@ module auto_rumble_tb;
         begin snapshot_valid[port] = 0; reporting[port] = 0; ticks(600); end
     endtask
 
+    task automatic explicit_control(input integer port, input bit manual);
+        begin
+            if (manual) manual_test[port] = 1;
+            else stop[port] = 1;
+            ticks(1);
+            manual_test[port] = 0;
+            stop[port] = 0;
+        end
+    endtask
+
     reg [7:0] psx_ids [0:4];
-    integer i;
+    reg [7:0] rumble_ids [0:1];
+    integer i, j;
     initial begin
         psx_ids[0]=115; psx_ids[1]=119; psx_ids[2]=121;
         psx_ids[3]=11; psx_ids[4]=12;
+        rumble_ids[0]=115; rumble_ids[1]=19;
 
         fresh();
         ticks(900);
@@ -99,6 +111,33 @@ module auto_rumble_tb;
             $fatal(1,"N64 request notice missing");
         ticks(3200); count_is(0,1);
         if (notice_active[0]) $fatal(1,"request notice did not expire");
+
+        // Stop/manual on a never-observed empty port cannot consume a future
+        // first attachment. The same holds after an observed >=500 ms loss.
+        for (i=0;i<2;i=i+1) begin
+            for (j=0;j<2;j=j+1) begin
+                fresh(); explicit_control(0,i != 0); ticks(700);
+                attach(0,rumble_ids[j]); ticks(240); count_is(0,0);
+                ticks(80); count_is(0,1);
+                disconnect(0); explicit_control(0,i != 0); ticks(700);
+                attach(0,rumble_ids[j]); ticks(240); count_is(0,1);
+                ticks(80); count_is(0,2);
+
+                // Loss also expires an identity observed before qualification.
+                fresh(); attach(0,rumble_ids[j]); ticks(100);
+                disconnect(0); explicit_control(0,i != 0);
+                attach(0,rumble_ids[j]); ticks(320); count_is(0,1);
+
+                // A control held through reset while empty has no pad to own.
+                fresh(); reset = 1;
+                if (i != 0) manual_test[0] = 1;
+                else stop[0] = 1;
+                ticks(3); reset = 0; ticks(40);
+                manual_test[0] = 0; stop[0] = 0;
+                attach(0,rumble_ids[j]); ticks(240); count_is(0,0);
+                ticks(80); count_is(0,1);
+            end
+        end
 
         // All supported PSX IDs work, while old IDs require the explicit alias.
         for (i=0;i<5;i=i+1) begin
@@ -138,15 +177,89 @@ module auto_rumble_tb;
         source_usb[0] = 0; attach(0,19); ticks(350); count_is(0,3);
         enable[0] = 0; ticks(600); enable[0] = 1; ticks(350); count_is(0,3);
 
+        // Stop Both owns the observed P1 session, while an empty P2 can still
+        // qualify its first controller after the action has been released.
+        fresh(); attach(0,19); ticks(100);
+        stop = 2'b11; ticks(1); stop = 0;
+        attach(1,115); ticks(320); count_is(0,0); count_is(1,1);
+
         // Explicit Stop suppresses pending auto qualification for that session.
         fresh(); attach(0,115); ticks(100);
         stop[0] = 1; ticks(1); stop[0] = 0;
         ticks(600); count_is(0,0);
         attach(0,19); ticks(320); count_is(0,1);
-        // A held control through reset must not generate a deferred auto test.
+        // This N64 stays observable while Stop is held after reset, so that
+        // observed session remains consumed when Stop is released.
         reset = 1; stop[0] = 1; ticks(3); reset = 0; ticks(3);
         stop[0] = 0; attach(0,19); ticks(600); count_is(0,0);
         disconnect(0); attach(0,19); ticks(320); count_is(0,1);
+
+        // Manual control held across reset also owns a still-observed N64.
+        fresh(); attach(0,19); ticks(100);
+        reset = 1; manual_test[0] = 1; ticks(3); reset = 0; ticks(3);
+        manual_test[0] = 0; ticks(600); count_is(0,0);
+        disconnect(0); attach(0,19); ticks(320); count_is(0,1);
+
+        // Remember the identity observed before qualification, even when a
+        // pause clears live reports and the candidate timer. Stop/manual then
+        // owns that identity, not whichever controller first appears later.
+        for (i=0;i<2;i=i+1) begin
+            for (j=0;j<3;j=j+1) begin
+                fresh(); attach(0,115); ticks(100);
+                case (j)
+                    0: intentional_pause[0] = 1;
+                    1: observe_enable[0] = 0;
+                    2: source_usb[0] = 1;
+                endcase
+                snapshot_valid[0] = 0; reporting[0] = 0; ticks(700);
+                explicit_control(0,i != 0);
+                intentional_pause[0] = 0; observe_enable[0] = 1; source_usb[0] = 0;
+                ticks(700); attach(0,115); ticks(350); count_is(0,0);
+                disconnect(0); attach(0,115); ticks(320); count_is(0,1);
+
+                // A new family directly after that pause must qualify normally.
+                fresh(); attach(0,115); ticks(100);
+                case (j)
+                    0: intentional_pause[0] = 1;
+                    1: observe_enable[0] = 0;
+                    2: source_usb[0] = 1;
+                endcase
+                snapshot_valid[0] = 0; reporting[0] = 0; ticks(700);
+                explicit_control(0,i != 0);
+                intentional_pause[0] = 0; observe_enable[0] = 1; source_usb[0] = 0;
+                attach(0,19); ticks(240); count_is(0,0);
+                ticks(80); count_is(0,1);
+            end
+        end
+
+        // A transient ID followed by pause + Stop/manual cannot replace an
+        // already established, consumed identity and replay its rumble test.
+        for (i=0;i<2;i=i+1) begin
+            for (j=0;j<3;j=j+1) begin
+                fresh(); attach(0,115); ticks(320); count_is(0,1);
+                attach(0,3); ticks(80);
+                case (j)
+                    0: intentional_pause[0] = 1;
+                    1: observe_enable[0] = 0;
+                    2: source_usb[0] = 1;
+                endcase
+                snapshot_valid[0] = 0; reporting[0] = 0; ticks(30);
+                explicit_control(0,i != 0);
+                intentional_pause[0] = 0; observe_enable[0] = 1; source_usb[0] = 0;
+                attach(0,115); ticks(350); count_is(0,1);
+                disconnect(0); attach(0,115); ticks(320); count_is(0,2);
+            end
+        end
+
+        // A transient invalid report during initial qualification must not
+        // erase the identity consumed by an explicit control either.
+        for (i=0;i<2;i=i+1) begin
+            fresh(); attach(0,115); ticks(100);
+            snapshot_valid[0] = 0; reporting[0] = 0; ticks(40);
+            explicit_control(0,i != 0);
+            attach(0,115); ticks(350); count_is(0,0);
+            attach(0,19); ticks(320); count_is(0,1);
+        end
 
         // A manual test owns the session even when auto was disabled initially.
         fresh(); enable[0] = 0; attach(0,115); ticks(100);
