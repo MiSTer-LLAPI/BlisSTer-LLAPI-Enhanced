@@ -56,6 +56,12 @@ Em LLAPI, **LLAPI adapter** distingue **BlisSTer 2P** de **GPA Advanced 1P**.
 O GPA com level shifter usa apenas P1 e, nos drivers Enhanced, força o ACK
 Extended. A escolha do adaptador é independente da versão do driver.
 
+Para um adaptador SNAC clássico com uma única porta física, escolhe **Classic
+1P**. Esta opção também distingue os adaptadores NES/SNES de uma porta dos
+adaptadores dual: mantém a ligação P1, desativa o clock e os relatórios nativos
+de P2 e sombreia esse painel. Num adaptador dual, ter apenas um comando ligado
+não transforma a segunda porta numa porta inexistente.
+
 Quando o adaptador/protocolo selecionado só disponibiliza P1, o painel P2 fica
 sombreado, identificado como indisponível e sem botões, medições ou testes
 ativos. Isto também se aplica aos protocolos SNAC de uma porta. O OSD desativa

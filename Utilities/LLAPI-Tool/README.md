@@ -58,6 +58,11 @@ In LLAPI mode, **LLAPI adapter** selects **BlisSTer 2P** or **GPA Advanced 1P**.
 The GPA level-shifter connection uses P1 and forces Extended ACK for Enhanced;
 the driver revision remains a separate choice. See the [adapter/port table](docs/ADAPTERS.md).
 
+For a classic SNAC adapter with one physical port, choose **Classic 1P** in
+SNAC controls. This also distinguishes single-port NES/SNES wiring from a
+compatible dual adapter. It limits native polling to P1 and shades P2; the
+absence of a pad in a dual adapter does not change its port capacity.
+
 A physical slot unavailable in the selected configuration is shaded and labelled
 on the main screen. It shows no stale controls or measurements, and its autofire,
 calibration and motor actions are disabled. The same behavior follows the native
