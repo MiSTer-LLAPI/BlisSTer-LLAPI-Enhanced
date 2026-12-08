@@ -106,6 +106,16 @@ def menu_pages(conf, status, disabled_mask=0):
     return pages
 
 
+def sample_disabled_mask(status, firmware_wait_reset=False):
+    """Match the top's source masks and the documented helper sample state."""
+    usb = (status >> 72) & 3
+    native_mode = bool((status >> 90) & 1)
+    snac = (~usb & 3) if native_mode else 0
+    firmware = 0b1001 if firmware_wait_reset else 0b1111
+    return (firmware | ((usb | snac) << 4)
+            | (int(not native_mode) << 6) | (snac << 7))
+
+
 def rotated_title(title, font):
     columns, zeros = [], 0
     for char in title:
@@ -187,6 +197,7 @@ def main():
     parser.add_argument("--llapi-second", action="store_true", help="Use the two-LLAPI example instead of mixed USB")
     parser.add_argument("--v13", action="store_true", help="Show experimental 1.3 selected on Port 1")
     parser.add_argument("--firmware", action="store_true", help="Show firmware mode with a WAIT_RESET helper sample")
+    parser.add_argument("--snac", action="store_true", help="Show a SNES/classic native selection on Port 1 and generic USB on Port 2")
     args = parser.parse_args()
     source_path = CORE / "LLAPITest.sv"
     source = source_path.read_text()
@@ -209,8 +220,10 @@ def main():
         status |= 1 << 80
     if args.firmware:
         status |= 1 << 82
-    disabled_mask = 0b1001 if args.firmware else 0b1111
-    disabled_mask |= ((status >> 72) & 3) << 4
+    if args.snac:
+        status |= (1 << 90) | (1 << 91) | (1 << 73)
+        status &= ~((1 << 72) | (3 << 95) | (1 << 97))
+    disabled_mask = sample_disabled_mask(status, args.firmware)
     pages = menu_pages(conf, status, disabled_mask)
     background = Image.open(args.background).convert("RGB")
     if background.size != (640, 480):
@@ -226,7 +239,7 @@ def main():
     for name, page, selected in (("main", 0, 10), ("rumble", 5, 0),
                                 ("port1", 1, 1), ("port2", 2, 1),
                                 ("autofire", 3, 0), ("analog", 4, 1),
-                                ("firmware", 6, 4)):
+                                ("firmware", 6, 4), ("snac", 7, 0)):
         bitmap = osd_bitmap(pages[page], selected, font, main=page == 0)
         rendered = composite(background, bitmap)
         metadata = PngImagePlugin.PngInfo()
