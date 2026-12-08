@@ -7,7 +7,11 @@ module llapi_test_video (
     input wire clk,
     input wire reset,
     input wire [1:0] enabled,
-    input wire [1:0] source_usb,
+    input wire [1:0] source_usb, source_snac,
+    input wire [1:0][6:0] snac_art_id,
+    input wire [1:0] snac_presence_known, snac_supported_ports,
+    input wire snac_configuration_ok,
+    input wire [1:0][63:0] snac_native_report,
     input wire [1:0] usb_osd_paused,
     input wire [1:0] usb_motors,
     input wire [1:0][1:0] firmware_map,
@@ -124,6 +128,10 @@ module llapi_test_video (
     // Capture one coherent display frame. The transport remains live throughout.
     reg [1:0] s_enabled = 0, s_valid = 0, s_report_seen = 0;
     reg [1:0] s_source_usb = 0, s_usb_osd_paused = 0, s_id_legacy = 0, s_mapping_known = 0;
+    reg [1:0] s_source_snac=0, s_snac_presence=0, s_snac_supported=0;
+    reg s_snac_configuration_ok=0;
+    reg [1:0][6:0] s_snac_art_id=0;
+    reg [1:0][63:0] s_snac_native=0;
     reg [1:0][1:0] s_firmware_map = 0;
     reg [1:0] s_usb_motors = 0;
     reg [1:0][191:0] s_cable_name = 0;
@@ -188,6 +196,8 @@ module llapi_test_video (
         if (reset) begin
             s_enabled <= 0; s_valid <= 0; s_report_seen <= 0;
             s_source_usb <= 0; s_usb_osd_paused <= 0; s_id_legacy <= 0; s_mapping_known <= 0;
+            s_source_snac<=0; s_snac_presence<=0; s_snac_supported<=0;
+            s_snac_configuration_ok<=0; s_snac_art_id<=0; s_snac_native<=0;
             s_firmware_map <= 0; s_usb_motors <= 0; s_cable_name <= 0; s_button_labels <= 0; s_axis_labels <= 0;
             s_interval_valid <= 0; s_fault_seen <= 0; s_modes_valid <= 0;
             s_type <= 0; s_modes <= 0; s_name <= 0; s_profile <= 0;
@@ -217,6 +227,9 @@ module llapi_test_video (
             if (!pixel_phase && hcount == 0 && vcount == 0) begin
                 s_enabled <= enabled; s_valid <= valid; s_report_seen <= report_seen;
                 s_source_usb <= source_usb; s_usb_osd_paused <= usb_osd_paused;
+                s_source_snac<=source_snac; s_snac_presence<=snac_presence_known;
+                s_snac_supported<=snac_supported_ports; s_snac_configuration_ok<=snac_configuration_ok;
+                s_snac_art_id<=snac_art_id; s_snac_native<=snac_native_report;
                 s_firmware_map <= firmware_map; s_usb_motors <= usb_motors; s_id_legacy <= id_legacy;
                 s_mapping_known <= mapping_known; s_cable_name <= cable_name;
                 s_button_labels <= button_labels; s_axis_labels <= axis_labels;
@@ -305,6 +318,45 @@ module llapi_test_video (
         if (column < 0 || column >= length) text_char = " ";
         else text_char = value[(length-1-column)*8 +: 8];
     endfunction
+    // Original 7x7 block lettering for the wordmark only. Two-column stems,
+    // broad chrome faces and clipped outer corners survive the small header.
+    // Constant character/row cases use the existing two-phase pixel pipeline.
+    function automatic [7:0] title_pixels(input [7:0] value, input [2:0] line);
+        reg [48:0] face;
+        begin
+            case (value)
+                "C": face = {7'b0111111,7'b1111111,7'b1100000,7'b1100000,
+                             7'b1100000,7'b1111111,7'b0111111};
+                "O": face = {7'b0111110,7'b1111111,7'b1100011,7'b1100011,
+                             7'b1100011,7'b1111111,7'b0111110};
+                "N": face = {7'b1100011,7'b1110011,7'b1111011,7'b1101111,
+                             7'b1100111,7'b1100011,7'b1100011};
+                "T": face = {7'b1111111,7'b1111111,7'b0011100,7'b0011100,
+                             7'b0011100,7'b0011100,7'b0011100};
+                "R": face = {7'b1111110,7'b1111111,7'b1100011,7'b1111110,
+                             7'b1111100,7'b1101110,7'b1100111};
+                "L": face = {7'b1100000,7'b1100000,7'b1100000,7'b1100000,
+                             7'b1100000,7'b1111111,7'b1111111};
+                "E": face = {7'b1111111,7'b1111111,7'b1100000,7'b1111110,
+                             7'b1100000,7'b1111111,7'b1111111};
+                "A": face = {7'b0111110,7'b1111111,7'b1100011,7'b1111111,
+                             7'b1111111,7'b1100011,7'b1100011};
+                "B": face = {7'b1111110,7'b1111111,7'b1100011,7'b1111110,
+                             7'b1100011,7'b1111111,7'b1111110};
+                default: face = 49'd0;
+            endcase
+            case (line)
+                0: title_pixels = {face[48:42],1'b0};
+                1: title_pixels = {face[41:35],1'b0};
+                2: title_pixels = {face[34:28],1'b0};
+                3: title_pixels = {face[27:21],1'b0};
+                4: title_pixels = {face[20:14],1'b0};
+                5: title_pixels = {face[13:7],1'b0};
+                6: title_pixels = {face[6:0],1'b0};
+                default: title_pixels = 8'd0;
+            endcase
+        end
+    endfunction
     // Decode the stable frame snapshot once, before the visible controller area.
     // No semantic label comparison sits in the pixel combinational path.
     wire [1:0][31:0] diagram_controls, diagram_present;
@@ -315,6 +367,7 @@ module llapi_test_video (
         llapi_diagram_state state (
             .clk(clk), .reset(reset), .start(frame_start),
             .valid(s_valid[diagram_port]), .source_usb(s_source_usb[diagram_port]),
+            .source_snac(s_source_snac[diagram_port]),
             .effective_profile(s_effective_profile[diagram_port]), .layout_kind(s_layout[diagram_port]),
             .buttons(s_buttons[diagram_port]), .button_labels(s_button_labels[diagram_port]),
             .axis_labels(s_axis_labels[diagram_port]), .adjusted_analog(s_adjusted[diagram_port]),
@@ -349,6 +402,7 @@ module llapi_test_video (
     wire [767:0] view_button_labels = hcount >= 320 ? s_button_labels[1] : s_button_labels[0];
     wire [287:0] view_axis_labels = hcount >= 320 ? s_axis_labels[1] : s_axis_labels[0];
     wire [1:0] view_firmware_map = hcount >= 320 ? s_firmware_map[1] : s_firmware_map[0];
+    wire [63:0] view_snac_native = hcount >= 320 ? s_snac_native[1] : s_snac_native[0];
     wire view_source_usb = hcount >= 320 ? s_source_usb[1] : s_source_usb[0];
     wire view_mapping_known = hcount >= 320 ? s_mapping_known[1] : s_mapping_known[0];
     wire [5:0] view_effective_profile = hcount >= 320 ? s_effective_profile[1] : s_effective_profile[0];
@@ -357,13 +411,14 @@ module llapi_test_video (
     wire [63:0] view_axes = hcount >= 320 ? diagram_axes[1] : diagram_axes[0];
     wire [7:0] view_axes_present = hcount >= 320 ? diagram_axes_present[1] : diagram_axes_present[0];
     // Identity chooses a distinct body. Map availability only gates highlights.
-    wire [1:0][6:0] art_id;
+    wire [1:0][6:0] art_id, llapi_art_id;
     genvar art_port;
     generate for (art_port=0; art_port<2; art_port=art_port+1) begin: artwork_identity
+        assign art_id[art_port] = s_source_snac[art_port] ? s_snac_art_id[art_port] : llapi_art_id[art_port];
         llapi_controller_art_select choose (
             .source_usb(s_source_usb[art_port]), .id_legacy(s_id_legacy[art_port]),
             .manual_selected(s_manual[art_port]), .controller_type(s_type[art_port]),
-            .effective_profile(s_effective_profile[art_port]), .art_id(art_id[art_port])
+            .effective_profile(s_effective_profile[art_port]), .art_id(llapi_art_id[art_port])
         );
     end endgenerate
     wire [6:0] view_art_id = hcount >= 320 ? art_id[1] : art_id[0];
@@ -386,10 +441,14 @@ module llapi_test_video (
 
     reg [7:0] character;
     reg [23:0] foreground, background;
-    reg [2:0] font_row;
+    reg [2:0] font_row, font_x;
+    reg title_font;
+    reg [10:0] header_x, header_diagonal;
+    reg [2:0] header_slant;
     integer player, column, row, x, y, j, metric, index, bit_index, axis_index;
     integer footer_column;
     reg [7:0] axis_value, adjusted_value, minimum_value, maximum_value;
+    reg axis_unavailable;
     reg [639:0] label;
     integer label_length;
     reg [31:0] hex_value;
@@ -403,10 +462,14 @@ module llapi_test_video (
         row = vcount >> 3;
         footer_column = (hcount >> 3)-2;
         font_row = vcount[2:0];
+        font_x = hcount[2:0];
+        title_font = 1'b0;
+        header_x = 0; header_slant = 0;
+        header_diagonal = {1'b0,hcount} + {6'd0,vcount[4:0]};
         character = " "; foreground = C_TEXT; background = C_BG;
         label = 0; label_length = 0; metric = -1; index = 0; j = 0;
         bit_index = 0; axis_index = 0; axis_value = 0;
-        adjusted_value = 0; minimum_value = 0; maximum_value = 0;
+        adjusted_value = 0; minimum_value = 0; maximum_value = 0; axis_unavailable=0;
         hex_value = 0;
 
         if (vcount >= 40 && vcount < 424 && x >= 0 && x < 304) begin
@@ -414,12 +477,71 @@ module llapi_test_video (
             if (x == 0 || x == 303 || vcount == 40 || vcount == 423)
                 background = C_EDGE;
         end
-        if (vcount >= 8 && vcount < 24) begin
-            font_row = (vcount-8) >> 1;
-            character = text_char("CONTROLLER LAB",14, (hcount>>3)-2);
-            foreground = C_CYAN;
-            if (hcount >= 304)
-                character = text_char("ULTIMATEMISTER  /  CONTROLLER LAB",33, (hcount>>3)-38);
+        if (vcount < 31) begin
+            // Static copper/chrome wordmark. Dedicated block glyphs in the
+            // existing pipeline: 4x horizontal, 3x vertical, one-pixel slant
+            // per glyph row. Only shifts, small constant cases and adders;
+            // no extra font ROM, pixel clock, animation state or DSPs.
+            background = 24'h0C1320;
+            if (vcount < 3) background = 24'h131D2D;
+            if (vcount >= 4 && vcount < 25) begin
+                case (vcount)
+                    4,5,6:    font_row = 0;
+                    7,8,9:    font_row = 1;
+                    10,11,12: font_row = 2;
+                    13,14,15: font_row = 3;
+                    16,17,18: font_row = 4;
+                    19,20,21: font_row = 5;
+                    default:  font_row = 6;
+                endcase
+                header_slant = 3'd6 - font_row;
+                header_x = {1'b0,hcount} - 11'd16 - {8'd0,header_slant};
+                if (header_x < 448) begin
+                    character = text_char("CONTROLLER LAB",14,header_x[8:5]);
+                    font_x = header_x[4:2];
+                    title_font = 1'b1;
+                end
+                case (vcount)
+                    4:        foreground = 24'hECFCFF;
+                    5,6:      foreground = 24'hB4F1F7;
+                    7:        foreground = 24'h84E5EB;
+                    8,9,10:   foreground = C_CYAN;
+                    11:       foreground = 24'h3495B2;
+                    12:       foreground = 24'h24506F;
+                    13:       foreground = 24'h20334E;
+                    14:       foreground = 24'hFFF0FA;
+                    15:       foreground = 24'hFFC4E4;
+                    16,17:    foreground = 24'hEB8AC4;
+                    18,19:    foreground = 24'hC95A9E;
+                    20,21:    foreground = 24'h943D7D;
+                    22,23:    foreground = 24'h65345F;
+                    default:  foreground = 24'hB16F9A;
+                endcase
+            end
+            // Three understated italic accents separate the wordmark from
+            // the small author signature; the title itself appears once.
+            if (vcount >= 5 && vcount < 24 && hcount >= 468 && hcount < 508) begin
+                if (header_diagonal >= 494 && header_diagonal < 497)
+                    background = 24'h31566D;
+                if (header_diagonal >= 501 && header_diagonal < 504)
+                    background = 24'h594466;
+                if (header_diagonal >= 508 && header_diagonal < 511)
+                    background = 24'h86516F;
+            end
+            if (hcount >= 512 && hcount < 624 && vcount >= 11 && vcount < 19) begin
+                character = text_char("ULTIMATEMISTER",14,(hcount>>3)-64);
+                font_row = vcount - 11;
+                font_x = hcount[2:0];
+                foreground = 24'hB2C6D9;
+            end
+            if (hcount >= 16 && hcount < 624) begin
+                case (vcount)
+                    27: background = 24'h263C50;
+                    28: background = hcount < 320 ? 24'h46758A : 24'h855474;
+                    29: background = 24'h263141;
+                    default: ;
+                endcase
+            end
         end else if (row == 4) begin
             character = text_char("SYNC",4,(hcount>>3)-2);
             if ((hcount>>3)>=7) begin
@@ -433,7 +555,7 @@ module llapi_test_video (
             if ((hcount>>3)>=27)
                 character=text_char(s_osd_suspends?"OSD: SUSPEND":"OSD: LIVE   ",12,(hcount>>3)-27);
             if ((hcount>>3)>=47)
-                character=text_char("LLAPI / MISTER USB",18,(hcount>>3)-47);
+                character=text_char("LLAPI / SNAC / USB",18,(hcount>>3)-47);
             foreground = C_DIM;
         end else if (x >= 0 && x < 304) begin
             case (row)
@@ -452,11 +574,17 @@ module llapi_test_video (
                         if (s_switch[player] && !s_source_usb[player])
                             character = text_char("SWITCH PENDING",14,column-20);
                         else if (s_firmware_hold) character = text_char("FIRMWARE PAUSE",14,column-20);
+                        else if (s_source_snac[player] && !s_snac_configuration_ok)
+                            character = text_char("ADAPTER ERROR",13,column-20);
+                        else if (s_source_snac[player] && !s_snac_supported[player])
+                            character = text_char("PORT NOT WIRED",14,column-20);
                         else if (!s_enabled[player]) character = text_char("DISABLED",8,column-20);
                         else if (s_source_usb[player] && s_usb_osd_paused[player])
                             character = text_char("SUSPEND (OSD)",13,column-20);
                         else if (s_source_usb[player] && s_valid[player])
                             character = text_char("STATE OBSERVED",14,column-20);
+                        else if (s_source_snac[player] && s_valid[player])
+                            character = text_char("VALID SAMPLES",13,column-20);
                         else if (s_valid[player]) character = text_char("LIVE REPORTS",12,column-20);
                         else if (s_report_seen[player]) character = text_char("NO VALID REPORT",15,column-20);
                         else character = text_char("WAITING",7,column-20);
@@ -466,7 +594,11 @@ module llapi_test_video (
                 9: begin
                     if (s_source_usb[player])
                         character = text_char("DEVICE ID NOT EXPOSED BY MAIN",29,column-1);
-                    else begin
+                    else if (s_source_snac[player]) begin
+                        character = text_char("NATIVE ID: 0X00 / PROTOCOL",26,column-1);
+                        if(column==14) character=view_type==0?"-":hex_char(view_type[7:4]);
+                        if(column==15) character=view_type==0?"-":hex_char(view_type[3:0]);
+                    end else begin
                         character = text_char("ID: 0X00   MODES: 0X00",22,column-1);
                         if (column == 7) character = hex_char(view_type[7:4]);
                         if (column == 8) character = hex_char(view_type[3:0]);
@@ -477,11 +609,11 @@ module llapi_test_video (
                     foreground = C_DIM;
                 end
                 10: begin
-                    character=text_char(s_manual[player]?"GUIDE MANUAL ":"GUIDE AUTO   ",13,column-1);
+                    character=text_char(s_source_snac[player]?"SELECTED     ":s_manual[player]?"GUIDE MANUAL ":"GUIDE AUTO   ",13,column-1);
                     if(column>=14 && column<30) character=view_guide[(29-column)*8 +: 8];
-                    if(column==31) character=s_source_usb[player]?"U":(s_legacy[player]?"L":(s_immediate[player]?"I":"F"));
+                    if(column==31) character=s_source_snac[player]?"S":s_source_usb[player]?"U":(s_legacy[player]?"L":(s_immediate[player]?"I":"F"));
                     if(column==32) character="/";
-                    if(column==33) character=s_source_usb[player]||s_legacy[player]?"-":(s_extended[player]?"E":"S");
+                    if(column==33) character=s_source_usb[player]||s_source_snac[player]||s_legacy[player]?"-":(s_extended[player]?"E":"S");
                     foreground=C_DIM;
                 end
                 20: begin
@@ -491,6 +623,7 @@ module llapi_test_video (
                 end
                 21: begin
                     if(s_source_usb[player]) character=text_char("USB HPS MAPPED / NO HID ID",26,column-1);
+                    else if(s_source_snac[player]) character=text_char("SNAC / NORMALIZED BUTTONS",25,column-1);
                     else begin
                         character=text_char("BLISSTER / MAP FW? / RAW",24,column-1);
                         if(column==18) character=view_firmware_map==1?"3":view_firmware_map==2?"4":"?";
@@ -501,7 +634,7 @@ module llapi_test_video (
                     foreground=s_mapping_known[player]?C_CYAN:C_DIM;
                 end
                 22: begin
-                    character = text_char(s_source_usb[player]?"HPS BIT 0X":"BUTTONS 0X",10,column-1);
+                    character = text_char(s_source_snac[player]?"NORM BIT0X":s_source_usb[player]?"HPS BIT 0X":"BUTTONS 0X",10,column-1);
                     if (column >= 11 && column < 19)
                         character = hex_char(view_buttons[(18-column)*4 +: 4]);
                     if (column >= 22) character = text_char("0-31 BELOW",10,column-22);
@@ -546,6 +679,8 @@ module llapi_test_video (
                         adjusted_value = view_adjusted[axis_index*8 +: 8];
                         minimum_value = view_minimum[axis_index*8 +: 8];
                         maximum_value = view_maximum[axis_index*8 +: 8];
+                        axis_unavailable=(s_source_usb[player] && axis_index==8) ||
+                            (s_source_snac[player] && view_axis_labels[axis_index*32 +:32]=="----");
                         if (!row[0]) begin
                             if (index < 4) character = view_axis_labels[axis_index*32+(3-index)*8 +: 8];
                             if (index == 4) character = hex_char(axis_value[7:4]);
@@ -553,7 +688,7 @@ module llapi_test_video (
                             if (index == 6) character = ">";
                             if (index == 7) character = hex_char(adjusted_value[7:4]);
                             if (index == 8) character = hex_char(adjusted_value[3:0]);
-                            if(s_source_usb[player] && axis_index==8 && index>=4 && index<=8) character="-";
+                            if(axis_unavailable && index>=4 && index<=8) character="-";
                             foreground = s_valid[player] ? C_TEXT : C_DIM;
                         end else begin
                             if(index==0) character=s_range_valid[player]?hex_char(minimum_value[7:4]):"-";
@@ -562,8 +697,8 @@ module llapi_test_video (
                             if(index==3) character=s_range_valid[player]?hex_char(maximum_value[7:4]):"-";
                             if(index==4) character=s_range_valid[player]?hex_char(maximum_value[3:0]):"-";
                             foreground=C_DIM;
-                            if(s_source_usb[player] && axis_index==8 && index<5) character="-";
-                            if((vcount&7)<3 && index>=6 && index<10 && !(s_source_usb[player] && axis_index==8)) begin
+                            if(axis_unavailable && index<5) character="-";
+                            if((vcount&7)<3 && index>=6 && index<10 && !axis_unavailable) begin
                                 // Raw min/max plus a 32-pixel displayed-value bar.
                                 background=C_EDGE;
                                 if ((((index-6)*8)+(x&7))*8 < adjusted_value)
@@ -572,7 +707,7 @@ module llapi_test_video (
                         end
                     end
                 end
-                35: begin label = s_source_usb[player]?"STATE CHANGES":"REPORTS      "; label_length=13; metric=3; end
+                35: begin label = s_source_usb[player]?"STATE CHANGES":s_source_snac[player]?"SAMPLES      ":"REPORTS      "; label_length=13; metric=3; end
                 36: begin label = s_source_usb[player]?"CHANGE GAP US":"INTERVAL US  "; label_length=13; metric=1; end
                 37: begin label = "MAX GAP US"; label_length=10; metric=2; end
                 38: begin label = s_source_usb[player]?"CHANGE AGE US":"AGE US       "; label_length=13; metric=0; end
@@ -587,7 +722,7 @@ module llapi_test_video (
                         else case(view_last_fault)
                             1: character = text_char("TIMEOUT",7,column-7);
                             2: character = text_char("REJECTED REPORT",15,column-7);
-                            3: character = text_char("RECEIVE WATCHDOG",16,column-7);
+                            3: character = text_char(s_source_snac[player]?"UNSUPPORTED ID  ":"RECEIVE WATCHDOG",16,column-7);
                             default: character = text_char("UNKNOWN",7,column-7);
                         endcase
                     end
@@ -596,6 +731,8 @@ module llapi_test_video (
                 end
                 41: begin
                     if(s_source_usb[player]) character=text_char("PRESENCE / HOTPLUG: UNKNOWN",27,column-1);
+                    else if(s_source_snac[player]) character=text_char(s_snac_presence[player]?
+                        "NATIVE RESPONSE CONFIRMED  ":"PHYSICAL PRESENCE UNKNOWN  ",26,column-1);
                     else begin label = "TYPE CHANGES"; label_length=12; metric=8; end
                 end
                 42: begin
@@ -606,6 +743,13 @@ module llapi_test_video (
                     if(column>=29 && column<37) character=hex_char(metrics[player*METRICS+7][(36-column)*4 +: 4]);
                     foreground=C_DIM;
                     if(s_source_usb[player]) character=text_char("DEFINE BUTTONS IN MISTER MAIN",29,column-1);
+                    else if(s_source_snac[player]) begin
+                        character=text_char("NATIVE ",7,column-1);
+                        if(column>=8 && column<24) begin
+                            index=column-8;
+                            character=hex_char(view_snac_native[(index>>1)*8+(index[0]?0:4) +: 4]);
+                        end
+                    end
                 end
                 43: begin
                     character = text_char("AUTOFIRE",8,column-1);
@@ -636,7 +780,8 @@ module llapi_test_video (
                 49: begin
                     character=text_char("RUMBLE",6,column-1);
                     if (column>=10) begin
-                        if (s_rumble_stop[player]) character=text_char("STOP REQUEST",12,column-10);
+                        if (s_source_snac[player]) character=text_char("UNAVAILABLE",11,column-10);
+                        else if (s_rumble_stop[player]) character=text_char("STOP REQUEST",12,column-10);
                         else if (s_rumble_active[player]) character=text_char("TEST ACTIVE",11,column-10);
                         else if (s_rumble_busy[player]) character=text_char("COMMAND BUSY",12,column-10);
                         else if (s_firmware_hold) character=text_char("FIRMWARE PAUSE",14,column-10);
@@ -645,7 +790,8 @@ module llapi_test_video (
                     foreground = C_PINK;
                 end
                 50: begin
-                    if(s_source_usb[player]) character=text_char("USB MAIN / 250MS / LEVEL 00",27,column-1);
+                    if(s_source_snac[player]) character=text_char("INPUT READER / NO MOTOR COMMANDS",32,column-1);
+                    else if(s_source_usb[player]) character=text_char("USB MAIN / 250MS / LEVEL 00",27,column-1);
                     else if(s_legacy[player]) character=text_char("LEGACY FINITE JOLTS / OPCODE 0X1A",33,column-1);
                     else begin
                         character=text_char("RAW DURATION 00  LEVEL 00",25,column-1);
@@ -696,7 +842,7 @@ module llapi_test_video (
                 end
                 foreground = (metric==4 && s_fault_seen[player]) ? C_ORANGE : C_TEXT;
             end
-            if (s_auto_rumble_notice_active[player] && !s_source_usb[player] && !s_firmware_hold) begin
+            if (s_auto_rumble_notice_active[player] && !s_source_usb[player] && !s_source_snac[player] && !s_firmware_hold) begin
                 if (row==49 && view_auto_rumble_notice_kind!=0) begin
                     character=view_auto_rumble_notice_kind==1?
                         text_char("PSX DETECTED / RUMBLE REQUEST",29,column-1):
@@ -738,16 +884,16 @@ module llapi_test_video (
                         background=s_valid[player]&&view_buttons[bit_index]?C_CYAN:C_EDGE;
                 end
                 if(row==19 && column>=34) begin
-                    character=text_char("RAW",3,column-34); foreground=C_DIM;
+                    character=text_char(s_source_snac[player]?"NRM":"RAW",3,column-34); foreground=C_DIM;
                 end
             end
         end
         if (row == 54) begin
-            character=text_char("F12 OPTIONS / SOURCE, CABLE GUIDES, FW MAPS, CALIBRATION AND RUMBLE",67,(hcount>>3)-2);
+            character=text_char("F12 / SOURCE, SNAC, GUIDES, CALIBRATION, RUMBLE AND FIRMWARE",60,(hcount>>3)-2);
             foreground=C_CYAN;
         end
         if (row == 56) begin
-            character=text_char("LLAPI = REPORT TIMING. USB = OBSERVED CHANGES, NOT HID REPORT RATE.",67,(hcount>>3)-2);
+            character=text_char("LLAPI: REPORTS. SNAC: NATIVE SAMPLES. USB: OBSERVED STATE CHANGES.",66,(hcount>>3)-2);
             foreground=C_DIM;
         end
         if (row == 57) begin
@@ -841,7 +987,7 @@ module llapi_test_video (
         end
 
         if (row == 59) begin
-            character=text_char("CONTROLLER LAB 1.1.1 / LEGACY + JOSH / ENHANCED 1.2 / 1.3X EXP / USB",68,(hcount>>3)-2);
+            character=text_char("CONTROLLER LAB 1.1.1 / LEGACY + JOSH / 1.2 / 1.3X EXP / SNAC / USB",66,(hcount>>3)-2);
             foreground=C_DIM;
         end
     end
@@ -849,15 +995,18 @@ module llapi_test_video (
     // Two 50 MHz phases per pixel keep the text mux and glyph lookup separated.
     reg [7:0] glyph_character = 0;
     reg [2:0] glyph_row = 0, glyph_x = 0;
+    reg glyph_title = 0;
     reg [23:0] glyph_foreground = 0, glyph_background = 0;
     reg glyph_hsync = 1, glyph_vsync = 1, glyph_de = 0;
-    wire [7:0] glyph_pixels;
-    llapi_test_font font (.character(glyph_character), .row(glyph_row), .pixels(glyph_pixels));
+    wire [7:0] text_pixels;
+    wire [7:0] glyph_pixels = glyph_title ? title_pixels(glyph_character,glyph_row) : text_pixels;
+    llapi_test_font font (.character(glyph_character), .row(glyph_row), .pixels(text_pixels));
     always @(posedge clk) begin
         if (!pixel_phase) begin
             glyph_character <= character;
             glyph_row <= font_row;
-            glyph_x <= hcount[2:0];
+            glyph_x <= font_x;
+            glyph_title <= title_font;
             glyph_foreground <= foreground;
             glyph_background <= background;
             glyph_hsync <= !(hcount >= 656 && hcount < 752);

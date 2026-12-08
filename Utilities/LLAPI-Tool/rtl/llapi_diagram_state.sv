@@ -4,7 +4,7 @@
 // The caller holds a coherent frame snapshot while busy. One label is decoded
 // per clock, outside the pixel path; the result is ready before the diagram.
 module llapi_diagram_state (
-    input wire clk, reset, start, valid, source_usb,
+    input wire clk, reset, start, valid, source_usb, source_snac,
     input wire [5:0] effective_profile,
     input wire [3:0] layout_kind,
     input wire [31:0] buttons,
@@ -24,7 +24,7 @@ module llapi_diagram_state (
     reg [4:0] index = 0;
     wire [23:0] button_label = button_labels[index*24 +: 24];
     wire [31:0] axis_label = index < 9 ? axis_labels[index*32 +: 32] : 32'd0;
-    wire [5:0] slot = button_slot(button_label, index, effective_profile, layout_kind, source_usb);
+    wire [5:0] slot = button_slot(button_label, index, effective_profile, layout_kind, source_usb, source_snac);
     wire [3:0] axis_slot = axis_position(axis_label);
 
     function automatic [5:0] button_slot(
@@ -32,7 +32,7 @@ module llapi_diagram_state (
         input [4:0] raw_index,
         input [5:0] profile,
         input [3:0] layout,
-        input usb
+        input usb, snac
     );
         reg sega_order, named;
         begin
@@ -41,7 +41,9 @@ module llapi_diagram_state (
             button_slot = 63;
             named = !(label[23:16]=="B" && label[15:8]>="0" && label[15:8]<="3" &&
                       label[7:0]>="0" && label[7:0]<="9");
-            if (usb) begin
+            if (snac) begin
+                if (label!="---") button_slot={1'b0,raw_index};
+            end else if (usb) begin
                 // Main's J1 logical contract is independent of the USB guide.
                 if (raw_index<16) button_slot={1'b0,raw_index};
             end else if (raw_index>=24 && raw_index<28)
