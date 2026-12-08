@@ -1,8 +1,8 @@
-name: LLAPI Tool core
+name: Controller Lab core
 
 on:
   push:
-    branches: [main, feature/llapi-test-core, llapi-tool, feature/llapi-13-experimental, llapi-13-experimental]
+    branches: [main, feature/llapi-test-core, llapi-tool, feature/llapi-13-experimental, llapi-13-experimental, controller-lab]
     paths: ['Utilities/LLAPI-Tool/**', 'rtl/**', 'tests/**', '.github/workflows/llapi-test.yml']
   pull_request:
     paths: ['Utilities/LLAPI-Tool/**', 'rtl/**', 'tests/**', '.github/workflows/llapi-test.yml']
