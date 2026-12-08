@@ -181,7 +181,7 @@ def composite(background, bitmap, color=4):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--background", type=Path,
-                        default=CORE / "docs/controller-lab-1.1-simulation.png")
+                        default=CORE / "docs/controller-lab-1.1.1-simulation.png")
     parser.add_argument("--output", type=Path, default=CORE / "docs")
     parser.add_argument("--defaults", action="store_true", help="Use power-on status instead of video_tb sample")
     parser.add_argument("--llapi-second", action="store_true", help="Use the two-LLAPI example instead of mixed USB")
