@@ -76,6 +76,7 @@ jobs:
               "github_run_id": os.environ["GITHUB_RUN_ID"],
               "github_run_attempt": os.environ["GITHUB_RUN_ATTEMPT"],
               "build_image": os.environ["BUILD_IMAGE"],
+              "diagnostic_timeout_seconds": {"decoder": 180, "video": 600, "kill_after": 15},
               "source_clean": not git(source, "status", "--porcelain"),
               "template_clean": not git(template, "status", "--porcelain"),
               "workflow_clean": not git(launcher, "status", "--porcelain"),
@@ -235,7 +236,8 @@ jobs:
               "This is not the full system SDC or an interface timing model.\n"
               "No fit, STA, bitstream, firmware update, or release qualification is performed.\n"
               "Video runs only if decoder Analysis & Synthesis returns success.\n"
-              "Each quartus_map has timeout 180 s and forced termination after another 15 s.\n"
+              "Decoder quartus_map has timeout 180 s; video quartus_map has timeout 600 s.\n"
+              "Both have forced termination after another 15 s.\n"
               "Process samples contain elapsed/cumulative CPU, RSS/VSZ in KiB, state and wait channel.\n"
           )
           projects = {
@@ -373,11 +375,16 @@ jobs:
             ulimit -a
           } > runtime-summary.txt
           project=$(cat project.txt)
-          case "$project" in diagram_context_probe|video_context_probe) ;; *) exit 125 ;; esac
+          case "$project" in
+            diagram_context_probe) map_timeout=180 ;;
+            video_context_probe) map_timeout=600 ;;
+            *) exit 125 ;;
+          esac
+          printf '%s\n' "$map_timeout" > quartus-map.timeout-seconds.txt
           printf 'RUNNING\n' > probe.status
           sample
           date -u '+%Y-%m-%dT%H:%M:%SZ' > quartus-map-started-utc.txt
-          timeout --kill-after=15s 180s quartus_map \
+          timeout --kill-after=15s "${map_timeout}s" quartus_map \
             --read_settings_files=on --write_settings_files=off \
             "$project" -c "$project" > quartus-map.log 2>&1 &
           map_pid=$!
@@ -435,7 +442,7 @@ jobs:
           printf '%s\n' "${statuses[1]}" > artifacts/context-probes/decoder/tee.exit
           if [[ "${statuses[0]}" -ne 0 ]]; then exit "${statuses[0]}"; fi
           exit "${statuses[1]}"
-      - name: Complete video context with verified MIF initialization (180 seconds)
+      - name: Complete video context with verified MIF initialization (600 seconds)
         if: ${{ success() }}
         shell: bash
         run: |
