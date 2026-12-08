@@ -1,4 +1,4 @@
-# Standard MiSTer USB/HPS input contract
+# Controller Lab 1.1: generic MiSTer USB/HPS input contract
 
 This path observes the two player slots supplied by the existing MiSTer Main
 and `hps_io`. It requires no change to Main or the system HDL. It also covers
@@ -30,6 +30,29 @@ The helper shifts the four signed stick bytes to center 128; it preserves all
 axis order is LX, LY, LT, RX, RY, RT, paddle, spinner delta, neutral hat `08`.
 The last byte is a placeholder, not a received HID hat.
 
+## Generic controller diagram
+
+The USB input path always presents `USB / GENERIC INPUT` and `USB GENERIC PAD`.
+Previously saved brand-specific guide selections do not change this display.
+The physical controller is configured through Main's **Define joystick buttons**
+using this core's logical contract:
+
+| Bits | Displayed role |
+| --- | --- |
+| 0–3 | Right, Left, Down, Up |
+| 4–7 | South, East, West, North |
+| 8–9 | L1, R1 |
+| 10–11 | Select, Start |
+| 12–13 | L3, R3 |
+| 14–15 | L2, R2 |
+| 16–31 | Independent numbered RAW bits |
+
+The generic dual-stick drawing responds to these roles, including stick clicks
+and trigger values. All 32 bits remain visible in the drawing's lamp bank and
+the labelled grid. The analog display follows the normalized order above.
+A displayed logical role does not prove that the physical controller has that
+control. The LLAPI firmware-map selector does not alter USB logical labels.
+
 ## State and measurements
 
 `state_valid` means that the helper has sampled the enabled HPS register slot.
@@ -52,8 +75,9 @@ Standard `hps_io` provides no device name, VID/PID, connection flag, per-device
 capability flags, or input timestamp. The helper keeps `identity_known` and
 `presence_known` false. Main knows Linux device identity internally, but does
 not send it through these joystick signals. `TIMESTAMP` is the Unix clock and
-cannot be used as a controller-report timestamp. Manual display guides and
-the core's `J1` assignment contract therefore remain explicit user choices.
+cannot be used as a controller-report timestamp. Controller Lab 1.1 always
+uses a generic USB pad; it does not select or infer a USB brand/model profile.
+The user still configures the core's `J1` assignments in Main.
 
 Main neutralizes digital input and analog triggers while the OSD is visible.
 The core's LLAPI Continue policy cannot override this USB/HPS input behavior.
@@ -64,6 +88,10 @@ center the sticks before opening the OSD. Calibration survives opening and
 closing the OSD; no paused input is counted as a new controller change.
 
 ## Rumble
+
+Automatic profile following and the PSX/N64 detection-triggered rumble test
+apply only to LLAPI. USB has no identity or plug event through this ABI, so it
+never starts that automatic test. Its rumble test remains an explicit action.
 
 `llapi_usb_rumble_test` captures the selected large/small magnitudes on an
 explicit Test edge. It exposes the request for at most 250 ms of core time.

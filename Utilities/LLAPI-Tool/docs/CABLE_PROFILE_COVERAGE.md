@@ -1,6 +1,6 @@
 # Cabos, perfis e limites de interpretação
 
-Este catálogo descreve o que o LLAPI Tool consegue **identificar, apresentar e
+Este catálogo descreve o que o Controller Lab 1.1 consegue **identificar, apresentar e
 rotular**. A existência de um nome, de um cabo ou de um guia visual não demonstra
 que um periférico foi ensaiado na BlisSTer. Nenhum conjunto cabo/controlador foi
 validado fisicamente neste trabalho. Os ensaios incluídos verificam a lógica de
@@ -8,8 +8,10 @@ apresentação e a separação entre fontes de dados em simulação.
 
 A tabela de identidades mantém 85 entradas de enumeração, incluindo os estados
 sem deteção, os valores ambíguos e variantes com apresentação apenas RAW. O menu
-tem Auto e 63 guias explícitos: RAW, 55 famílias LLAPI e sete famílias USB
-manuais. As fontes cobrem os 40 ficheiros de layout existentes no commit
+LLAPI tem Auto, RAW e 55 famílias LLAPI. **USB usa sempre o painel genérico**,
+com direções, South/East/West/North, Select/Start, L/R, cliques e gatilhos lógicos;
+não existe um seletor USB por marca ou modelo. As fontes cobrem os 40 ficheiros
+de layout existentes no commit
 DeviceBuddy consultado. Isto constitui cobertura de catálogo; os mapas de bits
 continuam parciais nos casos descritos abaixo.
 
@@ -24,13 +26,20 @@ DeviceBuddy.
 
 | Escolha | O que altera | O que não estabelece |
 |---|---|---|
-| Transporte Legacy / Enhanced | Driver que comunica pela porta LLAPI | Versão de firmware do adaptador ou disposição dos botões |
+| Transporte Legacy / Enhanced 1.2 / Enhanced 1.3X | Driver que comunica pela porta LLAPI | Versão de firmware do adaptador ou disposição dos botões |
 | Namespace de IDs Current / Legacy | Interpretação explícita das colisões históricas de IDs11/12 | Deteção automática de firmware |
 | Mapa Unknown / FW3 / FW4 | Referência usada para os nomes de botões/eixos | Firmware instalado, mapa alternativo ativo ou identidade de um dispositivo USB |
 
-**Unknown é o valor inicial do mapa.** Nesse estado, os campos do relatório
-permanecem numerados. Os quatro bits direcionais produzidos pelo driver LLAPI e
-o byte HAT mantêm os seus nomes porque esses nomes descrevem o transporte.
+**Unknown é o valor inicial do mapa.** Quando as referências FW3 e FW4 de uma
+família têm exatamente as mesmas associações documentadas de botões **e** eixos,
+o core apresenta esse mapa com a indicação `MAP COMMON`. Isto abrange, por
+exemplo, PSX/DualShock, N64 e Saturn. Não deteta a versão de firmware instalada.
+
+Se qualquer uma das associações divergir, o modo Unknown conserva os campos RAW
+e mostra um desenho ativo com os 32 bits. NES, SNES e Mega Drive são exemplos
+em que é necessário escolher a referência para obter os nomes de faces dessa
+referência. Os quatro bits direcionais produzidos pelo driver LLAPI e o byte
+HAT mantêm os seus nomes porque esses nomes descrevem o transporte.
 
 FW3 usa a folha global do fornecedor, os perfis partilhados existentes e os
 ficheiros RetroArch v3.24 ligados pela página Downloads do fornecedor. FW4 usa
@@ -40,8 +49,8 @@ prova de uma mudança geral entre versões: a seleção escolhe **a referência
 documentada**, e os casos específicos estão registados no JSON e nesta página.
 
 Os nomes pressupõem o mapa normal do adaptador. Um mapa global, alternativo ou
-personalizado pode alterar os bits. Use Unknown/RAW quando o mapa ativo não for
-conhecido. Os guias não enviam comandos de configuração e não remapeiam dados.
+personalizado pode alterar os bits. Use o guia RAW quando o mapa ativo não for
+conhecido ou não corresponder às referências documentadas. Os guias não enviam comandos de configuração e não remapeiam dados.
 
 ## Famílias oficiais de cabo
 
@@ -147,13 +156,6 @@ todas as linhas.
 | 54 | DJ HERO | — | — | — |
 | 55 | UDRAW TABLET | — | — | — |
 | 56 | ATARI DRIVING | — | — | — |
-| 57 | USB PLAYSTATION4 | USB Main | USB Main | playstation4 |
-| 58 | USB PLAYSTATION5 | USB Main | USB Main | playstation5 |
-| 59 | USB XBOX OG | USB Main | USB Main | xboxog |
-| 60 | USB XBOX 360 | USB Main | USB Main | xbox360 |
-| 61 | USB XBOX ONE | USB Main | USB Main | xboxone |
-| 62 | USB SWITCH | USB Main | USB Main | switch |
-| 63 | USB MF GAMECUBE | USB Main | USB Main | MF-gamecube |
 
 ## Diferenças e lacunas que não devem ser escondidas
 
@@ -226,12 +228,12 @@ O contrato do core é a ordem `J1` seguinte, configurada pelo utilizador em
 | 12/13 | L3 / R3 |
 | 14/15 | L2 / R2 |
 
-Os guias manuais57–63 substituem os nomes das quatro faces: PS4/PS5 usam
-Cross/Circle/Square/Triangle; XboxOG/360/One usam A/B/X/Y; Switch usa B/A/Y/X.
-O guia MF-GameCube explicita South=A, East=X, West=B, North=Y. Esta convenção
-deve ser configurada em Main; não se deduz da disposição de um relatório HID.
-Os restantes nomes continuam a designar papéis lógicos, incluindo papéis que
-podem não ter um botão físico equivalente nesse comando.
+O painel USB mantém estes nomes lógicos para todos os dispositivos. Os antigos
+sete guias USB por marca não aparecem no menu e uma seleção antiga guardada não
+altera a apresentação genérica. Os dados de referência desses guias permanecem
+no catálogo de origem para rastreabilidade; não identificam nem selecionam um
+modelo USB no Controller Lab 1.1. Os papéis podem não ter um botão físico
+equivalente em determinado comando. Os bits 16–31 permanecem numerados e ativos.
 
 Os oito valores USB normalizados são LX, LY, LT, RX, RY, RT, paddle e delta
 bruto de spinner. A posição A8 é `N/A`, pois este caminho não entrega um HAT
@@ -239,19 +241,47 @@ físico independente. A orientação/conversão numérica é definida pelo helpe
 USB do core, não pelo mapa de firmware Buddy. A escolha FW3/FW4 não altera os
 nomes USB.
 
-Auto USB mantém uma identidade genérica. Selecionar “PS5” manualmente não
-estabelece fabricante, VID/PID ou modelo. Selecionar um guia retro LLAPI para
-dados USB conserva os papéis lógicos Main e marca o mapa físico do guia como
-desconhecido. Selecionar um guia USB sobre LLAPI deixa os campos sem um mapa
-físico compatível. A fonte reservada “native USB raw” não tem descodificador.
+**Auto de perfil aplica-se apenas a LLAPI.** No USB, a identidade é sempre
+`USB / GENERIC INPUT` e o guia é `USB GENERIC PAD`. Estes sinais do Main não
+fornecem fabricante, VID/PID, modelo, ligação ou evento de troca física. Uma
+mudança de valores não permite inferir que foi ligado outro modelo de comando.
+Não há auto-rumble por identificação no caminho USB; o teste USB é explícito.
+
+## Desenho e troca de comando
+
+No LLAPI, Auto segue o ID recebido. Uma seleção manual aplica-se ao comando
+atual e é descartada quando a lógica de seguimento identifica uma nova ligação
+ou outro tipo; o próximo comando volta a Auto. A identidade bruta recebida
+permanece visível mesmo durante uma seleção manual.
+
+O desenho de família usa a mesma referência documentada que a grelha de nomes.
+Mostra as faces, Start/Select, ombros, gatilhos, cliques dos sticks e teclas
+quando esses controlos estão descritos. Os pads de seis botões e as quatro
+teclas C do N64 não são reduzidos ao desenho de quatro faces. Os analógicos
+seguem os nomes dos eixos da referência, incluindo ordens de bytes diferentes.
+
+Todos os desenhos incluem 32 indicadores RAW independentes, também para bits
+sem posição física documentada. Quando o mapa é desconhecido ou ambíguo, o
+próprio desenho passa a uma matriz ativa de 32 botões. A grelha e os valores
+brutos mantêm-se disponíveis no mesmo ecrã. Os controlos e os nomes provêm de
+uma captura coerente por frame; uma troca não mistura o desenho novo com os
+botões do frame anterior.
 
 ## Verificação e atualização
 
 Os testes simulados verificam separadamente resolução de Auto, preservação da
-identidade recebida, as 63 seleções, divergências FW3/FW4, posições do teclado
-NTT, lacunas explícitas, nomes USB normalizados e isolamento das fontes.
-O teste de mapas percorre todas as 64 escolhas de guia por quatro fontes e
-quatro referências para detetar saídas indefinidas ou retenção acidental.
+identidade recebida, as entradas do catálogo, divergências FW3/FW4, mapas comuns
+estritamente iguais, posições do teclado NTT, lacunas explícitas, nomes USB
+normalizados e isolamento das fontes. O teste de mapas percorre todas as 64
+entradas internas por quatro fontes e quatro referências para detetar saídas
+indefinidas ou retenção acidental; isto inclui entradas históricas que o menu
+já não expõe.
+
+`diagram_tb` exercita botões individualmente, incluindo PSX L3/R3/L2/R2,
+Sega de seis botões, N64 C/Z e teclados. Verifica ainda que controlos distintos
+não acendem a mesma posição em 56 guias RAW/LLAPI e três referências. O teste de
+vídeo observa a saída RGB pública e os 32 indicadores de cada porta, além da
+cadência, sincronismos, isolamento entre portas e coerência dos frames.
 
 Para verificar que os módulos correspondem aos dados:
 
@@ -260,14 +290,14 @@ python3 Utilities/LLAPI-Tool/tools/generate_controller_maps.py --check
 ```
 
 Após uma alteração factual em JSON, gerar os módulos sem `--check` e executar
-`profiles_tb` e `controller_maps_tb` pelo runner de diagnóstico. Para acrescentar
+`profiles_tb`, `controller_maps_tb`, `diagram_tb` e `video_tb` pelo runner de diagnóstico. Para acrescentar
 uma associação é necessário registar uma fonte ou um ensaio físico identificável;
 um desenho visual ou uma semelhança de família não bastam.
 
-Continuam pendentes a compilação/temporização final do FPGA e os ensaios físicos
-de cada cabo, controlador, firmware e modo de mapeamento. Resultados de build
-posteriores devem ser consultados nos artefactos da distribuição; este catálogo
-não os presume.
+Continuam pendentes os ensaios físicos de cada cabo, controlador, firmware e
+modo de mapeamento. Os resultados de compilação e temporização do FPGA devem ser
+consultados nos artefactos da distribuição correspondentes ao commit publicado;
+a cobertura documental deste catálogo não substitui esses resultados.
 
 ## Fontes e reprodução
 
