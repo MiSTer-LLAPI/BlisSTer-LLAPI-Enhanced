@@ -29,8 +29,15 @@ jobs:
           ref: d6324f239f43d3b357ddcd82326e10533e32af6e
           path: template-checkout
           persist-credentials: false
-      - name: Install simulator
-        run: sudo apt-get update && sudo apt-get install -y iverilog python3-pil
+      - name: Install simulator and pinned artwork dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iverilog python3-venv
+          art_venv="$RUNNER_TEMP/controller-lab-art-venv"
+          python3 -m venv "$art_venv"
+          "$art_venv/bin/python" -m pip install --disable-pip-version-check \
+            -r Utilities/LLAPI-Tool/requirements-art.txt
+          echo "$art_venv/bin" >> "$GITHUB_PATH"
       - name: Existing Enhanced 1.2 regression
         shell: bash
         run: |
