@@ -1,4 +1,4 @@
-# LLAPI Tool 0.3 — standalone MiSTer controller laboratory
+# Controller Lab 1.1 — standalone MiSTer controller laboratory
 
 This experimental core puts **two controller slots on one 640×480 dashboard**.
 Each slot selects **BlisSTer/LLAPI** or the corresponding **USB/HPS input slot
@@ -9,17 +9,17 @@ No game ROM or SDRAM is required.
 
 The profile catalogue represents every cable family in the official BlisSTer
 cable pack, additional PC-FX/breakout use, and the DeviceBuddy controller
-families, including manual PS4, PS5, Xbox and Switch guides for USB input.
+families. USB uses one generic gamepad diagram based on Main's logical inputs.
 This describes the test interface and documented mappings. It does not certify
 that every physical cable, firmware, accessory or third-party controller has
 passed a hardware test. See the [coverage matrix](docs/CABLE_PROFILE_COVERAGE.md).
 
-![Actual simulated dashboard with Enhanced 1.3 selected](docs/dashboard-v13-simulation.png)
+![Actual simulated Controller Lab 1.1 dashboard](docs/controller-lab-1.1-simulation.png)
 
 *This is a testbench raster with synthetic controller data, not a photograph of
 connected hardware. The FPGA build and hardware checks have separate status.*
 
-[Guia rápido em português](README.pt.md) · [Cobertura de cabos e perfis](docs/CABLE_PROFILE_COVERAGE.md)
+[Guia rápido em português](README.pt.md) · [Revision 1.1 changes](docs/REVISION-1.1.md) · [Cobertura de cabos e perfis](docs/CABLE_PROFILE_COVERAGE.md)
 
 ## What stays on the main screen
 
@@ -34,6 +34,10 @@ connected hardware. The FPGA build and hardware checks have separate status.*
 | Measurements | LLAPI reports/intervals/age/faults/type changes; USB observed state changes and change intervals/age, labelled separately |
 | Autofire | Selected raw bit, Off/Hold, rate, raw input, generated output, arming state, presses, generated pulses and press interval |
 | Rumble | Legacy/Enhanced/USB exercise, selected parameters, request state and result; driver error and command count where available |
+
+A pressed button lights its corresponding schematic control and clears on
+release. A 32-bit activity strip covers additional raw inputs on every diagram;
+unknown maps use a full 32-button raw diagram. Invalid data clears live highlights.
 
 The report/press counts and times are decimal. IDs, buttons, axes, mode bytes,
 rumble parameters and the compact `T/R/S HEX` fault counters are hexadecimal.
@@ -68,8 +72,9 @@ An unresponsive line can keep the port in its displayed switching state.
 
 Changing driver/revision/poll/ACK profile resets that port's measurements. Disabling,
 enabling or suspending a port preserves its counters but invalidates the live
-snapshot and the interval baseline. Reconnection cannot replay a rumble test
-or start autofire from a button that was already held.
+snapshot and the interval baseline. Reconnection does not replay an old manual rumble request or start autofire
+from a button that was already held. The separately configured automatic
+PSX/N64 detection test can create one fresh request after a qualified session.
 
 ## OSD controls
 
@@ -91,7 +96,7 @@ settings and reproduction instructions.
 | Port 1 / Port 2 | Enable, input source, driver family, Enhanced revision 1.2/1.3 EXP, polling, ACK, guide, ID interpretation, firmware 3.x/4.x or Unknown map |
 | Autofire | Off/Hold, any of the 32 raw button bits, 5/10/15/20/30 Hz, independently per port |
 | Analog controls | Raw/calibrated view, explicit center capture, deadzones 0/2/4/8/16, X/Y inversion, swap sticks, independently per port |
-| Rumble | Raw duration/level presets, explicit P1/P2 test actions and Stop Both; USB selects Both/Large/Small motors through the standard Main request |
+| Rumble | Automatic PSX/N64 detection test On/Off, raw duration/level presets, explicit P1/P2 test actions and Stop Both; USB selects Both/Large/Small motors through the standard Main request |
 | Firmware update | Enter/leave update mode; P1/P2/both; package check, prepare, confirm RESET step and cancel; requires the installed ARM helper |
 
 Opening the OSD defaults to **Continue tests** so measurements remain active.
@@ -103,7 +108,7 @@ neutralizes some USB inputs during menu navigation. This is separate from the
 LLAPI Continue/Suspend policy. USB rumble remains explicitly testable from the
 OSD.
 
-### USB controllers and manual identity
+### Generic USB controllers
 
 USB center capture uses the last observed stick values before opening the OSD,
 since Main also stops forwarding stick updates while its menu is open. Leave the
@@ -112,10 +117,10 @@ retained across the menu pause.
 
 The USB path uses the unmodified official Main and `hps_io`. Configure the core's
 buttons through **Define joystick buttons** using the displayed logical controls.
-Then choose the appropriate manual guide. PS4/PS5, Xbox and Switch names are
-labels for that configured logical map, not automatic detection of the device.
-The original DeviceBuddy USB HID layouts are not applied to Main's processed
-button bits.
+Every USB slot uses the same generic two-stick diagram and logical button
+labels; saved branded guides from older releases are ignored. LLAPI guide,
+firmware-map and driver controls are disabled for a USB slot. Original
+DeviceBuddy USB HID layouts are not applied to Main's processed button bits.
 
 Main supplies 32 mapped bits, both sticks, analog triggers, paddle and spinner.
 It does not expose a device name, VID/PID, plug/unplug event or rumble capability
@@ -125,6 +130,23 @@ Main state cannot be distinguished. See the [exact USB contract and source
 revisions](docs/usb-input-contract.md).
 
 ### Rumble behavior
+
+**Auto detection test** defaults to On for LLAPI only. A stable N64 or supported
+PSX analog/DualShock identity requests one bounded 250 ms rumble exercise and displays
+a three-second per-port notice. N64 requires a Rumble Pak. The notice confirms a
+request, not motor movement or accessory presence. USB never triggers this test;
+its existing explicit rumble controls remain available. Stop, manual testing,
+pauses and short link faults cannot repeatedly trigger automatic requests.
+`Auto detection test: Off` disables this feature.
+
+Qualification requires fresh reports spanning at least 250 ms. A change to a
+different controller family or at least 500 ms of observed link loss can arm a
+new test. PSX digital/analog/pressure mode changes alone do not repeat it, and
+the digital PSX ID never starts rumble. Automatic Enhanced tests use raw bytes
+`duration=08`, `level=20`; explicit tests retain the operator's own presets.
+
+![Simulated PSX and N64 detection notices](docs/controller-lab-1.1-auto-rumble.png)
+
 
 - **Legacy:** the explicit Test action enables Josh's finite-jolt requests for
   at most 250 ms of host time. Stop ends new jolt requests. It does not confirm
@@ -166,22 +188,26 @@ statistics resets the range history without secretly recalibrating the center.
 ## Controller profiles, including keypad systems
 
 `profiles.json` is the auditable identity table: **85 ID/status entries** and
-**63 manual guides plus Auto**. `controller_maps.json` records factual button and
+**63 historical guide entries plus Auto**. The current OSD exposes
+**56 LLAPI/raw manual guides plus Auto**; seven historical branded USB guides
+remain in the reference catalogue but USB display always uses the generic map. `controller_maps.json` records factual button and
 axis labels, source revisions, firmware distinctions and unresolved mappings.
 Neither count is a count of physically validated controllers.
 
 The catalogue includes NES/SNES and NTT keypads, MD 3/6, SMS, Saturn, PSX/DS2,
 N64, GameCube, PCE/TG16, NeoGeo, Jaguar, Coleco, Intellivision, Atari variants,
 CD32, 3DO, PC-FX, Dreamcast, Wii, Virtual Boy, Vectrex, Pippin, GamePort, paddles,
-VAUS, Bally, XE-1 AP, FM Towns, CD-i and specialized guides. USB guides cover
-PlayStation 4/5, Xbox OG/360/One, Switch and the Mayflash GameCube adapter.
+VAUS, Bally, XE-1 AP, FM Towns, CD-i and specialized guides. The historical
+reference catalogue also records PlayStation 4/5, Xbox OG/360/One, Switch and
+Mayflash GameCube USB guides; the active USB interface uses one generic diagram.
 The [coverage matrix](docs/CABLE_PROFILE_COVERAGE.md) details exact coverage,
 manual fallbacks and firmware restrictions.
 
 **Detected ID/name, selected guide, firmware map and transport driver are
 independent.** Legacy does not imply firmware 3.x; Enhanced 1.2/1.3 does not imply
-firmware 4.x. The Unknown firmware-map default preserves raw labels until the
-operator selects a known mapping. The optional old ID namespace remains a
+firmware 4.x. The Unknown firmware-map default uses only documented mappings identical
+across both firmware references. Conflicting or undocumented maps use an
+interactive raw-button diagram until the operator selects a known mapping. The optional old ID namespace remains a
 separate setting. Firmware conflicts at IDs `12` and `66` stay explicit. Type
 `0` retains its documented no-detection meaning; DeviceBuddy's differing fallback
 is not sufficient evidence to change the released transport.
@@ -195,7 +221,9 @@ The final raw analog byte is HAT, not a ninth physical analog axis.
 
 On an observed LLAPI loss, live input becomes invalid. A complete report from a
 new type updates the ID and Auto guide, invalidates the affected calibration and
-requires autofire release/repress. A reconnect never replays rumble. Two commands
+requires autofire release/repress. A manual guide expires on a new identity or
+observed lost-report/reconnect session, and the OSD returns that port to Auto.
+Intentional OSD/firmware/driver pauses preserve the current guide. Two controllers
 reporting the same type can only be distinguished when an intervening loss is
 observed. These are protocol observations, not physical plug sensors.
 
@@ -207,7 +235,7 @@ It is not a new LLAPI firmware-write opcode.
 ## Integrated BlisSTer firmware update
 
 The **Firmware update** OSD page and five dashboard footer rows expose the
-prepared updater inside the same Tool. It uses the official Main and internal
+prepared updater inside Controller Lab. It uses the official Main and internal
 FPGA/HPS UART; the Linux companion performs USB programming. The controller
 panels remain visible. Tests and rumble are suspended and all USER pins are
 released before the helper link can accept an action.
@@ -264,12 +292,12 @@ and FPGA jobs must pass for a qualified candidate. Build success is still
 separate from physical BlisSTer/gamepad validation.
 
 The published package places its experimental RBF in
-`_SNAC+LLAPI Enhanced/_Utilities/LLAPI_Tool_13_Experimental_20261205.rbf`.
-Launch it directly from **SNAC+LLAPI Enhanced → Utilities → LLAPI Tool**.
+`_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_20261208.rbf`.
+Launch it directly from **SNAC+LLAPI Enhanced → Utilities → Controller Lab**.
 For manual installation, extract the package at the root of the MiSTer SD card.
 The Update All distribution uses the same binary and keeps its source and build
-evidence in a separate channel directory. The previous Tool 0.2 with Legacy/1.2
-remains in Utilities. Firmware programming requires the separately installed
+evidence in a separate channel directory. The active catalogue retains only the latest Controller Lab RBF.
+Legacy and both Enhanced revisions remain options within that single core. Firmware programming requires the separately installed
 companion and explicit user steps; loading the RBF does not update firmware. Keep the matching source
 archive and identity file with any shared candidate.
 

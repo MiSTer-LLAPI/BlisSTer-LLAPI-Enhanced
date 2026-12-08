@@ -53,13 +53,13 @@ module emu (
         "Gemini Paddles,SMS Paddle,Arkanoid-VAUS,Bally,XE-1AP,FM Towns,",
         "CD-i,DC Maracas,DC Twin Stick,DC Fishing,GC Wheel,JogCon,",
         "Light Gun,PowerPad-Trainer,Wii Guitar,Wii Drums,DJ Hero,uDraw,",
-        "Atari Driving,PS4,PS5,Xbox OG,Xbox 360,Xbox One,Switch,MF GameCube"
+        "Atari Driving"
     };
     localparam BIT_OPTIONS = "0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31";
     // Official Main menu.cpp handles T/R by writing the selected status bit
     // to 1 and then 0. Positive-edge qualification below is one action/click.
     localparam CONF_STR = {
-        "LLAPI Tool;;",
+        "Controller Lab;;",
         "-,Two ports / one dashboard;",
         "O[1],Inputs,On,Off;",
         "O[55],LLAPI OSD,Continue tests,Suspend ports;",
@@ -69,27 +69,29 @@ module emu (
         "P1,Port 1 controls;",
         "P1O[3],Port 1,On,Off;",
         "P1O[72],Source,BlisSTer LLAPI,MiSTer USB;",
-        "P1O[6],Driver,Enhanced,Legacy + Josh rumble;",
-        "P1O[80],Enhanced version,1.2,1.3 EXP;",
-        "P1O[8],Enhanced polling,Immediate,Frame sync;",
-        "P1O[10],Enhanced ACK,Extended,Standard;",
-        "P1O[44:39],Guide,",PROFILE_OPTIONS,";",
-        "P1O[51],ID table,Current,Legacy IDs;",
-        "P1O[75:74],Firmware map,Unknown,3.x,4.x;",
+        "D4P1O[6],Driver,Enhanced,Legacy + Josh rumble;",
+        "D4P1O[80],Enhanced version,1.2,1.3 EXP;",
+        "D4P1O[8],Enhanced polling,Immediate,Frame sync;",
+        "D4P1O[10],Enhanced ACK,Extended,Standard;",
+        "D4P1O[44:39],Guide,",PROFILE_OPTIONS,";",
+        "P1-,Guide returns Auto on swap;",
+        "D4P1O[51],ID table,Current,Legacy IDs;",
+        "D4P1O[75:74],Firmware map,Unknown,3.x,4.x;",
         "P1-,Driver/ID/FW: LLAPI only;",
-        "P1-,USB ID unknown - OSD pauses;",
+        "P1-,USB generic / OSD pauses;",
         "P2,Port 2 controls;",
         "P2O[4],Port 2,On,Off;",
         "P2O[73],Source,BlisSTer LLAPI,MiSTer USB;",
-        "P2O[7],Driver,Enhanced,Legacy + Josh rumble;",
-        "P2O[81],Enhanced version,1.2,1.3 EXP;",
-        "P2O[9],Enhanced polling,Immediate,Frame sync;",
-        "P2O[11],Enhanced ACK,Extended,Standard;",
-        "P2O[50:45],Guide,",PROFILE_OPTIONS,";",
-        "P2O[52],ID table,Current,Legacy IDs;",
-        "P2O[77:76],Firmware map,Unknown,3.x,4.x;",
+        "D5P2O[7],Driver,Enhanced,Legacy + Josh rumble;",
+        "D5P2O[81],Enhanced version,1.2,1.3 EXP;",
+        "D5P2O[9],Enhanced polling,Immediate,Frame sync;",
+        "D5P2O[11],Enhanced ACK,Extended,Standard;",
+        "D5P2O[50:45],Guide,",PROFILE_OPTIONS,";",
+        "P2-,Guide returns Auto on swap;",
+        "D5P2O[52],ID table,Current,Legacy IDs;",
+        "D5P2O[77:76],Firmware map,Unknown,3.x,4.x;",
         "P2-,Driver/ID/FW: LLAPI only;",
-        "P2-,USB ID unknown - OSD pauses;",
+        "P2-,USB generic / OSD pauses;",
         "P3,Autofire tests;",
         "P3O[12],Port 1 generator,Off,Hold;",
         "P3O[24:20],Port 1 raw bit,",BIT_OPTIONS,";",
@@ -116,6 +118,7 @@ module emu (
         "P4-,Calibration: display only;",
         "P4-,USB center: cached pre-OSD;",
         "P5,Rumble tests;",
+        "P5O[89],Auto PSX-N64 test,On,Off;",
         "P5-,Select a test to start;",
         "P5O[35:33],Duration byte,08,10,20,40,60,80,C0,FF;",
         "P5O[38:36],Level byte,10,20,40,60,80,A0,C0,FF;",
@@ -130,10 +133,10 @@ module emu (
         "P6,Firmware update;",
         "P6O[82],Firmware mode,Off,On;",
         "P6O[84:83],Target port,Port 1,Port 2,Both ports;",
-        "P6D3T[85],Check firmware package;",
-        "P6D0T[86],Prepare firmware update;",
-        "P6D1T[87],Confirm RESET step;",
-        "P6D2T[88],Cancel operation;",
+        "D3P6T[85],Check firmware package;",
+        "D0P6T[86],Prepare firmware update;",
+        "D1P6T[87],Confirm RESET step;",
+        "D2P6T[88],Cancel operation;",
         "P6-;",
         "P6-,Target 3.0.034.1 / EXP;",
         "P6-,Installed firmware: unknown;",
@@ -145,10 +148,11 @@ module emu (
         "R[0],Reset laboratory;",
         "J1,South,East,West,North,L1,R1,Select,Start,L3,R3,L2,R2;",
         "v,1;",
-        "V,LLAPI Tool 0.3 ",`BUILD_DATE
+        "V,Controller Lab 1.1 ",`BUILD_DATE
     };
 
-    wire [127:0] status;
+    wire [127:0] status, guide_status_in;
+    wire guide_status_set;
     wire [1:0][31:0] usb_joystick;
     wire [1:0][15:0] usb_left, usb_right, usb_rumble_request;
     wire [1:0][7:0] usb_lt, usb_rt, usb_paddle;
@@ -162,8 +166,8 @@ module emu (
     wire [3:0] firmware_menu_disable;
     hps_io #(.CONF_STR(CONF_STR)) hps_io (
         .clk_sys(clk_sys), .HPS_BUS(HPS_BUS), .EXT_BUS(), .gamma_bus(),
-        .buttons(hps_buttons), .status(status), .status_in(128'd0),
-        .status_set(1'b0), .status_menumask({12'd0,firmware_menu_disable}),
+        .buttons(hps_buttons), .status(status), .status_in(guide_status_in),
+        .status_set(guide_status_set), .status_menumask({10'd0,source_usb[1],source_usb[0],firmware_menu_disable}),
         .forced_scandoubler(forced_scandoubler), .ps2_key(),
         .info_req(1'b0), .info(8'd0), .ioctl_wait(1'b0),
         .new_vmode(1'b0), .video_rotated(1'b0),
@@ -296,8 +300,9 @@ module emu (
     // Both=0, Large=1, Small=2; reserved3 requests neither motor.
     wire [7:0] usb_large_level=status[79]?8'd0:selected_level;
     wire [7:0] usb_small_level=status[78]?8'd0:selected_level;
-    wire [1:0][7:0] rumble_duration={selected_duration,selected_duration};
-    wire [1:0][7:0] rumble_level={selected_level,selected_level};
+    wire [1:0][7:0] rumble_duration,rumble_level;
+    wire [1:0] auto_rumble_request,auto_rumble_notice_active;
+    wire [1:0][1:0] auto_rumble_notice_kind;
     wire [1:0][191:0] detected_name, llapi_detected_name;
     wire [1:0][127:0] llapi_guide_name;
     wire [1:0][3:0] llapi_layout_kind;
@@ -306,7 +311,15 @@ module emu (
     wire [1:0][7:0] display_type;
     wire [1:0] manual_selected, known_id;
     wire [1:0][3:0] layout_kind;
-    wire [1:0][5:0] manual_profile={status[50:45],status[44:39]};
+    wire [1:0][5:0] manual_profile;
+    wire [1:0] guide_session_changed, guide_observe_enable;
+    llapi_profile_follow profile_follow (
+        .clk(clk_sys),.reset(core_reset),.status(status),.source_usb(source_usb),
+        .observe_enable(guide_observe_enable),.report_valid(selected_valid),
+        .report_update(selected_update),.controller_type(selected_type),
+        .manual_profile(manual_profile),.session_changed(guide_session_changed),
+        .status_in(guide_status_in),.status_set(guide_status_set)
+    );
     wire [1:0][71:0] adjusted_analog, minimum_analog, maximum_analog, center_analog;
     wire [1:0] center_valid, range_valid;
     wire [1:0][7:0] deadzone;
@@ -328,7 +341,9 @@ module emu (
         assign input_enabled[p] = source_usb[p] ? slot_enabled : diag_enabled[p];
         assign selected_valid[p] = source_usb[p] ? usb_valid[p] : diag_valid[p];
         assign selected_update[p] = source_usb[p] ? usb_update[p] : captured_update[p];
-        assign selected_type_changed[p] = !source_usb[p] && captured_type_changed[p];
+        assign selected_type_changed[p] = !source_usb[p] &&
+            (captured_type_changed[p] || guide_session_changed[p]);
+        assign guide_observe_enable[p] = requested_enable && port_enabled[p] && !switch_pending[p];
         assign selected_buttons[p] = source_usb[p] ? usb_buttons[p] : captured_buttons[p];
         assign selected_analog[p] = source_usb[p] ? usb_analog[p] : captured_analog[p];
         assign selected_type[p] = source_usb[p] ? 8'd0 : captured_type[p];
@@ -429,16 +444,18 @@ module emu (
             .center_valid(center_valid[p]),.range_valid(range_valid[p]),.deadzone(deadzone[p])
         );
         llapi_controller_profile controller_guide (
-            .controller_type(selected_type[p]),.manual_profile(manual_profile[p]),
+            .controller_type(source_usb[p] ? 8'd0 :
+                (selected_valid[p] ? selected_type[p] : 8'hff)),
+            .manual_profile(source_usb[p] ? 6'd0 : manual_profile[p]),
             .legacy_ids(status[51+p]),.detected_name(llapi_detected_name[p]),
             .profile_name(llapi_guide_name[p]),.display_type(display_type[p]),
             .manual_selected(manual_selected[p]),.known_id(known_id[p]),
             .layout_kind(llapi_layout_kind[p]),.effective_profile(effective_profile[p])
         );
-        assign detected_name[p] = source_usb[p] ? "USB / MISTER MAIN       " : llapi_detected_name[p];
-        assign guide_name[p] = source_usb[p] && !manual_selected[p] ? "MISTER LOGICAL  " : llapi_guide_name[p];
-        assign layout_kind[p] = source_usb[p] && !manual_selected[p] ? 4'd2 : llapi_layout_kind[p];
-        assign mapped_profile[p] = source_usb[p] && !manual_selected[p] ? 6'd1 : effective_profile[p];
+        assign detected_name[p] = source_usb[p] ? "USB / GENERIC INPUT     " : llapi_detected_name[p];
+        assign guide_name[p] = source_usb[p] ? "USB GENERIC PAD " : llapi_guide_name[p];
+        assign layout_kind[p] = source_usb[p] ? 4'd2 : llapi_layout_kind[p];
+        assign mapped_profile[p] = source_usb[p] ? 6'd1 : effective_profile[p];
         llapi_controller_map controller_map (
             .effective_profile(mapped_profile[p]),.firmware_map(firmware_map[p]),
             .input_source(source_usb[p] ? 2'd1 : 2'd0),
@@ -454,14 +471,38 @@ module emu (
                                     (extended_ack_mode[p] ? "ENH1.3X FRM/EXT " : "ENH1.3X FRM/STD ")) :
             immediate_mode[p] ? (extended_ack_mode[p] ? "ENH1.2 IMM/EXT  " : "ENH1.2 IMM/STD  ") :
                                 (extended_ack_mode[p] ? "ENH1.2 FRM/EXT  " : "ENH1.2 FRM/STD  ");
+        // Detect from accepted wire identities, never a manually selected guide.
+        // A brief request uses the existing bounded rumble controller, so the
+        // same stop/drain rules cover Legacy, 1.2 and 1.3. USB stays explicit.
+        llapi_auto_rumble auto_rumble (
+            .clk(clk_sys),.reset(core_reset),.enable(!status[89]),
+            .source_usb(source_usb[p]),.observe_enable(guide_observe_enable[p]),
+            .snapshot_valid(snapshot_valid[p]),.snapshot_update(snapshot_update[p]),
+            .controller_type(controller_type[p]),.legacy_ids(status[51+p]),
+            .manual_test(status[30+p]),.stop(status[32]),.busy(llapi_rumble_busy[p]),
+            .intentional_pause(!requested_enable || switch_pending[p]),
+            .test_request(auto_rumble_request[p]),
+            .notice_kind(auto_rumble_notice_kind[p]),.notice_active(auto_rumble_notice_active[p]),
+            .request_count()
+        );
+        reg previous_manual_test=0, automatic_parameters=0;
+        always @(posedge clk_sys) begin
+            previous_manual_test<=status[30+p];
+            if(core_reset || source_changed[p] || profile_changed[p]) automatic_parameters<=0;
+            else if(status[30+p] && !previous_manual_test) automatic_parameters<=0;
+            else if(auto_rumble_request[p]) automatic_parameters<=1;
+        end
+        assign rumble_duration[p]=automatic_parameters && !source_usb[p]?8'h08:selected_duration;
+        assign rumble_level[p]=automatic_parameters && !source_usb[p]?8'h20:selected_level;
         llapi_rumble_test enhanced_rumble (
             .clk(clk_sys),.reset(core_reset || profile_changed[p]),
             .allow_start(!switch_pending[p] && requested_enable && !legacy_mode[p]),
             .transport_enabled(port_enabled[p] && !legacy_mode[p]),
             .snapshot_valid(snapshot_valid[p]),.type_changed(type_changed[p]),
-            .test_request(status[30+p] && !legacy_mode[p]),
+            .test_request((status[30+p] || auto_rumble_request[p]) && !legacy_mode[p]),
             .stop_request(status[32] || switch_pending[p]),
-            .duration_raw(selected_duration),.level_raw(selected_level),
+            .duration_raw(auto_rumble_request[p] && !status[30+p]?8'h08:selected_duration),
+            .level_raw(auto_rumble_request[p] && !status[30+p]?8'h20:selected_level),
             .cmd_ready(cmd_ready[p]),.cmd_done(cmd_done[p]),.cmd_error(cmd_error[p]),
             .cmd_valid(cmd_valid[p]),.cmd_opcode(cmd_opcode[p]),.cmd_payload(cmd_payload[p]),
             .busy(enhanced_busy[p]),.test_active(enhanced_active[p]),
@@ -471,7 +512,8 @@ module emu (
         llapi_legacy_rumble_test legacy_rumble (
             .clk(clk_sys),.reset(core_reset || profile_changed[p]),
             .enabled(port_enabled[p] && legacy_mode[p]),.snapshot_valid(snapshot_valid[p]),
-            .type_changed(type_changed[p]),.test_request(status[30+p] && legacy_mode[p] && !switch_pending[p]),
+            .type_changed(type_changed[p]),
+            .test_request((status[30+p] || auto_rumble_request[p]) && legacy_mode[p] && !switch_pending[p]),
             .stop_request(status[32] || switch_pending[p]),
             .rumble_gate(legacy_rumble_enable[p]),.busy(legacy_busy[p]),.result(legacy_result[p])
         );
@@ -521,6 +563,7 @@ module emu (
         .button_labels(button_labels),.axis_labels(axis_labels),.mapping_known(mapping_known),
         .controller_name(detected_name),.profile_name(transport_name),
         .guide_name(guide_name),.manual_selected(manual_selected),.layout_kind(layout_kind),
+        .effective_profile(mapped_profile),
         .legacy_mode(legacy_mode),.immediate_mode(immediate_mode),.extended_ack_mode(extended_ack_mode),
         .switch_pending(switch_pending),.sync_mode(status[54:53]),.osd_suspends(status[55]),
         .buttons(selected_buttons),.analog(selected_analog),.modes(selected_modes),
@@ -539,6 +582,7 @@ module emu (
         .input_interval_us(auto_interval_us),.rumble_busy(rumble_busy),.rumble_active(rumble_active),
         .rumble_stop_pending(rumble_stop_pending),.rumble_result(rumble_result),.rumble_error(rumble_error),
         .rumble_duration(rumble_duration),.rumble_level(rumble_level),.rumble_count(displayed_rumble_count),
+        .auto_rumble_notice_active(auto_rumble_notice_active),.auto_rumble_notice_kind(auto_rumble_notice_kind),
         .firmware_hold(firmware_hold_tests),.firmware_linked(firmware_linked),
         .firmware_pending(firmware_pending),.firmware_state(firmware_state),
         .firmware_active_port(firmware_active_port),.firmware_progress(firmware_progress),

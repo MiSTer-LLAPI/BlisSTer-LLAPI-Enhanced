@@ -1,4 +1,4 @@
-# LLAPI Tool source credits
+# Controller Lab source credits
 
 The standalone diagnostic core and its combined distribution are provided under
 GPL-3.0-or-later. Individual files carrying MIT notices retain those permissions.
@@ -81,9 +81,10 @@ associations and cable families. Its per-map sources include:
 The JSON descriptions, the generator in `tools/generate_controller_maps.py`
 and the resulting passive RTL are original work carrying their own MIT notices.
 Source disagreements remain documented; a guide is not a hardware validation or
-an automatic identification of an adapter's firmware. Modern USB guide names
-describe the explicit MiSTer Main/J1 logical mapping and do not reuse native
-DeviceBuddy HID offsets. See
+an automatic identification of an adapter's firmware. Historical USB guide
+names remain in the reference catalogue; the active USB display uses the
+generic MiSTer Main/J1 logical mapping and does not reuse native DeviceBuddy
+HID offsets. See
 [the coverage report](docs/CABLE_PROFILE_COVERAGE.md) for the complete matrix,
 pinning details and unknown fields. The separate firmware updater includes a
 pinned vendor image with its own provenance and license boundary.
@@ -98,7 +99,7 @@ removal and minimum pulse width evidence for every reported operating corner.
 
 `rtl/bu_link.sv` and `rtl/bu_uart.sv` are unchanged from the prepared BlisSTer
 Updater source at commit `dc186e4a736ef28dc7af6c59814260fc1d6555ed`. The helper
-and installer are adapted for the shared service and LLAPI Tool installation.
+and installer are adapted for the shared service and Controller Lab installation.
 Their GPL-3.0-or-later notices, original source reference, USB programmer
 sources/notices and vendor firmware provenance are retained under `firmware/`.
 See [firmware/NOTICE.md](firmware/NOTICE.md). The firmware image is not relicensed

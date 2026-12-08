@@ -1,25 +1,27 @@
-# LLAPI Tool 0.3 — laboratório de comandos para MiSTer
+# Controller Lab 1.1 — laboratório de comandos para MiSTer
 
-O LLAPI Tool é um core independente de diagnóstico. Apresenta **P1 e P2 no mesmo
+O Controller Lab é um core independente de diagnóstico. Apresenta **P1 e P2 no mesmo
 ecrã**, com botões, analógicos, identificação disponível, estatísticas, autofire
 e rumble. Cada porta escolhe **BlisSTer/LLAPI** ou **USB através do Main da
 MiSTer**. Não precisa de ROM nem de SDRAM.
 
 O pacote destina-se a:
 
-`_SNAC+LLAPI Enhanced/_Utilities/LLAPI_Tool_13_Experimental_20261205.rbf`
+`_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_20261208.rbf`
 
-Depois de instalado, abre **SNAC+LLAPI Enhanced → Utilities → LLAPI Tool 13 Experimental**.
-O LLAPI Tool anterior, com Legacy e 1.2, continua disponível na mesma pasta.
+Depois de instalado, abre **SNAC+LLAPI Enhanced → Utilities → Controller Lab**.
+O catálogo distribui apenas a revisão mais recente do Controller Lab.
+Legacy, Enhanced 1.2 e Enhanced 1.3 EXP são opções dentro desse único core.
 Na instalação manual, coloca o conteúdo do pacote na raiz do cartão da MiSTer.
 As fontes, licenças e resultados da compilação acompanham o pacote. O estado
 experimental e os testes físicos pendentes estão registados por build.
 
-![Ecrã de simulação com BlisSTer e USB](docs/dashboard-usb-simulation-2x.png)
+![Ecrã simulado do Controller Lab 1.1](docs/controller-lab-1.1-simulation.png)
 
 Esta imagem é uma captura da simulação do renderer, com dados de exemplo.
-O perfil PS5 foi escolhido manualmente. Não é uma fotografia de comandos ligados
-a hardware nem uma medição de latência.
+A porta USB usa um desenho genérico. Não é uma fotografia de comandos ligados
+a hardware nem uma medição de latência. As alterações estão descritas nas
+[notas da revisão 1.1](docs/REVISION-1.1.md).
 
 ## Começar a testar
 
@@ -33,11 +35,11 @@ a hardware nem uma medição de latência.
    guardadas anteriormente mantêm os mesmos significados.
 4. Mantém **Guide: Auto** para interpretar o tipo recebido por LLAPI, ou escolhe
    um guia manual. Seleciona o mapa de referência **3.x** ou **4.x** apenas se
-   corresponder ao adaptador e ao seu mapa ativo. `Unknown` conserva os índices
-   brutos. A versão do driver e a versão do firmware são escolhas independentes.
+   corresponder ao adaptador e ao seu mapa ativo. `Unknown` usa apenas mapas
+   documentados idênticos nas duas referências; diferenças ficam em RAW. A versão do driver e a versão do firmware são escolhas independentes.
 5. Para USB, usa **Define joystick buttons** da MiSTer para atribuir South, East,
-   West, North, L1/R1, Select/Start, L3/R3 e L2/R2. Depois escolhe o guia manual
-   pretendido, por exemplo PS5, Xbox One ou Switch.
+   West, North, L1/R1, Select/Start, L3/R3 e L2/R2. O desenho USB é sempre
+   genérico; as escolhas de guia e mapa LLAPI ficam desativadas nessa porta.
 6. Fecha o OSD e observa os dois comandos no ecrã principal. Os testes e dados
    mantêm-se no mesmo dashboard; os submenus servem para configurar as opções.
 
@@ -45,8 +47,9 @@ a hardware nem uma medição de latência.
 
 O catálogo representa as **17 famílias do pack de cabos**, PC-FX e breakout,
 os **40 ficheiros de layout** do DeviceBuddy consultado e os perfis novos do
-catálogo LLAPI partilhado. Há **Auto e 63 guias manuais**: RAW, 55 famílias LLAPI
-e sete famílias USB. Inclui SNES NTT, Jaguar, Coleco, Intellivision, Atari 5200,
+catálogo LLAPI partilhado. O OSD oferece **Auto e 56 guias manuais LLAPI/RAW**.
+As sete antigas etiquetas USB continuam apenas no catálogo de referência;
+a apresentação USB é sempre genérica. Inclui SNES NTT, Jaguar, Coleco, Intellivision, Atari 5200,
 Virtual Boy, Vectrex, Pippin, GamePort, paddles e periféricos especiais.
 
 Quarenta e uma famílias LLAPI têm algum conjunto de botões/eixos documentado;
@@ -60,30 +63,44 @@ compatível; um cabo passivo não fornece uma identidade própria.
 
 **Por USB, o Main envia entradas já processadas e mapeadas.** A interface usada
 por este core não transmite nome comercial, VID/PID, presença física ou evento
-de hotplug. Por isso, PS4/PS5/Xbox/Switch são guias manuais e o ecrã diz
-explicitamente que a identidade e a presença não estão disponíveis.
+de hotplug. Por isso, utiliza um desenho genérico e mostra os controlos
+recebidos, sem atribuir um modelo comercial. As antigas seleções PS4/PS5/Xbox/
+Switch guardadas são ignoradas na porta USB.
 
 Ao observar perda de comunicação LLAPI, o core invalida as entradas. Um relatório
 completo de um novo tipo atualiza a identificação e o guia Auto, invalida a
 calibração afetada e exige largar e voltar a premir o botão de autofire.
-Rumble nunca recomeça automaticamente. Dois comandos com o mesmo ID só podem
+Um guia manual expira na troca de tipo ou numa sessão de perda/reencontro; o
+OSD dessa porta regressa a Auto. Pausas intencionais preservam o guia.
+Um pedido manual de rumble anterior nunca é repetido. Dois comandos com o mesmo ID só podem
 ser distinguidos se for observada uma interrupção entre eles.
 
 ## Autofire, analógicos e rumble
 
 | Teste | O que permite verificar |
 | --- | --- |
-| Botões | Palavra de 32 bits, grelha individual e nomes documentados para o mapa escolhido |
+| Botões | O botão no desenho acende ao premir e apaga ao largar; grelha completa de 32 bits e nomes documentados |
 | Analógicos | Valores brutos, intervalos mínimo/máximo, posição ajustada, centro, deadzone, inversão e troca de sticks |
 | Autofire | Entrada original separada do gerador Hold; 5/10/15/20/30 Hz; contagem de pressões e pulsos; intervalo entre pressões |
 | Rumble Legacy | Pedidos finitos do rumble de Josh, comando `1A` |
 | Rumble Enhanced 1.2 / 1.3 | Parâmetros `1C`, início `11` e paragem `12`/`18`, com sequência limitada pelo core |
 | Rumble USB | Pedido de 250 ms através do Main; ambos os motores, motor grande ou motor pequeno; Stop Both |
 
-Os testes de rumble começam apenas por uma ação explícita. Os resultados
+A opção **Auto detection test** começa ligada para LLAPI. Ao detetar de forma
+estável um PSX analógico/DualShock ou N64, o core pede um teste de 250 ms uma vez
+por sessão e mostra um aviso durante três segundos. No N64 é necessário Rumble Pak. Pequenas falhas
+não repetem o teste. A opção pode ser desligada; os testes USB continuam manuais. Os resultados
 descrevem comandos ou pedidos enviados; não confirmam o movimento de um motor.
 USB requer suporte de rumble no Main e no dispositivo. A calibração só altera a
 apresentação: os dados originais continuam visíveis e o adaptador não é reconfigurado.
+
+A deteção exige relatórios válidos separados por pelo menos 250 ms. Uma troca
+de família de comando ou uma perda observada de pelo menos 500 ms permite um
+novo teste. Mudar apenas o modo digital/analógico do PSX não repete o rumble;
+o ID do PSX digital não o inicia. O teste automático Enhanced usa os bytes
+`duration=08` e `level=20`, sem alterar as opções dos testes manuais.
+
+![Avisos simulados de deteção PSX e N64](docs/controller-lab-1.1-auto-rumble.png)
 
 Em USB, a observação pausa com o OSD aberto porque o Main suspende ou neutraliza
 entradas durante a navegação. **Capture Center usa o último estado observado

@@ -88,7 +88,7 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
         shutil.copy(TOOL_ROOT / name, provenance / name)
     shutil.copy(ROOT / ".github/workflows/llapi-test.yml", provenance / "llapi-test.yml")
     (destination / "BUILD.txt").write_text(
-        "Self-contained staged LLAPI Tool source project.\n"
+        "Self-contained staged Controller Lab source project.\n"
         "Use Quartus Lite 20.1.1 Build 720 for Cyclone V.\n"
         "From this directory:\n"
         "  quartus_sh --flow compile LLAPITest\n"
@@ -114,7 +114,7 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
     (destination / "sys/pll_q20.qip").write_text("\n".join(
         line for line in pll if "rtl/pll.qip" not in line) + "\n")
     metadata = {
-        "project": "LLAPI Tool", "source_commit": git(ROOT, "rev-parse", "HEAD"),
+        "project": "Controller Lab", "version": "1.1", "source_commit": git(ROOT, "rev-parse", "HEAD"),
         "source_tree": git(ROOT, "rev-parse", "HEAD^{tree}"),
         "source_branch": git(ROOT, "rev-parse", "--abbrev-ref", "HEAD"),
         "source_dirty": bool(dirty), "template_commit": TEMPLATE_COMMIT,
@@ -179,7 +179,7 @@ def compile_core(destination: Path, artifacts: Path, metadata: dict) -> int:
     rbf = destination / "output_files/LLAPITest.rbf"
     binary_present = rbf.is_file() and rbf.stat().st_size > 0
     if metadata["timing_accepted"] and binary_present:
-        name = f"LLAPITest_{metadata['source_commit'][:12]}.rbf"
+        name = f"Controller_Lab_{metadata['source_commit'][:12]}.rbf"
         shutil.copy(rbf, artifacts / name)
         metadata.update(rbf=name, rbf_sha256=sha256(rbf))
     else:
