@@ -2,20 +2,20 @@
 
 A compact, robust LLAPI driver for MiSTer, with coherent controller readings, bounded communication recovery and optional interfaces for pressure and rumble. The project supports integrations using two independent LLAPI ports and the official MiSTer Main.
 
-## Standalone LLAPI Tool core
+## Standalone Controller Lab core
 
-The experimental [LLAPI Tool core](Utilities/LLAPI-Tool/README.md) provides one
+The experimental [Controller Lab 1.1 core](Utilities/LLAPI-Tool/README.md) provides one
 640×480 dashboard for two independently selected BlisSTer/LLAPI or MiSTer USB
 slots. LLAPI offers Legacy + Josh rumble, Enhanced 1.2 and a separate experimental 1.3. The interface includes
-63 manual guides plus Auto, firmware-specific button labels where documented,
+56 LLAPI/raw manual guides plus Auto, a generic USB diagram, firmware-specific button labels where documented,
 raw inputs, calibration, autofire, link/state-change statistics and explicit
 rumble tests, including separate USB motors. USB model and presence information
-are not exposed by the standard Main interface; manual guides remain explicit.
+are not exposed by the standard Main interface; USB remains explicitly generic.
 
 Source, simulations, visual previews, the complete cable/profile coverage matrix
 and the reproducible Quartus build are in `Utilities/LLAPI-Tool/`. The utility's
-distribution target is `_SNAC+LLAPI Enhanced/_Utilities/LLAPI_Tool_13_Experimental_20261205.rbf`.
-The previous Tool 0.2 binary remains available alongside it. The released 1.2
+distribution target is `_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_20261208.rbf`.
+Only the latest Controller Lab binary is distributed in the active catalogue. The released 1.2
 and Legacy drivers remain unchanged. The integrated BlisSTer firmware helper
 uses the official Main and defaults to package checks only. Hardware validation
 is pending; see [firmware integration](Utilities/LLAPI-Tool/firmware/README.md).
