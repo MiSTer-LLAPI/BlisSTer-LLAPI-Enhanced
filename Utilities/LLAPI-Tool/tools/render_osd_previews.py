@@ -107,13 +107,37 @@ def menu_pages(conf, status, disabled_mask=0):
 
 
 def sample_disabled_mask(status, firmware_wait_reset=False):
-    """Match the top's source masks and the documented helper sample state."""
+    """Match a settled adapter/source selection and the sample helper state.
+
+    SNAC capabilities come from llapi_snac_bus/classic, independently of
+    presence or whether a pad has produced a report. A preview is not a
+    representation of the short hardware ownership handoff.
+    """
     usb = (status >> 72) & 3
     native_mode = bool((status >> 90) & 1)
+    gpa = bool((status >> 98) & 1)
     snac = (~usb & 3) if native_mode else 0
-    firmware = 0b1001 if firmware_wait_reset else 0b1111
-    return (firmware | ((usb | snac) << 4)
-            | (int(not native_mode) << 6) | (snac << 7))
+    protocol = (status >> 91) & 15
+    adapter = (status >> 95) & 3
+    supported = 0
+    if adapter == 0:
+        if protocol <= 1:
+            supported = 3  # NES/SNES two-port classic wiring.
+        elif protocol <= 10 or protocol == 12:
+            supported = 1  # Other classic readers and N64 mini.
+    elif (protocol, adapter) in ((11, 1), (12, 2)):
+        supported = 3  # PSX dual or selected N64 physical pair.
+    unavailable = (~usb & 3) & ((~supported & 3) if native_mode else (2 if gpa else 0))
+    package_allowed = not native_mode and not gpa
+    # WAIT_RESET allows confirmation only for the BlisSTer package. Cancel
+    # remains reachable so a previous session can always be closed safely.
+    firmware = (0b1001 if package_allowed else 0b1011) if firmware_wait_reset else 0b1111
+    hold = bool((status >> 82) & 1) or firmware_wait_reset
+    gpa_ack = gpa and not native_mode and not (usb & 1)
+    return (firmware | ((usb | snac | unavailable) << 4)
+            | (int(not native_mode) << 6) | ((snac | unavailable) << 7)
+            | (int(native_mode) << 9) | (unavailable << 10)
+            | (int(gpa_ack) << 12) | (int(hold) << 14))
 
 
 def rotated_title(title, font):
@@ -198,6 +222,7 @@ def main():
     parser.add_argument("--v13", action="store_true", help="Show experimental 1.3 selected on Port 1")
     parser.add_argument("--firmware", action="store_true", help="Show firmware mode with a WAIT_RESET helper sample")
     parser.add_argument("--snac", action="store_true", help="Show a SNES/classic native selection on Port 1 and generic USB on Port 2")
+    parser.add_argument("--gpa", action="store_true", help="Select GPA Advanced 1P; combine with --llapi-second to show unavailable P2")
     args = parser.parse_args()
     source_path = CORE / "LLAPITest.sv"
     source = source_path.read_text()
@@ -220,6 +245,8 @@ def main():
         status |= 1 << 80
     if args.firmware:
         status |= 1 << 82
+    if args.gpa:
+        status |= 1 << 98
     if args.snac:
         status |= (1 << 90) | (1 << 91) | (1 << 73)
         status &= ~((1 << 72) | (3 << 95) | (1 << 97))

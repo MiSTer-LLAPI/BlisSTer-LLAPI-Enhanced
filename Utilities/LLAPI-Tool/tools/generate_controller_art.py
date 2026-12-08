@@ -24,6 +24,26 @@ ROOT = Path(__file__).resolve().parents[1]
 WIDTH, HEIGHT, ART_COUNT = 160, 64, 84
 REQUIRED_PILLOW = '13.0.0'
 UNBOUND = 32
+
+
+def pixel_mif(values):
+    """Equivalent Quartus initialization without per-texel HDL initializers."""
+    if len(values) != ART_COUNT * WIDTH * HEIGHT or any(v >= 32 for v in values):
+        raise ValueError('Invalid five-bit atlas values')
+    lines = ['WIDTH = 5;', f'DEPTH = {len(values)};',
+             'ADDRESS_RADIX = HEX;', 'DATA_RADIX = BIN;', 'CONTENT BEGIN']
+    first = 0
+    while first < len(values):
+        end = first + 1
+        while end < len(values) and values[end] == values[first]:
+            end += 1
+        address = f'{first:05X}' if end == first + 1 else f'[{first:05X}..{end-1:05X}]'
+        lines.append(f'    {address} : {values[first]:05b};')
+        first = end
+    lines.append('END;')
+    return ('\n'.join(lines) + '\n').encode('ascii')
+
+
 MIT = """Copyright (c) 2026 Ricardo Saraiva
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
@@ -81,14 +101,14 @@ def lettering(image, xy, text, color, scale=1):
 
 
 PALETTES = {
-    'grey': ['000000','202631','BFC4C8','828C96','F0F0E7','E3E6EB','A85861','343B49'],
-    'black': ['000000','67717D','242B33','39434C','74818B','D8DDE0','B64D55','141A23'],
+    'grey': ['000000','26303C','C1C7CD','8994A1','F4F2E9','FAF9F1','C95C68','3D4856'],
+    'black': ['000000','111820','455361','293542','8394A1','EFF0E8','C96365','17222C'],
     'cream': ['000000','625F59','DFD9BE','B8AF93','F6F0D8','353B41','A34443','67665C'],
     'white': ['000000','7A8490','E2E5E5','B6C0C7','FAFAEF','283642','389698','45545E'],
     'purple': ['000000','202637','655583','423959','A398B2','EEEDE3','6CB38A','273443'],
     'red': ['000000','542B30','A14147','792F35','D9B769','F0E7CB','C9B26C','3E3540'],
     'orange': ['000000','4C3430','CF6D40','98482E','F1C295','222B34','E1A04D','4B3B33'],
-    'blue': ['000000','253A4A','4B758D','365568','8EA9B4','EDF1E9','B65655','293F50'],
+    'blue': ['000000','162735','52778E','304B60','A2BEC9','F1F4EE','CB7793','213544'],
     'wood': ['000000','45392E','9D7956','6E543D','C5A883','E9DFCA','CD5C38','302F2B'],
 }
 
@@ -101,6 +121,9 @@ class Art:
         self.draw = ImageDraw.Draw(self.image)
         self.controls = []
         self.axes = []
+        self.zone_idle_palette = [7] * 24
+        self.shell_snapshot = None
+        self.legends = []
 
     def theme(self, name):
         self.palette = PALETTES[name].copy()
@@ -116,6 +139,23 @@ class Art:
 
     def poly(self, points, fill=2, outline=1):
         self.draw.polygon(points, fill=fill, outline=outline)
+
+    def shell(self, points, fill=2, outline=1):
+        """Round only casing corners; input-zone geometry remains independent."""
+        if len(points) < 8:
+            self.poly(points, fill, outline)
+            return
+        curved=[]
+        for i,p in enumerate(points):
+            previous, following=points[i-1],points[(i+1)%len(points)]
+            for step in range(5):
+                # Integer quadratic interpolation; identical native pixels on
+                # every supported Python/Pillow host.
+                curved.append(tuple(((4-step)**2*(82*p[k]+18*previous[k])+
+                                     2*(4-step)*step*100*p[k]+
+                                     step*step*(82*p[k]+18*following[k])+800)//1600
+                                    for k in (0,1)))
+        self.poly(curved,fill,outline)
 
     def line(self, points, fill=1, width=1):
         self.draw.line(points, fill=fill, width=width)
@@ -135,18 +175,55 @@ class Art:
             if len(self.controls) == 24:
                 raise ValueError(f'Art {self.number}: exceeds 24 control zones')
             self.controls.append(control)
+            if self.shell_snapshot is None:
+                # This is geometry captured before the first live input zone,
+                # not an imported/processed preview PNG.
+                self.shell_snapshot = self.image.copy()
         return 8+self.controls.index(control)
+
+    def static_stroke(self, operation, *args, **kwargs):
+        """Shade existing static geometry without repainting a live zone."""
+        layer = Image.new('L', (WIDTH, HEIGHT), 0)
+        getattr(ImageDraw.Draw(layer), operation)(*args, **kwargs)
+        bounds = layer.getbbox()
+        if bounds is None:
+            return
+        dst, src = self.image.load(), layer.load()
+        for y in range(bounds[1], bounds[3]):
+            for x in range(bounds[0], bounds[2]):
+                if src[x, y] and 0 < dst[x, y] < 8:
+                    dst[x, y] = src[x, y]
+
+    def rim(self, box):
+        self.static_stroke('arc', box, 185, 280, fill=4, width=1)
+        self.static_stroke('arc', box, 5, 100, fill=3, width=1)
+
+    def material_facet(self, points, fill):
+        layer=Image.new('L',(WIDTH,HEIGHT),0)
+        ImageDraw.Draw(layer).polygon(points,fill=fill)
+        dst,src=self.image.load(),layer.load()
+        for y in range(HEIGHT):
+            for x in range(WIDTH):
+                if src[x,y] and dst[x,y] in (2,3):
+                    dst[x,y]=src[x,y]
 
     def button(self, x, y, r, control=None, label='', ring=1):
         self.ellipse((x-r-1,y-r-1,x+r+1,y+r+1), ring, ring)
         self.ellipse((x-r,y-r,x+r,y+r), self.zone(control), ring)
+        self.rim((x-r-1,y-r-1,x+r+1,y+r+1))
         if label:
-            self.text(x-(len(label)*4-1)//2, y-2, label)
+            xy = (x-(len(label)*4-1)//2, y-2)
+            self.text(*xy, label)
+            self.legends.append((xy, label, control))
 
     def pill(self, x, y, w, h, control=None, label=''):
         self.rect((x,y,x+w-1,y+h-1), self.zone(control), 1, min(3,h//2))
+        self.static_stroke('line', [(x+1,y),(x+w-2,y)], fill=4)
+        self.static_stroke('line', [(x+1,y+h-1),(x+w-2,y+h-1)], fill=3)
         if label and w >= len(label)*4+1 and h >= 7:
-            self.text(x+(w-len(label)*4+1)//2,y+(h-5)//2,label)
+            xy=(x+(w-len(label)*4+1)//2,y+(h-5)//2)
+            self.text(*xy,label)
+            self.legends.append((xy,label,control))
 
     def dpad(self, x, y, r=10, arm=3, roles=(0,1,2,3)):
         self.poly([(x-arm-1,y-r-1),(x+arm+1,y-r-1),(x+arm+1,y-arm-1),
@@ -158,6 +235,9 @@ class Art:
         self.rect((x-arm,y+arm,x+arm,y+r),self.zone(roles[2]))
         self.rect((x-arm,y-r,x+arm,y-arm),self.zone(roles[3]))
         self.rect((x-arm+1,y-arm+1,x+arm-1,y+arm-1),3)
+        self.static_stroke('line', [(x-arm,y-r-1),(x+arm,y-r-1)], fill=4)
+        self.static_stroke('line', [(x-r-1,y-arm),(x-r-1,y+arm)], fill=4)
+        self.static_stroke('line', [(x-arm,y+r+1),(x+arm,y+r+1)], fill=3)
 
     def disc(self, x, y, r=9, roles=(0,1,2,3)):
         self.ellipse((x-r-1,y-r-1,x+r+1,y+r+1),3,1)
@@ -165,6 +245,7 @@ class Art:
                                (50,130,roles[2]),(230,310,roles[3])):
             self.draw.pieslice((x-r,y-r,x+r,y+r),start,end,fill=self.zone(role))
         self.ellipse((x-3,y-3,x+3,y+3),3,1)
+        self.rim((x-r-1,y-r-1,x+r+1,y+r+1))
 
     def axis(self, x, y, radius=7, x_axis=0, y_axis=1, click=None, ring=True):
         if len(self.axes) == 2:
@@ -173,6 +254,7 @@ class Art:
             self.ellipse((x-radius-2,y-radius-2,x+radius+2,y+radius+2),3,1)
             self.ellipse((x-radius,y-radius,x+radius,y+radius),self.zone(click),1)
             self.ellipse((x-2,y-2,x+2,y+2),4,4)
+            self.rim((x-radius-2,y-radius-2,x+radius+2,y+radius+2))
         self.axes.append(dict(x=x,y=y,radius=radius,x_axis=x_axis,y_axis=y_axis,click=click))
 
     def keypad(self, x, y, w=37, h=28):
@@ -201,11 +283,146 @@ class Art:
             self.pill(left,top-5,20,4,14)
             self.pill(right,top-5,20,4,15)
 
+    def finish(self):
+        """Give generated shells directional depth while preserving every zone.
+
+        The stored pixels remain five-bit material/zone indices. These static
+        bevels are baked into the existing ROM; there is no lighting arithmetic
+        in the FPGA pixel path.
+        """
+        shell = self.shell_snapshot if self.shell_snapshot is not None else self.image.copy()
+        before = self.image.tobytes()
+        src, dst = shell.load(), self.image.load()
+        bounds = shell.getbbox()
+        if bounds:
+            def inside(x, y):
+                return 0 <= x < WIDTH and 0 <= y < HEIGHT and src[x, y] != 0
+            bottom_band = bounds[1] + (bounds[3] - bounds[1]) * 4 // 5
+            for y in range(bounds[1], bounds[3]):
+                for x in range(bounds[0], bounds[2]):
+                    # Preserve controls, printed legends and later geometry.
+                    if dst[x, y] not in (2, 3) or dst[x, y] != src[x, y]:
+                        continue
+                    if not inside(x-2, y) or not inside(x, y-2):
+                        dst[x, y] = 4
+                    elif not inside(x+2, y) or not inside(x, y+2):
+                        dst[x, y] = 3
+                    elif dst[x, y] == 2 and y >= bottom_band:
+                        dst[x, y] = 3
+
+        # A few explicit material planes describe grips rather than merely
+        # outlining a flat silhouette. They never paint a zone or a legend.
+        if self.number in (1,10,11,13,57,62,83):
+            self.material_facet([(15,30),(25,40),(42,43),(32,59),(19,57),(12,44)],3)
+            self.material_facet([(145,30),(135,40),(118,43),(128,59),(141,57),(148,44)],3)
+            self.static_stroke('line',[(23,15),(35,12),(48,13)],fill=4,width=2)
+        elif self.number in (5,6,8,9,26,27,60,61,76):
+            self.material_facet([(13,33),(27,46),(49,47),(37,56),(20,48)],3)
+            self.material_facet([(147,33),(133,46),(111,47),(123,56),(140,48)],3)
+            self.static_stroke('line',[(23,23),(29,18),(43,14),(57,15)],fill=4,width=2)
+        elif self.number == 12:
+            self.material_facet([(17,34),(25,43),(40,42),(32,59),(23,59),(15,50)],3)
+            self.material_facet([(143,34),(135,43),(120,42),(128,59),(137,59),(145,50)],3)
+            self.material_facet([(69,43),(76,51),(90,49),(87,61),(72,61)],3)
+
+        # A separate idle palette selector leaves all 24 canonical zone masks
+        # intact while allowing physically distinct button materials.
+        colored = self.number in (3, 4, 10, 11, 12, 16, 26, 29, 57, 68, 83)
+        if colored:
+            psx_family = self.number in (10, 11, 57, 83)
+            self.palette = ['F4F2E9','26323F','CDD1D5','8794A0',
+                            'D65A63','4BAA78','497BC4',
+                            'B77FA7' if psx_family else 'E7C35C']
+            if self.number == 11:
+                self.palette[1:4] = ['15212D','4C5B6B','2B3D4E']
+            elif self.number in (16,26):
+                self.palette[1:4] = ['151F2B','455361','293542']
+            static_map = {0:0, 1:1, 2:2, 3:3, 4:2, 5:2, 6:4, 7:1}
+            if self.number in (29,68):
+                static_map[5] = 1  # Dark ink on a light Dreamcast casing.
+            for y in range(HEIGHT):
+                for x in range(WIDTH):
+                    if dst[x, y] < 8:
+                        dst[x, y] = static_map[dst[x, y]]
+            idle = {control:1 for control in self.controls}
+            if self.number in (3, 4):
+                idle.update({4:7, 5:4, 6:5, 7:6})  # B/A/Y/X
+            elif self.number == 12:
+                idle.update({11:4, 4:5, 5:6, 16:7, 6:7, 7:7, 17:7})
+            elif self.number == 16:
+                idle.update({4:4, 5:7, 6:5, 7:6})  # Neo Geo A/B/C/D.
+            elif self.number == 26:
+                idle.update({4:4, 5:6, 6:5, 7:7})  # CD32 red/blue/green/yellow.
+            elif self.number in (29,68):
+                idle.update({4:5, 5:4, 6:6, 7:7, 11:3})  # Dreamcast A/B/X/Y.
+            for slot, control in enumerate(self.controls):
+                self.zone_idle_palette[slot] = idle[control]
+            # Repaint only the exact existing legend pixels. No input zone is
+            # shrunk, shifted or replaced by a decorative mark.
+            for xy, label, control in self.legends:
+                ink = ({4:6, 5:4, 6:7, 7:5}.get(control,2) if psx_family else
+                       1 if idle.get(control) in (5,7) else 2)
+                layer = Image.new('L',(WIDTH,HEIGHT),0)
+                lettering(layer,xy,label,ink)
+                mark=layer.load()
+                for y in range(max(0,xy[1]), min(HEIGHT,xy[1]+5)):
+                    for x in range(max(0,xy[0]), min(WIDTH,xy[0]+len(label)*4)):
+                        if mark[x,y] and before[y*WIDTH+x] < 8:
+                            dst[x,y]=mark[x,y]
+            if psx_family:
+                # The triangle uses the same original outline geometry.
+                self.static_stroke('polygon', [(124,16),(121,21),(127,21)],
+                                   fill=None, outline=5)
+        elif self.number == 13:
+            # One purple material and its light/shadow planes leave room for
+            # the large green A, small red B, grey caps and yellow C stick.
+            self.palette = ['EEEDE3','202637','655583','A398B2',
+                            '6CB38A','C95C65','DDC35D','A8AFC0']
+            static_map = {0:0, 1:1, 2:2, 3:1, 4:3, 5:7, 6:4, 7:7}
+            for y in range(HEIGHT):
+                for x in range(WIDTH):
+                    if dst[x,y] < 8:
+                        old = dst[x,y]
+                        # The second existing axis cap is static geometry;
+                        # its live position marker still comes from the RTL.
+                        in_c_cap = (x-101)**2+(y-46)**2 <= 7**2
+                        dst[x,y] = 6 if old == 7 and in_c_cap else static_map[old]
+            idle = {control:1 for control in self.controls}
+            idle.update({0:7, 1:7, 2:7, 3:7, 5:4, 4:5, 6:7, 7:7,
+                         8:7, 9:7, 11:7, 17:3})
+            for slot, control in enumerate(self.controls):
+                self.zone_idle_palette[slot] = idle[control]
+            # Keep the existing C and face legends legible on bright caps.
+            legends=[((100,44),'C',1)]+[(xy,label,1 if idle.get(control) in (4,7) else 7)
+                                        for xy,label,control in self.legends]
+            for xy,label,ink in legends:
+                layer = Image.new('L',(WIDTH,HEIGHT),0)
+                lettering(layer,xy,label,ink)
+                mark=layer.load()
+                for y in range(max(0,xy[1]),min(HEIGHT,xy[1]+5)):
+                    for x in range(max(0,xy[0]),min(WIDTH,xy[0]+len(label)*4)):
+                        if mark[x,y] and before[y*WIDTH+x] < 8:
+                            dst[x,y] = ink
+        else:
+            # Two-color families need no palette remap. These are existing
+            # physical face/fire zones, never inferred device bindings.
+            accent_roles = {
+                2:{4:6,5:6}, 22:{4:6,5:6}, 24:{4:6},
+                32:{4:6,5:6}, 66:{4:3,5:3}, 73:{4:6,5:6},
+            }.get(self.number,{})
+            for slot,control in enumerate(self.controls):
+                if control in accent_roles:
+                    self.zone_idle_palette[slot] = accent_roles[control]
+        after = self.image.tobytes()
+        if any((old if old >= 8 else 0) != (new if new >= 8 else 0)
+               for old,new in zip(before,after)):
+            raise ValueError(f'Art {self.number}: static styling changed a control zone')
+
 
 def psx(a, digital=False, alternate=False):
     a.theme('black' if a.number==11 else 'grey')
     a.cable(80,13)
-    a.poly([(24,11),(49,9),(65,15),(95,15),(111,9),(136,11),
+    a.shell([(24,11),(49,9),(65,15),(95,15),(111,9),(136,11),
             (151,46),(146,58),(133,61),(116,43),(101,40),
             (59,40),(44,43),(27,61),(14,58),(9,46)])
     a.ellipse((14,12,59,48),2,3); a.ellipse((101,12,146,48),2,3)
@@ -213,7 +430,7 @@ def psx(a, digital=False, alternate=False):
     a.dpad(37,30,10,3)
     a.faces(124,29,10,5,('X','O','[]',''))
     # Triangle is drawn directly; the miniature font has no branded glyphs.
-    a.poly([(124,16),(121,21),(127,21)],None,5)
+    a.shell([(124,16),(121,21),(127,21)],None,5)
     a.pill(65,24,12,5,10); a.pill(84,23,11,7,11,'>')
     if not digital:
         a.axis(62,45,7,0,1,12); a.axis(98,45,7,3,4,13)
@@ -247,8 +464,11 @@ def snes(a, ntt=False):
         a.keypad(58,29,45,32)
         a.shoulders(26,116,3)
     else:
-        a.ellipse((13,11,147,55),2,1)
-        a.rect((48,12,112,50),2)
+        # Two rounded grips with a shorter bridge give the casing its
+        # recognizable contour without moving any of the existing controls.
+        a.ellipse((13,11,65,61),2,1)
+        a.ellipse((95,11,147,61),2,1)
+        a.rect((39,11,121,53),2)
         a.ellipse((18,17,60,51),3,3); a.ellipse((103,15,144,50),3,3)
         a.dpad(39,34,10); a.faces(123,32,10,5)
         a.pill(63,35,13,5,10); a.pill(82,35,13,5,11)
@@ -259,10 +479,10 @@ def snes(a, ntt=False):
 def megadrive(a, six=False):
     a.theme('black'); a.cable(80,14)
     if six:
-        a.poly([(24,14),(45,8),(68,11),(92,11),(115,8),(136,14),
+        a.shell([(24,14),(45,8),(68,11),(92,11),(115,8),(136,14),
                 (150,31),(142,48),(128,57),(108,49),(52,49),(32,57),(18,48),(10,31)])
     else:
-        a.poly([(19,13),(43,7),(65,13),(80,18),(95,13),(117,7),(141,13),
+        a.shell([(19,13),(43,7),(65,13),(80,18),(95,13),(117,7),(141,13),
                 (153,28),(146,48),(128,58),(106,48),(54,48),(32,58),(14,48),(7,28)])
     a.ellipse((20,18,57,51),3,3); a.disc(38,34,11)
     a.pill(72,29,15,6,11); a.text(62,18,'16 BIT',4)
@@ -273,13 +493,13 @@ def megadrive(a, six=False):
 def saturn(a, analog=False):
     a.theme('black'); a.cable(80,12)
     if analog:
-        a.poly([(32,12),(54,8),(78,16),(106,8),(131,14),(145,30),
+        a.shell([(32,12),(54,8),(78,16),(106,8),(131,14),(145,30),
                 (141,48),(124,61),(103,53),(70,55),(45,59),(23,49),(15,30)])
         a.axis(40,27,10,0,1); a.dpad(61,46,7,2)
         a.six(101,43,15,-3)
         a.pill(76,29,13,6,11)
     else:
-        a.poly([(13,27),(22,15),(47,9),(79,12),(113,9),(139,16),
+        a.shell([(13,27),(22,15),(47,9),(79,12),(113,9),(139,16),
                 (149,29),(143,46),(122,55),(100,49),(60,49),(38,55),(17,47)])
         a.ellipse((21,18,56,49),3,3); a.disc(38,34,10)
         a.six(96,42,16,-3)
@@ -290,7 +510,7 @@ def saturn(a, analog=False):
 def n64(a):
     a.theme('grey'); a.cable(80,17)
     # Three separate prongs are fundamental to this silhouette.
-    a.poly([(20,8),(51,8),(67,18),(93,18),(108,8),(140,8),
+    a.shell([(20,8),(51,8),(67,18),(93,18),(108,8),(140,8),
             (151,22),(146,51),(137,60),(128,60),(113,35),(98,36),
             (90,62),(70,62),(62,36),(47,35),(33,60),(23,60),(14,51),(9,22)])
     a.shoulders(24,118,4)
@@ -305,8 +525,8 @@ def n64(a):
 
 def gamecube(a):
     a.theme('purple'); a.cable(80,13)
-    a.poly([(24,11),(49,9),(65,18),(96,18),(115,9),(138,12),
-            (151,43),(143,59),(128,61),(112,43),(49,43),(32,61),(17,58),(9,42)])
+    a.shell([(24,11),(49,9),(65,18),(96,18),(115,9),(138,12),
+            (151,43),(143,59),(128,61),(112,53),(49,53),(32,61),(17,58),(9,42)])
     a.shoulders(26,115,5)
     a.axis(35,26,9,0,1); a.dpad(57,44,7,2)
     a.axis(101,46,7,3,4)
@@ -319,7 +539,7 @@ def gamecube(a):
 
 def usb(a):
     a.theme('blue')
-    a.poly([(26,10),(53,12),(69,17),(91,17),(107,12),(134,10),
+    a.shell([(26,10),(53,12),(69,17),(91,17),(107,12),(134,10),
             (149,44),(144,59),(130,60),(110,43),(50,43),(30,60),(16,59),(11,44)])
     a.shoulders(26,114,8,True)
     a.dpad(36,29,10); a.faces(124,28,10,5,('S','E','W','N'))
@@ -362,7 +582,7 @@ def jaguar(a):
 
 def sms(a):
     a.theme('black'); a.cable(80,10)
-    a.poly([(25,10),(135,10),(142,17),(142,49),(135,55),(25,55),(18,49),(18,17)])
+    a.shell([(25,10),(135,10),(142,17),(142,49),(135,55),(25,55),(18,49),(18,17)])
     a.rect((22,15,138,50),3,radius=3)
     for y in (17,20,23): a.line([(69,y),(134,y)],4)
     a.rect((25,18,63,47),2,1,2); a.dpad(44,33,10)
@@ -468,7 +688,7 @@ def gx4000(a):
 
 def cd32(a):
     a.theme('black'); a.cable(80,11)
-    a.poly([(10,29),(28,15),(61,10),(99,10),(132,15),(150,29),
+    a.shell([(10,29),(28,15),(61,10),(99,10),(132,15),(150,29),
             (139,53),(112,48),(80,43),(48,48),(21,53)])
     a.ellipse((21,21,57,51),3,3); a.disc(39,35,10)
     a.faces(122,32,10,5,('R','B','G','Y'))
@@ -491,13 +711,13 @@ def three_do(a):
 def dreamcast(a, wireless=False, ascii_pad=False):
     a.theme('black' if ascii_pad else 'white'); a.cable(80,4)
     if ascii_pad:
-        a.poly([(20,13),(46,8),(69,14),(91,14),(114,8),(140,13),
+        a.shell([(20,13),(46,8),(69,14),(91,14),(114,8),(140,13),
                 (150,28),(140,53),(119,58),(99,48),(61,48),(41,58),(20,53),(10,28)])
         a.disc(39,34,11); a.six(99,41,16,-3)
         a.pill(74,31,13,6,11); a.text(65,19,'ASCII',4)
     else:
-        a.poly([(23,7),(54,7),(63,4),(97,4),(106,7),(137,7),
-                (149,29),(138,58),(124,62),(103,44),(57,44),(36,62),(22,58),(11,29)])
+        a.shell([(23,7),(54,7),(63,4),(97,4),(106,7),(137,7),
+                (149,29),(138,58),(124,62),(103,53),(57,53),(36,62),(22,58),(11,29)])
         a.rect((62,7,98,30),3,1,2); a.rect((67,11,93,26),7,1)
         a.text(72,17,'VMU',4)
         a.axis(34,24,9,0,1); a.dpad(55,43,8,2)
@@ -1002,6 +1222,7 @@ def render(number):
         83:lambda:psx(a,False,True),
     }
     functions[number]()
+    a.finish()
     return a
 
 
@@ -1019,6 +1240,8 @@ def metadata_words(art):
     value|=sum(control<<(192+6*i) for i,control in enumerate(art['controls']))
     for i in range(2):
         value|=encoded_axis(art['axes'][i] if len(art['axes'])>i else None)<<(336+32*i)
+    value|=sum(index<<(400+3*i) for i,index in enumerate(art['zone_idle_palette']))
+    value|=1<<472  # Explicit extension flag; old zero padding remains legacy.
     return [((value>>(16*i))&0xffff) for i in range(32)]
 
 
@@ -1041,7 +1264,7 @@ def rgb_art(art,texture,pressed=False):
     for value in texture.tobytes():
         if value==0: pixels.append((16,25,35))
         elif value<8: pixels.append(palette[value])
-        else: pixels.append((83,211,198) if pressed else palette[7])
+        else: pixels.append((89,216,219) if pressed else palette[art['zone_idle_palette'][value-8]])
     rgb.putdata(pixels)
     return rgb
 
@@ -1066,6 +1289,28 @@ def gallery(catalog,textures):
     return image
 
 
+def review_board(catalog,textures,pressed=False,chosen=(3,6,8,10,12,1)):
+    """Native indexed-ROM artwork at an exact integer zoom, not a mockup."""
+    cellw,cellh=496,238
+    height=58+((len(chosen)+1)//2)*cellh+16
+    image=Image.new('RGB',(1016,height),(10,16,24))
+    lettering(image,(16,13),'CONTROLLER LAB / VISUAL DEVELOPMENT',(223,233,238),2)
+    lettering(image,(16,34),'160 X 64 ROM PIXELS SHOWN AT 3X / '+
+              ('ALL MAPPED BUTTONS PRESSED' if pressed else 'BUTTONS RELEASED'),(143,163,180))
+    draw=ImageDraw.Draw(image)
+    for pos,aid in enumerate(chosen):
+        x=12+(pos%2)*cellw; y=58+(pos//2)*cellh
+        draw.rectangle((x,y,x+cellw-9,y+cellh-9),fill=(22,32,43),outline=(52,68,82))
+        lettering(image,(x+7,y+8),catalog['arts'][aid]['name'][:38],(215,227,234),2)
+        # This is the project's indexed texture renderer, with integer zoom
+        # only to inspect the actual native pixels. No old PNG is transformed.
+        tile=rgb_art(catalog['arts'][aid],textures[aid],pressed).resize(
+            (WIDTH*3,HEIGHT*3),Image.Resampling.NEAREST)
+        image.paste(tile,(x+4,y+29))
+    lettering(image,(16,height-13),'DRAFT FROM SOURCE ROM / NOT A MISTER CAPTURE / FPGA QUALIFICATION PENDING',(143,163,180))
+    return image
+
+
 def generate():
     if PILLOW_VERSION != REQUIRED_PILLOW:
         raise RuntimeError(f'Pillow {REQUIRED_PILLOW} is required; found {PILLOW_VERSION}. '
@@ -1086,10 +1331,11 @@ def generate():
             name,ids=EXTRA[number]; guides=[]
         controls=drawing.controls+[UNBOUND]*(24-len(drawing.controls))
         art=dict(art_id=number,name=name,auto_ids=ids,manual_profiles=guides,
-                 palette=drawing.palette,controls=controls,axes=drawing.axes)
+                 palette=drawing.palette,controls=controls,axes=drawing.axes,
+                 zone_idle_palette=drawing.zone_idle_palette)
         arts.append(art); textures.append(drawing.image)
     palette_contract={'0':'transparent','1..7':'per-art palette index','8..31':'button zone slots 0..23'}
-    catalog=dict(schema_version=1,license='MIT',copyright='Copyright (c) 2026 Ricardo Saraiva',
+    catalog=dict(schema_version=2,license='MIT',copyright='Copyright (c) 2026 Ricardo Saraiva',
         license_text=MIT,purpose='Original family illustrations. Artwork follows identity or an explicit guide; live highlights require a separately verified mapping.',
         sprite_width=WIDTH,sprite_height=HEIGHT,pixel_bits=5,art_count=ART_COUNT,zone_idle_palette=7,
         rasterizer=dict(library='Pillow',version=REQUIRED_PILLOW),
@@ -1099,20 +1345,25 @@ def generate():
             controls='bits 192..335, twenty-four unsigned 6-bit canonical indices; 32 unbound',
             axis0='bits 336..367',axis1='bits 368..399',
             axis_fields='x[7:0], y[13:8], radius[17:14], x_axis[21:18], y_axis[25:22], click[31:26]; axis15/click63 none; absent radius0',
-            padding='bits 400..511 zero'),
+            zone_idle_palette='bits 400..471, twenty-four unsigned 3-bit palette indices; same zone slot order as controls',
+            zone_idle_palette_enable='bit 472; 1 selects per-zone idle indices, 0 retains legacy palette[7] for every zone',
+            padding='bits 473..511 zero'),
         exceptions=[dict(auto_id=45,art_id=0,reason='SPEEK is an undocumented vendor label; no physical form is asserted.')],
         notes=['All illustrations and geometric primitives are original; no source image pixels or vendor logos are copied.',
             'An illustration represents the named controller family, not the exact manufacturer or revision attached.',
             'Generic family IDs (GamePort, arcade, ZX, 3DO analog, wireless and light-gun variants) cannot identify an exact third-party shell.',
             'Button zones are canonical display roles, never wire bit assignments. Unknown mappings keep the body and RAW input visible without guessed highlights.',
             'The palette is static except for declared zones; printed labels remain legible when zones light.',
+            'Static shell bevels use existing five-bit ROM texels; there is no runtime lighting calculation.',
+            'Idle zone colors use the reserved metadata extension. Legacy zero padding selects palette[7].',
             'Only two stick/dial markers are stored. Other transported axes, including proportional triggers, remain available in the dashboard.',
             'The illustration does not establish support for rumble, accessories, firmware or native SNAC protocols.'],
         arts=arts)
     validate(catalog,textures,profiles)
     # Exact-width binary words avoid a Quartus width-truncation warning for
     # every two-digit HEX token while retaining a five-bit physical ROM.
-    pixel_bytes=''.join(f'{pixel:05b}\n' for texture in textures for pixel in texture.tobytes()).encode()
+    pixel_values=b''.join(texture.tobytes() for texture in textures)
+    pixel_bytes=''.join(f'{pixel:05b}\n' for pixel in pixel_values).encode()
     meta_bytes=''.join(f'{word:04x}\n' for art in arts for word in metadata_words(art)).encode()
     header=(f'// Original Controller Lab art. Copyright 2026 Ricardo Saraiva. SPDX-License-Identifier: MIT\n'
             f'// Generated by tools/generate_controller_art.py; do not edit.\n'
@@ -1121,10 +1372,12 @@ def generate():
             f'`define LLAPI_CONTROLLER_ART_WIDTH {WIDTH}\n`define LLAPI_CONTROLLER_ART_HEIGHT {HEIGHT}\n'
             f'`endif\n').encode()
     files={'rtl/controller_art_pixels.mem':pixel_bytes,
+           'rtl/controller_art_pixels.mif':pixel_mif(pixel_values),
            'rtl/controller_art_metadata.hex':meta_bytes,
            'rtl/llapi_controller_art_catalog.svh':header}
     catalog['generated_files']={path:dict(sha256=hashlib.sha256(data).hexdigest()) for path,data in files.items()}
     catalog['generated_files']['rtl/controller_art_pixels.mem'].update(words=ART_COUNT*WIDTH*HEIGHT,word_bits=5)
+    catalog['generated_files']['rtl/controller_art_pixels.mif'].update(words=ART_COUNT*WIDTH*HEIGHT,word_bits=5)
     catalog['generated_files']['rtl/controller_art_metadata.hex'].update(words=ART_COUNT*32,word_bits=16)
     catalog['coverage']=dict(manual_profiles=list(range(2,57)),
         known_auto_ids=sorted(p['id'] for p in profiles['auto_ids'] if p['known_id']),
@@ -1149,6 +1402,7 @@ def validate(catalog,textures,profiles):
         assert texture.size==(WIDTH,HEIGHT)
         assert len(art['palette'])==8 and all(len(v)==6 for v in art['palette'])
         assert len(art['controls'])==24 and all(0<=v<=UNBOUND for v in art['controls'])
+        assert len(art['zone_idle_palette'])==24 and all(type(v) is int and 0<=v<8 for v in art['zone_idle_palette'])
         assert len(art['axes'])<=2
         used=set(texture.tobytes())
         assert max(used)<=31
@@ -1165,14 +1419,16 @@ def validate(catalog,textures,profiles):
             assert axis['click'] is None or axis['click'] in art['controls']
         words=metadata_words(art)
         value=sum(w<<(16*i) for i,w in enumerate(words))
-        assert value>>400==0
+        assert value>>473==0 and (value>>472)&1==1
         assert [(value>>(192+6*i))&63 for i in range(24)]==art['controls']
+        assert [(value>>(400+3*i))&7 for i in range(24)]==art['zone_idle_palette']
 
 
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check',action='store_true',help='Regenerate in memory and verify committed outputs without writing')
     parser.add_argument('--no-gallery',action='store_true',help='Skip the optional documentation gallery (for staged builds)')
+    parser.add_argument('--review-board',action='store_true',help='Render six native artwork cells for visual development review')
     args=parser.parse_args(argv)
     if PILLOW_VERSION != REQUIRED_PILLOW:
         print(f'Controller art requires Pillow {REQUIRED_PILLOW}; found {PILLOW_VERSION}.\n'
@@ -1184,6 +1440,12 @@ def main(argv=None):
     gallery_path=ROOT/'docs/controller-art-gallery.png'
     if not args.no_gallery and (not args.check or gallery_path.exists()):
         files['docs/controller-art-gallery.png']=png_bytes(gallery(catalog,textures))
+    if args.review_board:
+        files['docs/controller-art-visual-draft.png']=png_bytes(review_board(catalog,textures))
+        files['docs/controller-art-visual-draft-pressed.png']=png_bytes(review_board(catalog,textures,True))
+        more=(2,7,13,29,16,14,24,26)
+        files['docs/controller-art-visual-draft-more.png']=png_bytes(review_board(catalog,textures,chosen=more))
+        files['docs/controller-art-visual-draft-more-pressed.png']=png_bytes(review_board(catalog,textures,True,more))
     mismatches=[]
     for name,data in files.items():
         path=ROOT/name
