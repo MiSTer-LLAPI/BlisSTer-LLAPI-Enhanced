@@ -20,6 +20,12 @@ of the firmware button map. A known controller can therefore retain its own
 picture while an unknown or conflicting button map remains observable through
 raw input indicators.
 
+All 83 nonempty illustrations use revised filled shells, static shading and
+clearer control rims. Family-specific resting button colors occupy previously
+reserved metadata bits. The live-zone positions, ordered control bindings and
+axis descriptors are unchanged. The [artwork notes](CONTROLLER_ART_VISUAL_DEVELOPMENT.md)
+record the schema-2 layout and comparison checks.
+
 USB always uses a generic MiSTer logical-input diagram. The standard Main/HPS
 interface does not provide a physical USB model or presence signal to this core.
 Illustrations must never be treated as evidence of USB identification.
@@ -49,14 +55,14 @@ staged project. The source archive is retained and hashed with the other build
 inputs; the new artwork does not change the pinned Legacy or Enhanced 1.2
 drivers.
 
-The pixel asset is `rtl/controller_art_pixels.mem`, loaded with `$readmemb`.
-It contains exactly 860,160 lines of five binary digits followed by LF;
-metadata remains hexadecimal and 16 bits wide. The earlier two-digit pixel HEX
-format produced repeated Quartus 10230 truncation warnings because its tokens
-declared eight bits for a five-bit ROM. The binary representation preserves
-every pixel value and explicitly matches the hardware width. Staging checks
-the exact width, count and catalogue hash, and the source archive retains the
-new `.mem` file. Final resource use and timing still require the new full build.
+The simulation pixel asset is `rtl/controller_art_pixels.mem`, loaded with
+`$readmemb`. It contains exactly 860,160 lines of five binary digits followed
+by LF. Quartus uses the equivalent `rtl/controller_art_pixels.mif` through the
+inferred ROM's `ram_init_file` attribute; the simulation initializer is excluded
+from synthesis. Staging compares all MIF addresses and values against the MEM,
+in addition to width, count and catalogue hashes. Both assets travel in the
+source archive. Metadata stays hexadecimal and 16 bits wide. Final resource use
+and timing still require the new full build.
 
 The previous 1.1 build occupied 36,566 of 41,910 ALMs and 51 M10K blocks. Those
 measurements describe that previous build, not this revision. A single shared
@@ -82,7 +88,31 @@ suite must pass before the full FPGA build starts. The isolated check does not
 qualify a core: complete compilation and all five multicorner timing categories
 remain mandatory. The new full-build result is still required.
 
-## Validation status and scope
+A second full attempt at `a5554d5e6657b9a5fa4a39dc0ac19e179bbaf3d8`
+([run 48167278258](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48167278258))
+also passed simulation and was cancelled after 38 minutes 49 seconds without
+new compiler output. Controlled probes then compared the unchanged video
+renderer with the same renderer using MIF initialization. The MIF probe
+([run 48180878353](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48180878353))
+completed Analysis & Synthesis, recognizing a single 860,160 × 5-bit M10K pixel
+ROM and the metadata ROM. This supports the initialization change; it is a
+video-module synthesis result, not a Fitter, timing or full-core resource result.
+
+## Adapter selection and unavailable ports
+
+The LLAPI adapter selector distinguishes **BlisSTer 2P** from **GPA Advanced
+1P** independently of the driver revision. GPA uses the documented P1 level
+shifter path and the Enhanced Extended ACK setting. An unavailable physical
+slot is shaded and labelled on the main screen, with its input/calibration/
+autofire/motor actions disabled. SNAC obtains availability from the selected
+native reader and adapter. USB stays independent and generic; a USB selection
+can use P2 even when the native adapter is limited to one player.
+
+The included BlisSTer firmware package cannot be started for GPA or SNAC.
+Target-specific GPA flashing remains unimplemented. See the [adapter guide](ADAPTERS.md)
+for the complete capacity table and firmware-session behavior.
+
+## Release validation
 
 Simulation, full FPGA compilation and physical tests are separate gates. The
 source changes in this revision do not inherit the previous build's fit/timing
@@ -117,6 +147,7 @@ These are captures of the actual RTL renderer using synthetic test inputs:
 - [Native SNES/classic selection and independent generic USB](controller-lab-1.1.1-snac-snes-usb.png)
 - [Dedicated PSX: digital and DualShock reports](controller-lab-1.1.1-snac-psx.png)
 - [Dedicated N64: physical ports 3/4](controller-lab-1.1.1-snac-n64.png)
+- [GPA Advanced 1P: unavailable P2 shaded](controller-lab-1.1.1-gpa-1p.png)
 
 The [source artwork gallery](controller-art-gallery.png) displays the atlas
 illustrations separately. [OSD previews](OSD_PREVIEWS.md) combine the actual

@@ -1,7 +1,7 @@
 {
   "description": "Configuration-derived OSD preview over RTL simulation; not hardware capture",
   "source": "LLAPITest.sv (relative to this core directory)",
-  "source_sha256": "43111b787d2e48aca91d3eb3c597ddf4b6ab5a3182ff93ff8777729c21640941",
+  "source_sha256": "665f408549f2fc67abd2532d4e88661702ab942673c070b2afc337673bf95eed",
   "status_hex": "0x2a000000004400044000",
   "disabled_mask": 111,
   "font_source": "https://github.com/MiSTer-devel/Main_MiSTer/blob/dc83c6c3ad6204ce963789d603e4d60110944326/charrom.cpp",
@@ -20,7 +20,13 @@
           "text": " User port mode:       LLAPI",
           "selectable": true,
           "disabled": false,
-          "source": "O[90],User port mode,LLAPI,SNAC"
+          "source": "DEO[90],User port mode,LLAPI,SNAC"
+        },
+        {
+          "text": " LLAPI adapter:  BlisSTer 2P",
+          "selectable": true,
+          "disabled": false,
+          "source": "D9DEO[98],LLAPI adapter,BlisSTer 2P,GPA Advanced 1P"
         },
         {
           "text": " User port OS:Continue tests",
@@ -94,11 +100,6 @@
           "source": "padding"
         },
         {
-          "text": "",
-          "selectable": false,
-          "source": "padding"
-        },
-        {
           "text": "            exit",
           "selectable": true,
           "source": "Main footer"
@@ -112,7 +113,7 @@
           "text": " Port 1:                  On",
           "selectable": true,
           "disabled": false,
-          "source": "P1O[3],Port 1,On,Off"
+          "source": "DAP1O[3],Port 1,On,Off"
         },
         {
           "text": " Source:           User port",
@@ -142,7 +143,7 @@
           "text": " Enhanced ACK:      Extended",
           "selectable": true,
           "disabled": false,
-          "source": "D4P1O[10],Enhanced ACK,Extended,Standard"
+          "source": "D4HCP1O[10],Enhanced ACK,Extended,Standard"
         },
         {
           "text": " Guide:                 Auto",
@@ -209,7 +210,7 @@
           "text": " Port 2:                  On",
           "selectable": true,
           "disabled": false,
-          "source": "P2O[4],Port 2,On,Off"
+          "source": "DBP2O[4],Port 2,On,Off"
         },
         {
           "text": " Source:          MiSTer USB",
@@ -306,19 +307,19 @@
           "text": " Port 1 generator:       Off",
           "selectable": true,
           "disabled": false,
-          "source": "P3O[12],Port 1 generator,Off,Hold"
+          "source": "DAP3O[12],Port 1 generator,Off,Hold"
         },
         {
           "text": " Port 1 raw bit:           0",
           "selectable": true,
           "disabled": false,
-          "source": "P3O[24:20],Port 1 raw bit,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31"
+          "source": "DAP3O[24:20],Port 1 raw bit,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31"
         },
         {
           "text": " Port 1 rate:          10 Hz",
           "selectable": true,
           "disabled": false,
-          "source": "P3O[16:14],Port 1 rate,5 Hz,10 Hz,15 Hz,20 Hz,30 Hz"
+          "source": "DAP3O[16:14],Port 1 rate,5 Hz,10 Hz,15 Hz,20 Hz,30 Hz"
         },
         {
           "text": " ",
@@ -330,19 +331,19 @@
           "text": " Port 2 generator:       Off",
           "selectable": true,
           "disabled": false,
-          "source": "P3O[13],Port 2 generator,Off,Hold"
+          "source": "DBP3O[13],Port 2 generator,Off,Hold"
         },
         {
           "text": " Port 2 raw bit:           0",
           "selectable": true,
           "disabled": false,
-          "source": "P3O[29:25],Port 2 raw bit,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31"
+          "source": "DBP3O[29:25],Port 2 raw bit,0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31"
         },
         {
           "text": " Port 2 rate:          15 Hz",
           "selectable": true,
           "disabled": false,
-          "source": "P3O[19:17],Port 2 rate,5 Hz,10 Hz,15 Hz,20 Hz,30 Hz"
+          "source": "DBP3O[19:17],Port 2 rate,5 Hz,10 Hz,15 Hz,20 Hz,30 Hz"
         },
         {
           "text": " Raw and generated separate",
@@ -399,37 +400,37 @@
           "text": " Port 1 display:         Raw",
           "selectable": true,
           "disabled": false,
-          "source": "P4O[56],Port 1 display,Raw,Calibrated"
+          "source": "DAP4O[56],Port 1 display,Raw,Calibrated"
         },
         {
           "text": " Capture port 1 center",
           "selectable": true,
           "disabled": false,
-          "source": "P4T[58],Capture port 1 center"
+          "source": "DAP4T[58],Capture port 1 center"
         },
         {
           "text": " Port 1 deadzone:          0",
           "selectable": true,
           "disabled": false,
-          "source": "P4O[62:60],Port 1 deadzone,0,2,4,8,16"
+          "source": "DAP4O[62:60],Port 1 deadzone,0,2,4,8,16"
         },
         {
           "text": " Port 1 invert X:        Off",
           "selectable": true,
           "disabled": false,
-          "source": "P4O[66],Port 1 invert X,Off,On"
+          "source": "DAP4O[66],Port 1 invert X,Off,On"
         },
         {
           "text": " Port 1 invert Y:        Off",
           "selectable": true,
           "disabled": false,
-          "source": "P4O[67],Port 1 invert Y,Off,On"
+          "source": "DAP4O[67],Port 1 invert Y,Off,On"
         },
         {
           "text": " Port 1 swap sticks:     Off",
           "selectable": true,
           "disabled": false,
-          "source": "P4O[70],Port 1 swap sticks,Off,On"
+          "source": "DAP4O[70],Port 1 swap sticks,Off,On"
         },
         {
           "text": " ",
@@ -441,37 +442,37 @@
           "text": " Port 2 display:         Raw",
           "selectable": true,
           "disabled": false,
-          "source": "P4O[57],Port 2 display,Raw,Calibrated"
+          "source": "DBP4O[57],Port 2 display,Raw,Calibrated"
         },
         {
           "text": " Capture port 2 center",
           "selectable": true,
           "disabled": false,
-          "source": "P4T[59],Capture port 2 center"
+          "source": "DBP4T[59],Capture port 2 center"
         },
         {
           "text": " Port 2 deadzone:          0",
           "selectable": true,
           "disabled": false,
-          "source": "P4O[65:63],Port 2 deadzone,0,2,4,8,16"
+          "source": "DBP4O[65:63],Port 2 deadzone,0,2,4,8,16"
         },
         {
           "text": " Port 2 invert X:        Off",
           "selectable": true,
           "disabled": false,
-          "source": "P4O[68],Port 2 invert X,Off,On"
+          "source": "DBP4O[68],Port 2 invert X,Off,On"
         },
         {
           "text": " Port 2 invert Y:        Off",
           "selectable": true,
           "disabled": false,
-          "source": "P4O[69],Port 2 invert Y,Off,On"
+          "source": "DBP4O[69],Port 2 invert Y,Off,On"
         },
         {
           "text": " Port 2 swap sticks:     Off",
           "selectable": true,
           "disabled": false,
-          "source": "P4O[71],Port 2 swap sticks,Off,On"
+          "source": "DBP4O[71],Port 2 swap sticks,Off,On"
         },
         {
           "text": " Calibration: display only",
@@ -641,6 +642,12 @@
           "source": "P6-,Target 3.0.034.1 / EXP"
         },
         {
+          "text": " BlisSTer firmware only",
+          "selectable": false,
+          "disabled": false,
+          "source": "P6-,BlisSTer firmware only"
+        },
+        {
           "text": " Installed firmware: unknown",
           "selectable": false,
           "disabled": false,
@@ -669,11 +676,6 @@
           "selectable": false,
           "disabled": false,
           "source": "P6-,Tests pause in this mode"
-        },
-        {
-          "text": "",
-          "selectable": false,
-          "source": "padding"
         },
         {
           "text": "",

@@ -1,0 +1,404 @@
+{
+  "description": "Eight actual RTL raster captures with synthetic fixture inputs, plus configuration-derived OSD previews. Not captures from a running MiSTer.",
+  "local_base_commit": "f3e12fe9430d47ebf84c3c9f3207fe36a9e3ddef",
+  "provenance_note": {
+    "local_base_commit": "Starting local commit only; this is not the final integrated source commit and does not claim that final verification used a clean checkout of that commit.",
+    "exact_provenance": "The SHA-256 values of the renderer sources, atlas MEM/MIF/metadata, fixture and emitted captures identify the exact bytes used.",
+    "capture_fixture": "The eight rasters were emitted by the first compiled fixture, identified by capture_fixture_sha256. Source-Commit in their PNG metadata identifies the same local base only.",
+    "final_regression_fixture": "The final complete adapter regression used regression_fixture_sha256 after a test-only adjustment: exclude the eight-character P1 adapter-name rectangle from the unchanged-panel hash, and separately verify every glyph pixel against BLISSTER or GPA ADV. The renderer and atlas bytes did not change between capture and the final passing regression."
+  },
+  "source_files": {
+    "Utilities/LLAPI-Tool/LLAPITest.sv": {
+      "bytes": 42952,
+      "sha256": "665f408549f2fc67abd2532d4e88661702ab942673c070b2afc337673bf95eed"
+    },
+    "Utilities/LLAPI-Tool/rtl/bu_link.sv": {
+      "bytes": 7383,
+      "sha256": "5b297c0bf6ff0e6a9bd886f4b2dbc769d21c64e6ce4d4915fa9c862c16c60a30"
+    },
+    "Utilities/LLAPI-Tool/rtl/bu_uart.sv": {
+      "bytes": 2466,
+      "sha256": "603c23f4e32ab9908b3bd6869bdadb4215923be5b3ad399d83142275ac282825"
+    },
+    "Utilities/LLAPI-Tool/rtl/controller_art_metadata.hex": {
+      "bytes": 13440,
+      "sha256": "1e117686c9ec4f79af87efa02d2e03090064d361fc3fa50425fce7690c936564"
+    },
+    "Utilities/LLAPI-Tool/rtl/controller_art_pixels.mem": {
+      "bytes": 5160960,
+      "sha256": "85baa9d0db4a6eb415d7e161c15a35049348e0df451377142c3d040d0b67df11"
+    },
+    "Utilities/LLAPI-Tool/rtl/controller_art_pixels.mif": {
+      "bytes": 1758879,
+      "sha256": "3380b5b7ad6a465f0169fa7b3e83de7a70d9cfbfc2e3ba9d13bb8e23777c5fea"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_auto_rumble.sv": {
+      "bytes": 9763,
+      "sha256": "05f3d5be4260a93cee0313dd124c3dd44e7a8d38a150d59119dd83cd3d97b5dc"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_autofire_test.sv": {
+      "bytes": 8390,
+      "sha256": "cd242421e72b5460369d50c49889bd03bc3259277e4b0156078400357cabda04"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_axis_test.sv": {
+      "bytes": 3964,
+      "sha256": "f072c03d2319b55d142a1af0a08bf544fd8fe713220ae362e94b9a00639fbcc1"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_art.sv": {
+      "bytes": 12924,
+      "sha256": "f8988e28b72181acac5c03ee0bb11be7c07a5c36aff1baf9fe6b4e4bd238e04b"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_art_catalog.svh": {
+      "bytes": 361,
+      "sha256": "ae50403b9307ed28ae3545927c41c3f587d5c89c8127c6d403b8e4a505ec7cb1"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_art_select.sv": {
+      "bytes": 7337,
+      "sha256": "178558d5424ea75e7f3c1eebbe71eeb2bab5b0c8716f370c621807b9704699b3"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_map.sv": {
+      "bytes": 64123,
+      "sha256": "aab8151ec180c57083bffa3a68c8e6a1ff013aa4a7332c390157b1742db0d221"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_profile.sv": {
+      "bytes": 25340,
+      "sha256": "516310cb5b9ea129b0fbc218b65c2770cd33ad71dd2ea83d11fa1b674171208b"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_diagram_state.sv": {
+      "bytes": 7257,
+      "sha256": "1941b66e09133005d9dce226b1187c4cba6fd74e5976ab5040768402be8ed406"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_firmware_update.sv": {
+      "bytes": 5249,
+      "sha256": "afba2d952db3403ab8c290e6984c8cbed517ef3cd71d53996d25d969552bb813"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_legacy_josh.sv": {
+      "bytes": 18077,
+      "sha256": "2406eaefbb70e9b03e830ceafca8411b0c466545cce79f5979837eb50865ab10"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_legacy_rumble_test.sv": {
+      "bytes": 2427,
+      "sha256": "fd3394cd8bc73812e1b7253f57249997782032f86deacd9743d8c808e353282e"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_port_diagnostics.sv": {
+      "bytes": 8150,
+      "sha256": "0c40e2986ee1e5e3637df10aeaf8b05a6327ecb6bcd98d1e5e46d28910da9dde"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_profile_follow.sv": {
+      "bytes": 5356,
+      "sha256": "1b6c922f0d7310e1ab95ae3bd194bfc735fca1d90853cc181ce3805d7a41bc17"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_rumble_test.sv": {
+      "bytes": 9054,
+      "sha256": "39de462d8001683fc1a26b254692e4681b67dfe558d0693670c083cb60804bf1"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_snac_bus.sv": {
+      "bytes": 7777,
+      "sha256": "25058d417056ae7023bc8b16c9e3787f59d9595f4223f963006954eb59fc5027"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_snac_classic.sv": {
+      "bytes": 17366,
+      "sha256": "391f0b3da7e02b97bbbf5a85257a23996be6acdbf8b5450ed0e85823cc8c45b7"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_snac_map.sv": {
+      "bytes": 7587,
+      "sha256": "2c15bebe8ec2d43283e91871cd136428cade1536b1d6ae63d51e965554f1d58b"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_snac_n64.sv": {
+      "bytes": 13880,
+      "sha256": "bf7d41c2d8678c65baea06cacf698b3b6d7ff6bd0d3ebc5f161d3bda397dab37"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_snac_psx.sv": {
+      "bytes": 13191,
+      "sha256": "6252d469a925b6d7eb3d70a6f48770a09f4b89591694eb82fe2f94d161ff8880"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_test_font.sv": {
+      "bytes": 4521,
+      "sha256": "3de5e1383182767f59444f97e753d41b9176f82a4e81caceb9cf73c9ae7384bf"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_test_pll.sv": {
+      "bytes": 2163,
+      "sha256": "8d6044ca70cd1db859e667cc70cd6f76da00f0fada2af4cb2aa00bec3dabbc19"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_test_port.sv": {
+      "bytes": 10416,
+      "sha256": "ab99ead80e9538504855896b5034e6f92fa5f6a04d79b8c8037174f5008e314e"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_test_video.sv": {
+      "bytes": 63241,
+      "sha256": "373cac7328754e4a7492d7bb7a1229ee16472b111367bac7f3099a3bd665b0ae"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_usb_input.sv": {
+      "bytes": 6458,
+      "sha256": "0a697b94915c5c0b7941241968292452470f3f084ae981a44757cbe073f3529b"
+    },
+    "Utilities/LLAPI-Tool/rtl/llapi_usb_rumble_test.sv": {
+      "bytes": 3473,
+      "sha256": "c87757039dbaa68a2682dcda72685e3593f72ec889c3db2a75b3fbd82f81ef1b"
+    },
+    "Utilities/LLAPI-Tool/tests/video_tb.sv": {
+      "bytes": 22554,
+      "sha256": "af37187b7d8d1934621bc561bbb577639a26b7983fce71fabfe1c5e285a288ec"
+    },
+    "Utilities/LLAPI-Tool/tools/render_osd_previews.py": {
+      "bytes": 12989,
+      "sha256": "0b50389af220588f02553bba1acbbe33ed384196cc9981efc096d603d78aaded"
+    }
+  },
+  "capture_fixture_sha256": "af37187b7d8d1934621bc561bbb577639a26b7983fce71fabfe1c5e285a288ec",
+  "regression_fixture_sha256": "ebbe130731371ddbc5be3c5bfeca0ac4199d73d003e89725618c535b18b537b8",
+  "atlas_schema": 2,
+  "captures": [
+    {
+      "file": "controller-lab-1.1.1-auto-rumble.png",
+      "frame": 1,
+      "fixture_args": [
+        "+AUTO_RUMBLE_PREVIEW",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 19573,
+      "png_sha256": "dd3d97bb6d63543214cf32f2df6d5c2c05ce075e3ef523d527db6748deea2705",
+      "ppm_sha256": "5a437fdf68959231becd607f45ab05318d4feafea067648685789523aec932c1"
+    },
+    {
+      "file": "controller-lab-1.1.1-firmware.png",
+      "frame": 1,
+      "fixture_args": [
+        "+USB_SECOND",
+        "+DIAGRAM_PREVIEW",
+        "+FIRMWARE_PREVIEW",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 21797,
+      "png_sha256": "23a609f4f4ffe33fcfc5bf9821ff0e8b347374f8acce3958650cb403ccd517e4",
+      "ppm_sha256": "393cce4e3b1b17bfb7f510296acc5fee22f80c82fdd899a47c0fd51541888d54"
+    },
+    {
+      "file": "controller-lab-1.1.1-gpa-1p.png",
+      "frame": 3,
+      "fixture_args": [
+        "+ADAPTER_PORTS",
+        "+CAPTURE_FRAME=3",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 15765,
+      "png_sha256": "846fca72fa3d1894d54f1aed699f8b542762908ad5637989e9a29892d095d3e9",
+      "ppm_sha256": "51d97a9c114571d70b31350205a96943438152bc71b172fcc3ccf95cb173f9c1"
+    },
+    {
+      "file": "controller-lab-1.1.1-raw.png",
+      "frame": 1,
+      "fixture_args": [
+        "+RAW_FIRST",
+        "+BUTTONS_ALL",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 18840,
+      "png_sha256": "a35e27b662284a2d373fd082202ffabec39af8d712737a4203794a90759b7790",
+      "ppm_sha256": "e61597ab624cb258a5f62a45c13ff85dfe741b728b1b29dd84b10c353bf2a4a4"
+    },
+    {
+      "file": "controller-lab-1.1.1-simulation.png",
+      "frame": 1,
+      "fixture_args": [
+        "+USB_SECOND",
+        "+DIAGRAM_PREVIEW",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 21541,
+      "png_sha256": "63fa4d88fa98d249e671f50a0b715a3cabc3c4bf0cd408e26236f1b0aa5e087a",
+      "ppm_sha256": "fb086372840b1af1260bf02ecc989ce3cab5ed4ed5384f707f14dcf7bd18065e"
+    },
+    {
+      "file": "controller-lab-1.1.1-snac-n64.png",
+      "frame": 1,
+      "fixture_args": [
+        "+SNAC_N64",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 17150,
+      "png_sha256": "1c1ed3f6c22562af949d8a24bc43f6e40053211a7eb09ee541b63e184540c5b2",
+      "ppm_sha256": "5e3b8b14cb630cc16f71963cb39d8125223931161e13a3cea625f17e3b958a73"
+    },
+    {
+      "file": "controller-lab-1.1.1-snac-psx.png",
+      "frame": 1,
+      "fixture_args": [
+        "+SNAC_PSX",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 17669,
+      "png_sha256": "1b3b4b239029868d90951c3c0d4aa3a09694f9565ddba635564cfd889c00b1f7",
+      "ppm_sha256": "53b1ac5e45690d3765b08be1e01ab65efc6d217f8f82c1bd879acf5dae31f05a"
+    },
+    {
+      "file": "controller-lab-1.1.1-snac-snes-usb.png",
+      "frame": 1,
+      "fixture_args": [
+        "+SNAC_PREVIEW",
+        "+CAPTURE_ONLY"
+      ],
+      "png_bytes": 20608,
+      "png_sha256": "737484e2a76931f11671954bbc53892b7b95749067c885349e55fbb85b0f060e",
+      "ppm_sha256": "bb94970cff0bc84e4f45dcb12a8dccd48939c0ab9a3279c76dda483a803c3370"
+    }
+  ],
+  "osd": [
+    {
+      "file": "osd-analog-native.png",
+      "bytes": 29534,
+      "sha256": "e121adc022ed7cc75451471bf0da9fb4260b4730464cc3c73459d3696742f9ab",
+      "group": "main"
+    },
+    {
+      "file": "osd-analog.png",
+      "bytes": 40523,
+      "sha256": "d2606a0527cdf3dedefa7ff47410bb62bdd4c8b2539b562b07d1eb7f24f81909",
+      "group": "main"
+    },
+    {
+      "file": "osd-autofire-native.png",
+      "bytes": 27188,
+      "sha256": "135a48188aa3bf2bd98b4b83efefaa03fffed1c167273e4d05c927eb1e44684e",
+      "group": "main"
+    },
+    {
+      "file": "osd-autofire.png",
+      "bytes": 38112,
+      "sha256": "5f3c4e0406c423011ef136f27c847ae68dd56a70836189b3f77f9ef6d25ee476",
+      "group": "main"
+    },
+    {
+      "file": "osd-firmware-native.png",
+      "bytes": 29952,
+      "sha256": "6b19df50378d5b5cbc41c9fd41d2bc2a2e605e6285aff88ae213ea58c258112a",
+      "group": "firmware"
+    },
+    {
+      "file": "osd-firmware-preview-manifest.json",
+      "bytes": 23721,
+      "sha256": "9c79d58a9cf6333f58afcbb10cb34c5f4c74f7306277742868886b09650bff25",
+      "group": "firmware"
+    },
+    {
+      "file": "osd-firmware.png",
+      "bytes": 40824,
+      "sha256": "334820ca6ca4b120e8903bb4d4a149d0d77c2fedda22d7ceac65ffc55efdaed4",
+      "group": "firmware"
+    },
+    {
+      "file": "osd-gpa-main-native.png",
+      "bytes": 21272,
+      "sha256": "f7a2bdf0b62cda8bb9da44de88f74e97a15d042f34bb03b002717f1c7d782363",
+      "group": "gpa"
+    },
+    {
+      "file": "osd-gpa-main.png",
+      "bytes": 30356,
+      "sha256": "10029d93d6b09e89ffaf1e31636dd29be4bf7f13f2742b1214826e6c002bc543",
+      "group": "gpa"
+    },
+    {
+      "file": "osd-gpa-port2-native.png",
+      "bytes": 21503,
+      "sha256": "7ac392b25417ea47e76e68090ce6f2729adb341474a875a6fb6faad5b030f1bb",
+      "group": "gpa"
+    },
+    {
+      "file": "osd-gpa-port2.png",
+      "bytes": 30610,
+      "sha256": "db535e0bd2b67eee6e47c4d4be00a8ae3a4776b74d463245912556c1df2cd15c",
+      "group": "gpa"
+    },
+    {
+      "file": "osd-gpa-preview-manifest.json",
+      "bytes": 23696,
+      "sha256": "9210a3c2db1174f885131976e3160aeba113671849823fcfd6ff3aa6007549bb",
+      "group": "gpa"
+    },
+    {
+      "file": "osd-main-native.png",
+      "bytes": 29048,
+      "sha256": "027ed3cb8ec109905f99fc745ff734d8771792f78be4f08ab335aed3bf3f36e0",
+      "group": "main"
+    },
+    {
+      "file": "osd-main.png",
+      "bytes": 39992,
+      "sha256": "bcfd74c181bc657c4a7cc3c6dbd1e1025859ad4e85d1ee75dfb1c41ce9397a11",
+      "group": "main"
+    },
+    {
+      "file": "osd-port1-native.png",
+      "bytes": 28772,
+      "sha256": "0e5c295041c635caf9240bf5de937365b752a1233a3bfdc6fc71d52807f91eb5",
+      "group": "main"
+    },
+    {
+      "file": "osd-port1.png",
+      "bytes": 39464,
+      "sha256": "876eef5d1a45f3a5dce86ff7b656ebd5e80ae3c1ab15309e892cb9e905447441",
+      "group": "main"
+    },
+    {
+      "file": "osd-port2-native.png",
+      "bytes": 29190,
+      "sha256": "b3de8c76af4001faa78af133da4ed04fe872ed3bba2ad6a8217d5fc533479b24",
+      "group": "main"
+    },
+    {
+      "file": "osd-port2.png",
+      "bytes": 40230,
+      "sha256": "7dd895773f4f8f61041948d1a872e57d380c104cae98b1b5512688a921f83077",
+      "group": "main"
+    },
+    {
+      "file": "osd-preview-manifest.json",
+      "bytes": 23718,
+      "sha256": "0a96227e7222d12c7b8829b0b80223f3eeb2b907365827418819681c1dfb375c",
+      "group": "main"
+    },
+    {
+      "file": "osd-rumble-native.png",
+      "bytes": 28833,
+      "sha256": "147ff08d6bd29100dfaddb74a35acf514258acb0af05f7f82bc3e6f20c8ec00d",
+      "group": "main"
+    },
+    {
+      "file": "osd-rumble.png",
+      "bytes": 39960,
+      "sha256": "8c7d1763b992fab427ee1d1bb57f2d27810b6a39ec3f7822ac61dd055353a579",
+      "group": "main"
+    },
+    {
+      "file": "osd-snac-native.png",
+      "bytes": 28275,
+      "sha256": "2a286dbe35fa59769ac3ff2941d8a73b5d6904d2e0b3297a8f2983bfa713c4b2",
+      "group": "snac"
+    },
+    {
+      "file": "osd-snac-preview-manifest.json",
+      "bytes": 23721,
+      "sha256": "b4c5defe91466c61ca100bd271c169a7bd38efd7b9c09f62701172d93aba0879",
+      "group": "snac"
+    },
+    {
+      "file": "osd-snac.png",
+      "bytes": 38741,
+      "sha256": "04333e5f45a3daa100b6b2ac01fcb8efcbc7c70915f8b197256a15763d049182",
+      "group": "snac"
+    }
+  ],
+  "adapter_regression": {
+    "result": "PASS",
+    "args": [
+      "+ADAPTER_PORTS"
+    ],
+    "frames": 6,
+    "shaded_pixel_checks": 233472,
+    "literal_adapter_label_pixel_checks": 2560,
+    "raw_lamp_checks": 320,
+    "p1_exclusion": "Only adapter-name glyph rectangle x=16..79,y=168..175; those pixels are checked separately against BLISSTER/GPA ADV.",
+    "note": "The initial fixture compared the adapter name as unchanged P1 content and failed when the corrected GPA label appeared. The parent-authorized fixture correction checks the name explicitly; the adjusted full RGB regression passed."
+  }
+}
