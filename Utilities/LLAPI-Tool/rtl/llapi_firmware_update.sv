@@ -5,7 +5,7 @@
 // can accept an action. OSD/core resets do not reset this session interlock.
 module llapi_firmware_update (
     input wire clk, reset,
-    input wire request_mode,
+    input wire request_mode, package_allowed,
     input wire [3:0] actions,
     input wire [1:0] target,
     input wire ports_quiet,
@@ -23,6 +23,7 @@ module llapi_firmware_update (
     wire [1:0] command_port;
     llapi_firmware_gate gate (
         .clk(clk), .reset(reset), .request_mode(request_mode),
+        .package_allowed(package_allowed),
         .actions(actions), .target(target), .ports_quiet(ports_quiet),
         .linked(linked), .pending(pending), .command_ready(command_ready),
         .state(state), .active_port(active_port), .flags(flags),
@@ -43,7 +44,7 @@ endmodule
 // a possible flash session. Losing the link or changing the mode switch cannot
 // release LLAPI while an operation may still be running on the ARM processor.
 module llapi_firmware_gate (
-    input wire clk, reset, request_mode,
+    input wire clk, reset, request_mode, package_allowed,
     input wire [3:0] actions,
     input wire [1:0] target,
     input wire ports_quiet, linked, pending, command_ready,
@@ -64,9 +65,11 @@ module llapi_firmware_gate (
     wire one_action = pressed != 0 && (pressed & (pressed - 1'b1)) == 0;
     wire terminal_state = state == 0 || state == 2 || state == 6 || state == 7 || state == 8;
     wire common_ready = hold_tests && ports_quiet && linked && command_ready && !pending;
-    wire check_ready = common_ready && request_mode && !operation_lock && terminal_state;
+    wire check_ready = common_ready && request_mode && package_allowed && !operation_lock && terminal_state;
     wire prepare_ready = check_ready && flags[1] && target != 3;
-    wire confirm_ready = common_ready && (state == 3 || state == 5) && active_port != 0;
+    // Never start the BlisSTer programmer for a GPA/SNAC selection. A release
+    // acknowledgement and cancellation remain available to end an old session.
+    wire confirm_ready = common_ready && ((state == 3 && package_allowed) || state == 5) && active_port != 0;
     wire cancel_ready = common_ready && state != 4;
 
     assign hold_tests = request_mode || hold_latched || operation_lock;

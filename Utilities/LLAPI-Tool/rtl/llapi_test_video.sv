@@ -7,6 +7,8 @@ module llapi_test_video (
     input wire clk,
     input wire reset,
     input wire [1:0] enabled,
+    input wire [1:0] port_unavailable,
+    input wire llapi_gpa, user_mode_snac,
     input wire [1:0] source_usb, source_snac,
     input wire [1:0][6:0] snac_art_id,
     input wire [1:0] snac_presence_known, snac_supported_ports,
@@ -127,6 +129,8 @@ module llapi_test_video (
 
     // Capture one coherent display frame. The transport remains live throughout.
     reg [1:0] s_enabled = 0, s_valid = 0, s_report_seen = 0;
+    reg [1:0] s_unavailable = 0;
+    reg s_llapi_gpa = 0, s_user_mode_snac = 0;
     reg [1:0] s_source_usb = 0, s_usb_osd_paused = 0, s_id_legacy = 0, s_mapping_known = 0;
     reg [1:0] s_source_snac=0, s_snac_presence=0, s_snac_supported=0;
     reg s_snac_configuration_ok=0;
@@ -195,6 +199,7 @@ module llapi_test_video (
     always @(posedge clk) begin
         if (reset) begin
             s_enabled <= 0; s_valid <= 0; s_report_seen <= 0;
+            s_unavailable <= 0; s_llapi_gpa <= 0; s_user_mode_snac <= 0;
             s_source_usb <= 0; s_usb_osd_paused <= 0; s_id_legacy <= 0; s_mapping_known <= 0;
             s_source_snac<=0; s_snac_presence<=0; s_snac_supported<=0;
             s_snac_configuration_ok<=0; s_snac_art_id<=0; s_snac_native<=0;
@@ -225,7 +230,10 @@ module llapi_test_video (
             end
         end else begin
             if (!pixel_phase && hcount == 0 && vcount == 0) begin
-                s_enabled <= enabled; s_valid <= valid; s_report_seen <= report_seen;
+                s_enabled <= enabled & ~port_unavailable; s_valid <= valid & ~port_unavailable;
+                s_report_seen <= report_seen;
+                s_unavailable <= port_unavailable; s_llapi_gpa <= llapi_gpa;
+                s_user_mode_snac <= user_mode_snac;
                 s_source_usb <= source_usb; s_usb_osd_paused <= usb_osd_paused;
                 s_source_snac<=source_snac; s_snac_presence<=snac_presence_known;
                 s_snac_supported<=snac_supported_ports; s_snac_configuration_ok<=snac_configuration_ok;
@@ -424,7 +432,8 @@ module llapi_test_video (
     wire [6:0] view_art_id = hcount >= 320 ? art_id[1] : art_id[0];
     wire art_port_select = hcount >= 320;
     wire [9:0] art_local_x = hcount - (art_port_select ? 10'd400 : 10'd80);
-    wire art_region = vcount >= 88 && vcount < 152 && art_local_x < 160;
+    wire art_region = vcount >= 88 && vcount < 152 && art_local_x < 160 &&
+                      !s_unavailable[art_port_select];
     wire [5:0] art_local_y = vcount - 10'd88;
     wire art_opaque;
     wire [23:0] art_color;
@@ -554,8 +563,11 @@ module llapi_test_video (
             end
             if ((hcount>>3)>=27)
                 character=text_char(s_osd_suspends?"OSD: SUSPEND":"OSD: LIVE   ",12,(hcount>>3)-27);
-            if ((hcount>>3)>=47)
-                character=text_char("LLAPI / SNAC / USB",18,(hcount>>3)-47);
+            if ((hcount>>3)>=47) begin
+                if (s_user_mode_snac) character=text_char("SNAC / USB",10,(hcount>>3)-47);
+                else if (s_llapi_gpa) character=text_char("LLAPI GPA ADV 1P / USB",22,(hcount>>3)-47);
+                else character=text_char("LLAPI BLISSTER 2P / USB",23,(hcount>>3)-47);
+            end
             foreground = C_DIM;
         end else if (x >= 0 && x < 304) begin
             case (row)
@@ -625,7 +637,7 @@ module llapi_test_video (
                     if(s_source_usb[player]) character=text_char("USB HPS MAPPED / NO HID ID",26,column-1);
                     else if(s_source_snac[player]) character=text_char("SNAC / NORMALIZED BUTTONS",25,column-1);
                     else begin
-                        character=text_char("BLISSTER / MAP FW? / RAW",24,column-1);
+                        character=text_char(s_llapi_gpa?"GPA ADV  / MAP FW? / RAW":"BLISSTER / MAP FW? / RAW",24,column-1);
                         if(column==18) character=view_firmware_map==1?"3":view_firmware_map==2?"4":"?";
                         if(column>=22) character=text_char(s_mapping_known[player]?"LABELS":"RAW   ",6,column-22);
                         if(view_firmware_map==0 && s_mapping_known[player])
@@ -986,6 +998,49 @@ module llapi_test_video (
             endcase
         end
 
+        // An unavailable physical slot is a shaded, quiet panel. Do not leave
+        // old measurements or bright controller controls behind after a swap.
+        // USB availability is decided upstream and is never dimmed by GPA/SNAC.
+        if (s_unavailable[player] && vcount >= 40 && vcount < 424 && x >= 0 && x < 304) begin
+            character = " "; foreground = 24'h74818C; background = 24'h101820;
+            if (x==0 || x==303 || vcount==40 || vcount==423) background=24'h24313B;
+            case (row)
+                6,7: begin
+                    font_row=(vcount-48)>>1;
+                    if(column==1) character="P";
+                    if(column==2) character=player?"2":"1";
+                    if(column>=5) character=text_char("PORT UNAVAILABLE",16,column-5);
+                end
+                12: character=text_char(s_source_snac[player] && !s_snac_configuration_ok ?
+                    "ADAPTER MISMATCH " : "1 PLAYER ONLY   ",16,column-10);
+                15: begin
+                    if(s_source_snac[player]) character=text_char("SNAC / SELECTED ADAPTER",23,column-7);
+                    else character=text_char("GPA ADVANCED / LEVEL SHIFTER",28,column-4);
+                end
+                18: character=text_char("THIS PORT IS NOT AVAILABLE",26,column-5);
+                20: character=text_char("INPUT AND MOTOR TESTS OFF",25,column-6);
+                25: character=text_char("CHANGE SOURCE IN F12",20,column-8);
+                27: character=text_char("USB CAN USE THIS SLOT",21,column-8);
+                default: ;
+            endcase
+        end
+        if (s_firmware_hold && (s_llapi_gpa || s_user_mode_snac) && row >= 54 && row <= 58) begin
+            character=" "; foreground=C_DIM;
+            case(row)
+                54: begin
+                    character=text_char("FIRMWARE: BLISSTER PACKAGE UNAVAILABLE FOR THIS ADAPTER",55,footer_column);
+                    foreground=C_ORANGE;
+                end
+                55: begin
+                    if(s_user_mode_snac) character=text_char("SNAC IS A NATIVE INPUT MODE, NOT A BLISSTER FIRMWARE TARGET.",60,footer_column);
+                    else character=text_char("GPA ADVANCED REQUIRES ITS OWN FIRMWARE AND PROGRAMMER.",54,footer_column);
+                end
+                56: character=text_char("SELECT BLISSTER IN LLAPI MODE TO USE THE INCLUDED HELPER.",57,footer_column);
+                57: character=text_char("NEW FLASH ACTIONS ARE DISABLED. CANCEL CAN END AN OLD SESSION.",62,footer_column);
+                58: character=text_char("TURN FIRMWARE MODE OFF TO RESUME CONTROLLER TESTS.",50,footer_column);
+                default: ;
+            endcase
+        end
         if (row == 59) begin
             character=text_char("CONTROLLER LAB 1.1.1 / LEGACY + JOSH / 1.2 / 1.3X EXP / SNAC / USB",66,(hcount>>3)-2);
             foreground=C_DIM;

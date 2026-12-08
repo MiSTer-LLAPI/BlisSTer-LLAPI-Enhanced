@@ -36,14 +36,23 @@ module llapi_controller_art #(
     localparam integer PIXELS_PER_ART = 160*64;
     localparam integer PIXEL_ADDRESS_BITS = $clog2(ART_COUNT*PIXELS_PER_ART);
     localparam integer META_ADDRESS_BITS = $clog2(ART_COUNT*32);
-    (* romstyle = "M10K" *) reg [4:0] pixels [0:ART_COUNT*PIXELS_PER_ART-1];
+    // Synthesis consumes an equivalent MIF without elaborating every texel
+    // into an HDL initial assignment. Simulators retain the exact MEM path.
+    (* romstyle = "M10K", ram_init_file = "rtl/controller_art_pixels.mif" *)
+    reg [4:0] pixels [0:ART_COUNT*PIXELS_PER_ART-1];
     (* romstyle = "M10K" *) reg [15:0] metadata [0:ART_COUNT*32-1];
     initial begin
+        // synthesis translate_off
         $readmemb(PIXEL_FILE, pixels);
+        // synthesis translate_on
         $readmemh(METADATA_FILE, metadata);
     end
 
     reg [1:0][399:0] frame_metadata = 0;
+    // Schema 2 uses 72 formerly reserved metadata bits for resting colors.
+    // Bit 472 is an explicit enable flag; old zero padding retains palette[7].
+    // Keep this separate so the original 400-bit control/axis cache is intact.
+    reg [1:0][71:0] frame_idle_palette = {2{{24{3'd7}}}};
     reg [1:0][6:0] frame_art = 0;
     reg [1:0][23:0] frame_pressed = 0;
     reg [1:0][23:0] frame_analog_active = 0;
@@ -98,6 +107,7 @@ module llapi_controller_art #(
     always @(posedge clk) begin
         if (reset) begin
             state <= 0; frame_metadata <= 0; frame_art <= 0;
+            frame_idle_palette <= {2{{24{3'd7}}}};
             frame_pressed <= 0; frame_analog_active <= 0; marker_enabled <= 0;
             marker_x <= 0; marker_y <= 0; metadata_ready <= 0;
             loading_port <= 0; word_index <= 0; slot_index <= 0;
@@ -119,9 +129,22 @@ module llapi_controller_art #(
             end
             3: state <= 4;
             4: begin
-                if (loading_port) frame_metadata[1][word_index*16 +: 16] <= metadata_word;
-                else frame_metadata[0][word_index*16 +: 16] <= metadata_word;
-                if (word_index == 24) begin
+                if (word_index < 25) begin
+                    if (loading_port) frame_metadata[1][word_index*16 +: 16] <= metadata_word;
+                    else frame_metadata[0][word_index*16 +: 16] <= metadata_word;
+                end else if (word_index < 29) begin
+                    if (loading_port) frame_idle_palette[1][(word_index-25)*16 +: 16] <= metadata_word;
+                    else frame_idle_palette[0][(word_index-25)*16 +: 16] <= metadata_word;
+                end else begin
+                    if (loading_port) begin
+                        if (metadata_word[8]) frame_idle_palette[1][71:64] <= metadata_word[7:0];
+                        else frame_idle_palette[1] <= {24{3'd7}};
+                    end else begin
+                        if (metadata_word[8]) frame_idle_palette[0][71:64] <= metadata_word[7:0];
+                        else frame_idle_palette[0] <= {24{3'd7}};
+                    end
+                end
+                if (word_index == 29) begin
                     if (!loading_port) begin loading_port <= 1; word_index <= 0; state <= 2; end
                     else begin loading_port <= 0; slot_index <= 0; state <= 5; end
                 end else begin word_index <= word_index + 1'b1; state <= 2; end
@@ -183,6 +206,10 @@ module llapi_controller_art #(
     end
 
     wire [191:0] palette = pixel_port ? frame_metadata[1][191:0] : frame_metadata[0][191:0];
+    wire [71:0] idle_palette = pixel_port ? frame_idle_palette[1] : frame_idle_palette[0];
+    wire [4:0] zone_index = texel - 5'd8;
+    // Reuse the existing RGB palette mux; only its three-bit index changes.
+    wire [2:0] base_palette_index = texel < 8 ? texel[2:0] : idle_palette[zone_index*3 +: 3];
     wire [23:0] pressed_slots = pixel_port ? frame_pressed[1] : frame_pressed[0];
     wire [23:0] analog_slots = pixel_port ? frame_analog_active[1] : frame_analog_active[0];
     wire [1:0] visible_markers = pixel_port ? marker_enabled[1] : marker_enabled[0];
@@ -193,9 +220,11 @@ module llapi_controller_art #(
     integer axis;
     always @* begin
         opaque = pixel_enabled && texel != 0;
-        color = texel < 8 ? palette[texel[2:0]*24 +: 24] :
-            (pressed_slots[texel-8] ? 24'h59D8DB :
-             analog_slots[texel-8] ? 24'hFFC07D : palette[191:168]);
+        color = palette[base_palette_index*24 +: 24];
+        if (texel >= 8) begin
+            if (pressed_slots[zone_index]) color = 24'h59D8DB;
+            else if (analog_slots[zone_index]) color = 24'hFFC07D;
+        end
         mx = 0; my = 0;
         // Moving stick/dial markers are overlaid on their own physical bodies.
         // All arithmetic for centers/displacement was done during blanking.
