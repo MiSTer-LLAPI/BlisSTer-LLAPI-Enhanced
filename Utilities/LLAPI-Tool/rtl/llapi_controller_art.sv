@@ -11,10 +11,10 @@
 module llapi_controller_art #(
     parameter integer ART_COUNT = `LLAPI_CONTROLLER_ART_COUNT,
 `ifdef LLAPI_TEST_SIMULATION
-    parameter PIXEL_FILE = "Utilities/LLAPI-Tool/rtl/controller_art_pixels.hex",
+    parameter PIXEL_FILE = "Utilities/LLAPI-Tool/rtl/controller_art_pixels.mem",
     parameter METADATA_FILE = "Utilities/LLAPI-Tool/rtl/controller_art_metadata.hex"
 `else
-    parameter PIXEL_FILE = "rtl/controller_art_pixels.hex",
+    parameter PIXEL_FILE = "rtl/controller_art_pixels.mem",
     parameter METADATA_FILE = "rtl/controller_art_metadata.hex"
 `endif
 ) (
@@ -39,7 +39,7 @@ module llapi_controller_art #(
     (* romstyle = "M10K" *) reg [4:0] pixels [0:ART_COUNT*PIXELS_PER_ART-1];
     (* romstyle = "M10K" *) reg [15:0] metadata [0:ART_COUNT*32-1];
     initial begin
-        $readmemh(PIXEL_FILE, pixels);
+        $readmemb(PIXEL_FILE, pixels);
         $readmemh(METADATA_FILE, metadata);
     end
 
