@@ -92,17 +92,59 @@ class ControllerArtBuildGate(unittest.TestCase):
                 identity = build.stage(template, project, allow_dirty=False)
             self.assertEqual(identity["version"], build.PROJECT_VERSION)
             self.assertEqual(identity["controller_art"], build.validate_controller_art(project))
+            self.assertEqual(identity["snac"], build.validate_snac_sources(project))
             artifacts = root / "artifacts"
             artifacts.mkdir()
             build.archive_sources(project, artifacts)
             with tarfile.open(artifacts / "LLAPITest-sources.tar.gz", "r:gz") as bundle:
                 hashes = json.load(bundle.extractfile("LLAPITest/source_hashes.json"))
                 for relative in ("controller_art.json", "requirements-art.txt", "tools/generate_controller_art.py",
-                                 "reference/controller-art-LICENSE", *build.ART_GENERATED_FILES):
+                                 "reference/controller-art-LICENSE", *build.ART_GENERATED_FILES,
+                                 "files.qip", *build.SNAC_SOURCE_FILES, "docs/SNAC.md"):
                     with self.subTest(path=relative):
                         self.assertEqual(bundle.extractfile("LLAPITest/" + relative).read(),
                                          (build.TOOL_ROOT / relative).read_bytes())
                         self.assertEqual(hashes[relative], build.sha256(build.TOOL_ROOT / relative))
+
+
+class SnacBuildGate(unittest.TestCase):
+    @staticmethod
+    def fixture(root):
+        # A simulation glob sees all five modules even when one has been
+        # omitted from the QIP used by the independent Quartus job.
+        for relative in build.SNAC_SOURCE_FILES:
+            path = root / relative
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("module " + path.stem + "; endmodule\n")
+        entries = ["set_global_assignment -name SYSTEMVERILOG_FILE " + relative
+                   for relative in build.SNAC_SOURCE_FILES]
+        (root / "files.qip").write_text("\n".join(entries) + "\n")
+        return entries
+
+    def test_simulation_glob_cannot_hide_reader_omitted_from_quartus_manifest(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            entries = self.fixture(root)
+            self.assertEqual(set(build.validate_snac_sources(root)["sources"]),
+                             set(build.SNAC_SOURCE_FILES))
+            (root / "files.qip").write_text("\n".join(entries[:-1]) + "\n")
+            self.assertEqual(len(list((root / "rtl").glob("llapi_snac_*.sv"))), 5)
+            with self.assertRaisesRegex(ValueError, "must occur once.*snac_map"):
+                build.validate_snac_sources(root)
+
+    def test_manifest_cannot_qualify_missing_or_duplicate_reader(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            entries = self.fixture(root)
+            path = root / build.SNAC_READER_FILES[0]
+            original = path.read_bytes()
+            path.unlink()
+            with self.assertRaisesRegex(ValueError, "source is missing"):
+                build.validate_snac_sources(root)
+            path.write_bytes(original)
+            (root / "files.qip").write_text("\n".join(entries + entries[:1]) + "\n")
+            with self.assertRaisesRegex(ValueError, "must occur once.*classic"):
+                build.validate_snac_sources(root)
 
 
 class BuildArtifactGate(unittest.TestCase):

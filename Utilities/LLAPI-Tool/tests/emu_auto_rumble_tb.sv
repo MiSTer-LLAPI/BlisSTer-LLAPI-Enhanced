@@ -23,6 +23,7 @@ module emu_auto_rumble_tb;
     );
     defparam dut.ports[0].transport.GUARD_US=2;
     defparam dut.ports[1].transport.GUARD_US=2;
+    defparam dut.snac_bus.GUARD_US=2;
     // Speed the identity policy only. The rumble engine still receives the
     // production parameter bytes and keeps its production host duration.
     defparam dut.ports[0].auto_rumble.CLK_HZ=1000000;

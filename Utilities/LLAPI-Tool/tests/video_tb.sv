@@ -9,6 +9,13 @@ module video_tb;
     // The Legacy fixture on P2 has no valid modes snapshot.
     reg [1:0] fault_seen=0,modes_valid=1;
     reg [1:0] source_usb=0,usb_osd_paused=0,id_legacy=0;
+    reg [1:0] source_snac=0,snac_presence_known=0,snac_supported_ports=0;
+    wire [1:0][6:0] snac_art_id;
+    reg [3:0] snac_protocol=1;
+    reg [1:0] snac_adapter=0;
+    reg snac_bank=0;
+    reg snac_configuration_ok=0;
+    reg [1:0][63:0] snac_native_report=0;
     reg [1:0] usb_motors=0;
     reg [1:0][1:0] firmware_map=0;
     reg [1:0][5:0] effective_profile={6'd12,6'd3};
@@ -16,19 +23,38 @@ module video_tb;
     wire [1:0][767:0] button_labels;
     wire [1:0][287:0] axis_labels;
     wire [1:0] mapping_known;
+    wire [1:0][191:0] llapi_cable_name, snac_cable_name;
+    wire [1:0][767:0] llapi_button_labels, snac_button_labels;
+    wire [1:0][287:0] llapi_axis_labels, snac_axis_labels;
+    wire [1:0] llapi_mapping_known, snac_mapping_known;
+    genvar p;
+    generate for(p=0;p<2;p=p+1) begin: maps
+        llapi_snac_map snac_map (
+            .protocol(snac_protocol),.adapter(snac_adapter),.bank(snac_bank),
+            .valid(valid[p]),.native_id(controller_type[p]),
+            .controller_name(),.cable_name(snac_cable_name[p]),.guide_name(),
+            .effective_profile(),.art_id(snac_art_id[p]),
+            .button_labels(snac_button_labels[p]),.axis_labels(snac_axis_labels[p]),
+            .mapping_known(snac_mapping_known[p])
+        );
+        assign cable_name[p]=source_snac[p]?snac_cable_name[p]:llapi_cable_name[p];
+        assign button_labels[p]=source_snac[p]?snac_button_labels[p]:llapi_button_labels[p];
+        assign axis_labels[p]=source_snac[p]?snac_axis_labels[p]:llapi_axis_labels[p];
+        assign mapping_known[p]=source_snac[p]?snac_mapping_known[p]:llapi_mapping_known[p];
+    end endgenerate
     llapi_controller_map map0 (
         .effective_profile(effective_profile[0]),.firmware_map(firmware_map[0]),.input_source(2'd0),
         .button_index(5'd0),.axis_index(4'd0),.button_label(),.axis_label(),
-        .button_labels(button_labels[0]),.axis_labels(axis_labels[0]),
-        .cable_name(cable_name[0]),.mapping_known(mapping_known[0]),
+        .button_labels(llapi_button_labels[0]),.axis_labels(llapi_axis_labels[0]),
+        .cable_name(llapi_cable_name[0]),.mapping_known(llapi_mapping_known[0]),
         .button_known(),.axis_known(),.source_kind()
     );
     llapi_controller_map map1 (
         .effective_profile(effective_profile[1]),.firmware_map(firmware_map[1]),
         .input_source(source_usb[1]?2'd1:2'd0),
         .button_index(5'd0),.axis_index(4'd0),.button_label(),.axis_label(),
-        .button_labels(button_labels[1]),.axis_labels(axis_labels[1]),
-        .cable_name(cable_name[1]),.mapping_known(mapping_known[1]),
+        .button_labels(llapi_button_labels[1]),.axis_labels(llapi_axis_labels[1]),
+        .cable_name(llapi_cable_name[1]),.mapping_known(llapi_mapping_known[1]),
         .button_known(),.axis_known(),.source_kind()
     );
     reg [1:0][7:0] controller_type=0,modes=0;
@@ -138,6 +164,47 @@ module video_tb;
             auto_rumble_notice_active=3;
             auto_rumble_notice_kind={2'd2,2'd1};
         end
+        if ($test$plusargs("SNAC_PREVIEW") || $test$plusargs("SNAC_PSX") || $test$plusargs("SNAC_N64")) begin
+            source_snac=2'b01;source_usb=2'b10;legacy_mode=0;manual_selected=1;
+            snac_configuration_ok=1;snac_supported_ports=3;modes_valid=0;
+            effective_profile[0]=3;effective_profile[1]=1;
+            controller_type=0;controller_name[0]="SUPER NINTENDO          ";
+            controller_name[1]="USB / GENERIC INPUT     ";
+            guide_name[0]="SNES            ";guide_name[1]="USB GENERIC PAD ";
+            profile_name[0]="SNAC / NATIVE   ";profile_name[1]="USB / HPS INPUT ";
+            buttons[0]=32'h00000899;buttons[1]=32'h00004121;
+            analog={2{72'hff8080008080008080}};
+            analog[1][7:0]=180;analog[1][15:8]=90;analog[1][23:16]=96;
+            snac_native_report[0]=64'h000000000000f6e6;
+            last_interval_us[0]=2210;max_interval_us[0]=2210;report_count[0]=986;
+            rumble_result[0]=3;rumble_count=0;auto_rumble_notice_active=0;
+            if ($test$plusargs("SNAC_PSX")) begin
+                snac_protocol=11;snac_adapter=1;source_snac=3;source_usb=0;
+                snac_presence_known=3;manual_selected=3;
+                controller_type={8'h73,8'h41};
+                controller_name[0]="PLAYSTATION DIGITAL     ";
+                controller_name[1]="PLAYSTATION DUALSHOCK   ";
+                guide_name[0]="PSX DIGITAL     ";guide_name[1]="PSX DUALSHOCK   ";
+                profile_name[1]="SNAC / NATIVE   ";effective_profile={6'd10,6'd10};
+                buttons[0]=32'h0000c191;buttons[1]=32'h0000326a;
+                analog[1][31:24]=50;analog[1][39:32]=190;
+                snac_native_report={64'h000078a432befeed,64'h000000000000a67e};
+                rumble_result=8'h33;
+            end
+            if ($test$plusargs("SNAC_N64")) begin
+                snac_protocol=12;snac_adapter=2;snac_bank=1;
+                source_snac=3;source_usb=0;snac_presence_known=3;manual_selected=3;
+                controller_type={8'h05,8'h05};effective_profile={6'd12,6'd12};
+                controller_name[0]="NINTENDO 64             ";controller_name[1]="NINTENDO 64             ";
+                guide_name[0]="NINTENDO 64     ";guide_name[1]="NINTENDO 64     ";
+                profile_name[1]="SNAC / NATIVE   ";buttons[0]=32'h00014128;buttons[1]=32'h000202c4;
+                analog[0][7:0]=180;analog[0][15:8]=90;
+                analog[1][7:0]=80;analog[1][15:8]=175;analog[1][23:16]=0;
+                snac_native_report={64'h00000000d3301244,64'h0000000026342468};
+                rumble_result=8'h33;
+            end
+            minimum_analog=analog;maximum_analog=analog;
+        end
         if ($test$plusargs("BUTTONS_ALL")) buttons={64{1'b1}};
         if ($test$plusargs("RAW_FIRST")) firmware_map[0]=0;
         if ($test$plusargs("V13_FIRST")) profile_name[0]="ENH1.3X IMM/EXT ";
@@ -233,6 +300,11 @@ module video_tb;
                     if(frame==1) begin
                         baseline_left=left_hash;baseline_right=right_hash;
                         baseline_firmware=firmware_hash;
+                        if($test$plusargs("CAPTURE_ONLY")) begin
+                            if(ppm!=0)$fclose(ppm);
+                            $display("CAPTURE complete: deterministic RTL frame; full regression is a separate run");
+                            $finish;
+                        end
                         buttons[0]=32'h090003af;
                         analog[0]=72'h08000080c02080ff00;
                         autofire_enabled[0]=1;autofire_armed[0]=1;

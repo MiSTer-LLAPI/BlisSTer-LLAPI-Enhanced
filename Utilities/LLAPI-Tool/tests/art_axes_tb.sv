@@ -45,7 +45,8 @@ module art_axes_tb;
         );
         llapi_diagram_state decoder (
             .clk(clk), .reset(reset), .start(start), .valid(valid[p]),
-            .source_usb(source_usb[p]), .effective_profile(profile[p]), .layout_kind(4'd2),
+            .source_usb(source_usb[p]), .source_snac(1'b0),
+            .effective_profile(profile[p]), .layout_kind(4'd2),
             .buttons(raw_buttons[p]), .button_labels(button_labels[p]),
             .axis_labels(axis_labels[p]), .adjusted_analog(raw_analog[p]),
             .controls(controls[p]), .present(present[p]), .axes(axes[p]),

@@ -16,7 +16,7 @@ class OsdMenuTests(unittest.TestCase):
         cls.conf = preview.configuration((CORE / "LLAPITest.sv").read_text())
 
     def test_generic_usb_disables_only_its_llapi_controls(self):
-        pages = preview.menu_pages(self.conf, 1 << 73, 0x2F)
+        pages = preview.menu_pages(self.conf, 1 << 73, 0x6F)
         self.assertEqual(pages[0]["title"], "Controller Lab")
         p1 = [row for row in pages[1]["rows"] if row["source"].startswith("D4P1")]
         p2 = [row for row in pages[2]["rows"] if row["source"].startswith("D5P2")]
@@ -53,6 +53,42 @@ class OsdMenuTests(unittest.TestCase):
         inverse = next(row for row in rows if "Inverse" in row["text"])
         self.assertTrue(valid["disabled"])
         self.assertFalse(inverse["disabled"])
+
+    def test_snac_controls_and_motor_actions_match_actual_source_masks(self):
+        # Native N64 on P1 and independent USB on P2. The physical protocol
+        # and LLAPI guide are different choices; motor availability is per slot.
+        status = (1 << 90) | (12 << 91) | (2 << 95) | (1 << 97) | (1 << 73)
+        self.assertEqual(preview.sample_disabled_mask(status), 0xBF)
+        pages = preview.menu_pages(self.conf, status, 0xBF)
+        native_options = [row for row in pages[7]["rows"] if row["source"].startswith("D6P7O")]
+        self.assertEqual(len(native_options), 3)
+        self.assertTrue(all(row["selectable"] and not row["disabled"] for row in native_options))
+        self.assertTrue(any("Nintendo 64" in row["text"] for row in native_options))
+        self.assertTrue(any("Ports 3-4" in row["text"] for row in native_options))
+        for page, prefix in ((1, "D4P1"), (2, "D5P2")):
+            self.assertTrue(all(row["disabled"] for row in pages[page]["rows"]
+                                if row["source"].startswith(prefix)))
+        actions = {row["source"].split(",")[0]: row for row in pages[5]["rows"]
+                   if "P5T[" in row["source"]}
+        self.assertFalse(actions["D7P5T[30]"]["selectable"])
+        self.assertTrue(actions["D8P5T[31]"]["selectable"])
+        self.assertTrue(actions["P5T[32]"]["selectable"])
+        self.assertEqual(preview.sample_disabled_mask(0), 0x4F)
+        inactive = preview.menu_pages(self.conf, 0, 0x4F)[7]["rows"]
+        self.assertTrue(all(row["disabled"] for row in inactive
+                            if row["source"].startswith("D6P7O")))
+
+    def test_every_visible_page_fits_the_native_osd(self):
+        # A new submenu must not push Reset/footer off the main page or cut
+        # a protocol/adapter instruction at the 28-column content boundary.
+        for status in (0, (1 << 90) | (12 << 91) | (2 << 95) | (1 << 97)):
+            pages = preview.menu_pages(self.conf, status, preview.sample_disabled_mask(status))
+            self.assertEqual(set(pages), set(range(8)))
+            for number, page in pages.items():
+                with self.subTest(page=number, status=status):
+                    self.assertEqual(len(page["rows"]), 16)
+                    for row in page["rows"]:
+                        self.assertLessEqual(len(row["text"]), 28, row["source"])
 
 
 if __name__ == "__main__":

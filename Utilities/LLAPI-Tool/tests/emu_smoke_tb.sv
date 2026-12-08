@@ -26,6 +26,7 @@ module emu_smoke_tb;
     // smoke test. Real serial protocol clocks/drivers remain unchanged.
     defparam dut.ports[0].transport.GUARD_US=2;
     defparam dut.ports[1].transport.GUARD_US=2;
+    defparam dut.snac_bus.GUARD_US=2;
     defparam dut.ports[0].usb_rumble.HOST_TEST_MS=1;
     defparam dut.ports[1].usb_rumble.HOST_TEST_MS=1;
     task automatic ticks(input integer n);

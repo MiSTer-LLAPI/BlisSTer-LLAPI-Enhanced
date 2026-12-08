@@ -14,7 +14,7 @@ python3 -m unittest discover -s Utilities/LLAPI-Tool/firmware/tests -p 'test_*.p
 python3 Utilities/LLAPI-Tool/tools/generate_controller_maps.py --check
 python3 Utilities/LLAPI-Tool/tools/generate_controller_art.py --check
 
-for fixture in diagnostics_tb autofire_tb axis_tb profiles_tb profile_follow_tb controller_maps_tb art_select_tb art_render_tb art_axes_tb diagram_tb usb_input_tb usb_rumble_tb auto_rumble_tb rumble_tb legacy_rumble_tb rumble_wire_tb core_link_tb firmware_gate_tb video_tb; do
+for fixture in diagnostics_tb autofire_tb axis_tb profiles_tb profile_follow_tb controller_maps_tb art_select_tb art_render_tb art_axes_tb snac_classic_tb snac_psx_tb snac_n64_tb snac_art_tb diagram_tb usb_input_tb usb_rumble_tb auto_rumble_tb rumble_tb legacy_rumble_tb rumble_wire_tb core_link_tb firmware_gate_tb video_tb; do
     iverilog -g2012 -DLLAPI_TEST_SIMULATION -s "$fixture" -o "$build/$fixture" rtl/llapi_enhanced.sv rtl/llapi_enhanced_v13.sv \
         Utilities/LLAPI-Tool/rtl/*.sv "Utilities/LLAPI-Tool/tests/$fixture.sv" 2>"$artifacts/$fixture.compile.log"
     if [ "$fixture" = video_tb ]; then
@@ -39,7 +39,7 @@ python3 Utilities/LLAPI-Tool/build.py --template "$template" --output "$build/st
 )
 
 # Only this simulation uses the HPS stub; Quartus uses the official system.
-for fixture in emu_smoke_tb emu_auto_rumble_tb; do
+for fixture in emu_smoke_tb emu_auto_rumble_tb emu_snac_ownership_tb; do
     iverilog -g2012 -DLLAPI_TEST_SIMULATION -I "$template" -I Utilities/LLAPI-Tool/tests/fixtures -s "$fixture" \
         -o "$build/$fixture" rtl/llapi_enhanced.sv rtl/llapi_enhanced_v13.sv Utilities/LLAPI-Tool/rtl/*.sv \
         Utilities/LLAPI-Tool/LLAPITest.sv Utilities/LLAPI-Tool/tests/hps_io_stub.sv "Utilities/LLAPI-Tool/tests/$fixture.sv" \

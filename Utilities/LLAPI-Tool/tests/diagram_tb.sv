@@ -22,7 +22,7 @@ module diagram_tb;
         .button_known(),.axis_known(),.source_kind(),.button_labels(button_labels),
         .axis_labels(axis_labels),.button_known_mask(),.axis_known_mask()
     );
-    llapi_diagram_state dut(.*);
+    llapi_diagram_state dut(.source_snac(1'b0),.*);
     task capture;
         integer count;
         begin
