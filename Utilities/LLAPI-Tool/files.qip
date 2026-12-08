@@ -24,3 +24,8 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_diagram_state.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_test_video.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_profile_follow.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_auto_rumble.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_snac_classic.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_snac_psx.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_snac_n64.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_snac_bus.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_snac_map.sv

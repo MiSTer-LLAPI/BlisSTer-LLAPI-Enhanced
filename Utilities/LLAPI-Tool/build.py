@@ -31,6 +31,12 @@ ART_GENERATED_FILES = (
     "rtl/controller_art_metadata.hex",
     "rtl/llapi_controller_art_catalog.svh",
 )
+SNAC_READER_FILES = (
+    "rtl/llapi_snac_classic.sv",
+    "rtl/llapi_snac_psx.sv",
+    "rtl/llapi_snac_n64.sv",
+)
+SNAC_SOURCE_FILES = (*SNAC_READER_FILES, "rtl/llapi_snac_bus.sv", "rtl/llapi_snac_map.sv")
 
 
 def sha256(path: Path) -> str:
@@ -108,6 +114,35 @@ def validate_controller_art(tool_root: Path) -> dict:
     }
 
 
+def validate_snac_sources(tool_root: Path) -> dict:
+    """Prevent a glob-based simulation from hiding a missing Quartus reader.
+
+    Simulation compiles rtl/*.sv, while Quartus takes its source list from
+    files.qip. Each native reader and any accompanying SNAC RTL must therefore
+    exist and occur exactly once in the staged project manifest.
+    """
+    manifest = tool_root / "files.qip"
+    if not manifest.is_file():
+        raise ValueError("SNAC Quartus source manifest is missing")
+    entries = re.findall(
+        r'^\s*set_global_assignment\s+-name\s+SYSTEMVERILOG_FILE\s+(\S+)\s*$',
+        manifest.read_text(), re.MULTILINE)
+    declared = [entry.strip('"') for entry in entries]
+    sources = set(SNAC_SOURCE_FILES)
+    sources.update(path.relative_to(tool_root).as_posix()
+                   for path in (tool_root / "rtl").glob("llapi_snac_*.sv"))
+    checked = {}
+    for relative in sorted(sources):
+        path = tool_root / relative
+        if not path.is_file() or not path.stat().st_size:
+            raise ValueError(f"SNAC reader source is missing or empty: {relative}")
+        if declared.count(relative) != 1:
+            raise ValueError(f"SNAC source must occur once in files.qip: {relative}")
+        checked[relative] = {"sha256": sha256(path), "bytes": path.stat().st_size}
+    return {"files_qip_sha256": sha256(manifest), "sources": checked,
+            "experimental": True, "physical_hardware_validated": False}
+
+
 def logged(command: list[str], cwd: Path, destination: Path) -> int:
     print("Running: " + " ".join(command), flush=True)
     with destination.open("wb") as stream, subprocess.Popen(
@@ -134,6 +169,7 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
     if sha256(TOOL_ROOT / "rtl/llapi_legacy_josh.sv") != LEGACY_SHA256:
         raise ValueError("Legacy + Josh source differs from the preserved driver")
     controller_art = validate_controller_art(TOOL_ROOT)
+    snac = validate_snac_sources(TOOL_ROOT)
     v13_hash = sha256(ROOT / "rtl/llapi_enhanced_v13.sv")
     if destination.exists():
         raise ValueError(f"Build directory already exists: {destination}")
@@ -204,6 +240,7 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
         "legacy_driver_sha256": LEGACY_SHA256,
         "driver_versions": ["legacy-josh", "1.2", "1.3-experimental"],
         "controller_art": controller_art,
+        "snac": snac,
         "firmware_updater": {"target": "3.0.034.1", "installed_version": None,
                              "default_mode": "check-only", "physical_flash_validated": False},
         "experimental": True, "physical_hardware_validated": False,

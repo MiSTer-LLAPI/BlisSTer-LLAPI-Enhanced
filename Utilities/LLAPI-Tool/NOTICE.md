@@ -43,6 +43,13 @@ license is included as `LICENSE` in this directory.
 
 ## MiSTer system
 
+The experimental native SNAC readers are original code with their own MIT
+notices. Their protocol and pinout references, including the official MiSTer
+console cores and dedicated adapter descriptions, are listed in
+[docs/SNAC.md](docs/SNAC.md). Those references document factual interfaces;
+third-party core or board-design licenses are not replaced by this project's
+notices. No borrowed HDL is included merely by linking to its reference.
+
 The reproducible build uses the official
 [Template_MiSTer](https://github.com/MiSTer-devel/Template_MiSTer), pinned to
 `d6324f239f43d3b357ddcd82326e10533e32af6e`. Its full license and source notices

@@ -2,8 +2,9 @@
 
 O Controller Lab é um core independente de diagnóstico. Apresenta **P1 e P2 no mesmo
 ecrã**, com botões, analógicos, identificação disponível, estatísticas, autofire
-e rumble. Cada porta escolhe **BlisSTer/LLAPI** ou **USB através do Main da
-MiSTer**. Não precisa de ROM nem de SDRAM.
+e rumble. Cada porta escolhe uma entrada nativa ou **USB através do Main da
+MiSTer**. O modo global de USER I/O escolhe **BlisSTer/LLAPI** ou **SNAC
+experimental** para as portas nativas. Não precisa de ROM nem de SDRAM.
 
 O pacote destina-se a:
 
@@ -23,6 +24,12 @@ de exemplo. Não é uma fotografia de hardware nem uma medição de latência.
 A compilação FPGA e os ensaios físicos têm evidências separadas. As alterações
 estão descritas nas [notas da revisão 1.1.1](docs/REVISION-1.1.1.md).
 
+O cabeçalho apresenta **Controller Lab** uma única vez, num título grande e
+inclinado de inspiração demoscene, com acabamento cromado estático em ciano e
+magenta. Ao lado fica a assinatura pequena **ULTIMATEMISTER**. Os cartões dos
+comandos e as leituras de diagnóstico conservam as suas posições abaixo do
+cabeçalho.
+
 ## Desenhos por perfil na revisão 1.1.1
 
 O ecrã usa um atlas original de ilustrações de comandos. O tipo recebido por
@@ -37,14 +44,45 @@ Só os botões com associações documentadas acendem nos controlos corresponden
 Os 32 indicadores RAW continuam sempre disponíveis, incluindo entradas sem nome
 físico confirmado. USB conserva um desenho genérico, sem atribuir marca ou
 modelo. A ilustração não certifica o comando, o cabo nem o firmware ligado.
-Esta é uma correção visual: ainda não acrescenta transações SNAC nem altera
-os drivers Legacy e Enhanced 1.2 preservados.
+Os drivers Legacy e Enhanced 1.2 preservados mantêm-se inalterados. Em SNAC,
+a ilustração segue o protocolo escolhido e usa um mapa nativo independente
+da seleção de firmware LLAPI.
+
+## Testes SNAC
+
+A [matriz SNAC](docs/SNAC.md) documenta os protocolos experimentais, pinouts e
+limites de cada adaptador. Escolhe explicitamente o modo USER I/O, o protocolo
+e a cablagem compatível. O core usa sete sinais USER: leitores clássicos, PSX
+dedicado com duas portas e N64 dedicado com quatro portas, apresentadas aos pares
+1/2 ou 3/4. No percurso clássico/mini, N64 usa apenas uma porta física.
+
+Enquanto SNAC controla USER I/O, as duas portas LLAPI ficam suspensas. A troca
+espera pela libertação da interface; uma porta USB pode continuar independente.
+O desenho mostra a seleção, sem transformar uma leitura passiva numa deteção
+de comando. A grelha **NORMALIZED** contém os controlos convertidos; o relatório
+nativo é apresentado separadamente. Rumble SNAC, cartões/Paks, posição de armas
+de luz e o modo SNAC8/DB9 de oito sinais não estão implementados. Os ensaios físicos continuam
+pendentes para cada combinação de adaptador, cabo e comando.
+
+Vê as capturas reais da simulação de [SNES/USB](docs/controller-lab-1.1.1-snac-snes-usb.png),
+[PSX](docs/controller-lab-1.1.1-snac-psx.png),
+[N64 nas portas 3/4](docs/controller-lab-1.1.1-snac-n64.png) e o
+[OSD SNAC](docs/osd-snac.png). Os dados são exemplos de teste, sem comandos
+físicos ligados nestas imagens.
+
+## Planeado
+
+Uma revisão futura deverá permitir escolher **Português de Portugal** ou
+**English** para o ecrã, OSD, avisos e instruções, guardando a última escolha.
+Os nomes dos modelos, protocolos e códigos técnicos conservam a grafia original.
+A opção de idioma ainda não está implementada na 1.1.1 e não tem data definida.
 
 ## Começar a testar
 
 1. Abre o OSD com **F12 num teclado USB**.
 2. Em **Port 1 controls** ou **Port 2 controls**, escolhe a origem do respetivo
-   comando: `BlisSTer LLAPI` ou `MiSTer USB`.
+   comando: entrada nativa ou `MiSTer USB`. Para uma entrada nativa, seleciona
+   globalmente LLAPI ou SNAC e, neste último caso, o protocolo/adaptador correto.
 3. Para LLAPI, escolhe **Enhanced** ou **Legacy + Josh rumble**. Em Enhanced,
    escolhe **Enhanced version: 1.2 / 1.3 EXP**. Podes usar versões diferentes em
    P1 e P2. Enhanced permite polling Immediate/Frame e ACK Extended/Standard.
@@ -103,7 +141,7 @@ ser distinguidos se for observada uma interrupção entre eles.
 | Rumble Enhanced 1.2 / 1.3 | Parâmetros `1C`, início `11` e paragem `12`/`18`, com sequência limitada pelo core |
 | Rumble USB | Pedido de 250 ms através do Main; ambos os motores, motor grande ou motor pequeno; Stop Both |
 
-A opção **Auto PSX-N64 test** começa ligada para LLAPI. Ao detetar de forma
+A opção **LLAPI auto PSX-N64** começa ligada para LLAPI. Ao detetar de forma
 estável um PSX analógico/DualShock ou N64, o core pede um teste de 250 ms uma vez
 por sessão e mostra um aviso durante três segundos. No N64 é necessário Rumble Pak. Pequenas falhas
 não repetem o teste. A opção pode ser desligada; os testes USB continuam manuais. Os resultados
@@ -183,7 +221,8 @@ corners exigidos. Cada pacote conserva o SHA da fonte e as evidências originais
 
 **Os ensaios físicos continuam pendentes**, incluindo a gravação de firmware.
 As ferramentas de pressão adicional, cartões de memória, EEPROM e configuração
-USB do DeviceBuddy e a leitura SNAC não fazem parte deste core. Os desenhos são
+USB do DeviceBuddy não fazem parte deste core. A leitura SNAC limita-se à
+[matriz de protocolos nativos](docs/SNAC.md). Os desenhos são
 guias ilustrativos; a grelha de bits e os valores brutos são a referência para
 observar as entradas. O pacote de fontes conserva o catálogo, o gerador e os
 dados ROM do atlas, com as licenças. A utilização real de memória, lógica e

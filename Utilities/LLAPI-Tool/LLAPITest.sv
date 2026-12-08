@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright 2026 Ricardo Saraiva (UltimateMiSTer.com)
 // Standalone controller laboratory using the official MiSTer Main ABI.
-// No game logic, SDRAM, SNAC transaction or controller remapping is performed.
+// Native SNAC readers and LLAPI share one exclusive USER_IO owner. No game logic.
 module emu (
     `include "sys/emu_ports.vh"
 );
@@ -60,15 +60,14 @@ module emu (
     // to 1 and then 0. Positive-edge qualification below is one action/click.
     localparam CONF_STR = {
         "Controller Lab;;",
-        "-,Two ports / one dashboard;",
         "O[1],Inputs,On,Off;",
-        "O[55],LLAPI OSD,Continue tests,Suspend ports;",
+        "O[90],User port mode,LLAPI,SNAC;",
+        "O[55],User port OSD,Continue tests,Suspend ports;",
         "O[54:53],Test sync,60 Hz,50 Hz,Video 59.52 Hz,None;",
         "T[2],Clear statistics;",
-        "-;",
         "P1,Port 1 controls;",
         "P1O[3],Port 1,On,Off;",
-        "P1O[72],Source,BlisSTer LLAPI,MiSTer USB;",
+        "P1O[72],Source,User port,MiSTer USB;",
         "D4P1O[6],Driver,Enhanced,Legacy + Josh rumble;",
         "D4P1O[80],Enhanced version,1.2,1.3 EXP;",
         "D4P1O[8],Enhanced polling,Immediate,Frame sync;",
@@ -81,7 +80,7 @@ module emu (
         "P1-,USB generic / OSD pauses;",
         "P2,Port 2 controls;",
         "P2O[4],Port 2,On,Off;",
-        "P2O[73],Source,BlisSTer LLAPI,MiSTer USB;",
+        "P2O[73],Source,User port,MiSTer USB;",
         "D5P2O[7],Driver,Enhanced,Legacy + Josh rumble;",
         "D5P2O[81],Enhanced version,1.2,1.3 EXP;",
         "D5P2O[9],Enhanced polling,Immediate,Frame sync;",
@@ -118,13 +117,13 @@ module emu (
         "P4-,Calibration: display only;",
         "P4-,USB center: cached pre-OSD;",
         "P5,Rumble tests;",
-        "P5O[89],Auto PSX-N64 test,On,Off;",
-        "P5-,Select a test to start;",
+        "P5O[89],LLAPI auto PSX-N64,On,Off;",
+        "P5-,SNAC rumble unavailable;",
         "P5O[35:33],Duration byte,08,10,20,40,60,80,C0,FF;",
         "P5O[38:36],Level byte,10,20,40,60,80,A0,C0,FF;",
         "P5O[79:78],USB motors,Both,Large,Small;",
-        "P5T[30],Test port 1 rumble;",
-        "P5T[31],Test port 2 rumble;",
+        "D7P5T[30],Test port 1 rumble;",
+        "D8P5T[31],Test port 2 rumble;",
         "P5T[32],Stop both tests;",
         "P5-,Legacy: Josh finite jolts;",
         "P5-,Enhanced: params/start/stop;",
@@ -144,7 +143,19 @@ module emu (
         "P6-,Release RESET when prompted;",
         "P6-,Use keyboard or USB pad;",
         "P6-,Tests pause in this mode;",
-        "-;",
+        "P7,SNAC controls;",
+        "D6P7O[94:91],Protocol,NES-Famicom,SNES,MD 3 buttons,MD 6 buttons,Master System,PCE 2 buttons,PCE 6 buttons,Saturn Digital,Saturn 3D,Atari 2600,Atari 7800,PlayStation,Nintendo 64;",
+        "D6P7O[96:95],Adapter,Classic 7pin-mini,PSX dual port,N64 four port;",
+        "D6P7O[97],N64 four-port bank,Ports 1-2,Ports 3-4;",
+        "P7-,Enable: User port mode SNAC;",
+        "P7-,Protocol selects picture;",
+        "P7-,NES-SNES support two ports;",
+        "P7-,Mini N64 supports port 1;",
+        "P7-,PSX needs its own adapter;",
+        "P7-,PCE6 needs buffered adapter;",
+        "P7-,Other classic pads: port 1;",
+        "P7-,Passive presence unknown;",
+        "P7-,SNAC rumble unavailable;",
         "R[0],Reset laboratory;",
         "J1,South,East,West,North,L1,R1,Select,Start,L3,R3,L2,R2;",
         "v,1;",
@@ -167,7 +178,8 @@ module emu (
     hps_io #(.CONF_STR(CONF_STR)) hps_io (
         .clk_sys(clk_sys), .HPS_BUS(HPS_BUS), .EXT_BUS(), .gamma_bus(),
         .buttons(hps_buttons), .status(status), .status_in(guide_status_in),
-        .status_set(guide_status_set), .status_menumask({10'd0,source_usb[1],source_usb[0],firmware_menu_disable}),
+        .status_set(guide_status_set), .status_menumask({7'd0,source_snac[1],source_snac[0],!status[90],
+            source_usb[1] || source_snac[1],source_usb[0] || source_snac[0],firmware_menu_disable}),
         .forced_scandoubler(forced_scandoubler), .ps2_key(),
         .info_req(1'b0), .info(8'd0), .ioctl_wait(1'b0),
         .new_vmode(1'b0), .video_rotated(1'b0),
@@ -208,9 +220,48 @@ module emu (
                      status[54:53] == 3 ? 1'b0 : generated_sync;
 
     wire [1:0] source_usb = {status[73],status[72]};
+    wire [1:0] source_snac = ~source_usb & {2{status[90]}};
     reg [1:0] previous_source_usb = 0;
-    always @(posedge clk_sys) previous_source_usb <= source_usb;
-    wire [1:0] source_changed = previous_source_usb ^ source_usb;
+    reg [7:0] previous_snac_settings = 0;
+    always @(posedge clk_sys) begin
+        previous_source_usb <= source_usb;
+        previous_snac_settings <= status[97:90];
+    end
+    wire snac_settings_changed = previous_snac_settings[0] != status[90] ||
+        (status[90] && previous_snac_settings[7:1] != status[97:91]);
+    wire [1:0] source_changed = (previous_source_usb ^ source_usb) |
+        (~source_usb & {2{snac_settings_changed}});
+    wire snac_llapi_allow, snac_active, snac_bank, snac_switch_pending;
+    wire snac_session_changed, snac_bus_quiet, snac_configuration_ok;
+    wire [3:0] snac_protocol;
+    wire [1:0] snac_adapter, snac_enabled_ports, snac_supported_ports;
+    wire [1:0] snac_update, snac_valid, snac_fault, snac_presence_known;
+    wire [1:0][1:0] snac_fault_code;
+    wire [1:0][31:0] snac_buttons;
+    wire [1:0][71:0] snac_analog;
+    wire [1:0][7:0] snac_device_id;
+    wire [1:0][63:0] snac_native_report;
+    reg [1:0][63:0] captured_snac_native = 0;
+    wire [1:0][6:0] snac_art_id;
+    wire [1:0][5:0] snac_profile;
+    wire [1:0][191:0] snac_name, snac_cable_name;
+    wire [1:0][127:0] snac_guide_name;
+    wire [1:0][767:0] snac_button_labels, llapi_button_labels;
+    wire [1:0][287:0] snac_axis_labels, llapi_axis_labels;
+    wire [1:0][191:0] llapi_cable_name;
+    wire [1:0] snac_mapping_known, llapi_mapping_known, llapi_manual_selected;
+    wire [1:0] physical_enabled, physical_valid, physical_update, physical_fault, physical_changed;
+    wire [1:0][1:0] physical_fault_code;
+    wire [1:0][31:0] physical_buttons;
+    wire [1:0][71:0] physical_analog;
+    wire [1:0][7:0] physical_type;
+    reg [1:0][7:0] previous_snac_id = 0;
+    reg [1:0] previous_snac_valid = 0;
+    always @(posedge clk_sys) begin
+        previous_snac_valid <= snac_valid;
+        if(snac_update[0]) previous_snac_id[0] <= snac_device_id[0];
+        if(snac_update[1]) previous_snac_id[1] <= snac_device_id[1];
+    end
     wire [1:0][1:0] firmware_map = {status[77:76],status[75:74]};
     wire [1:0] usb_osd_paused = source_usb & {2{OSD_STATUS}};
     wire [1:0] input_enabled, observation_enabled;
@@ -256,8 +307,8 @@ module emu (
     wire [1:0] captured_modes_valid;
     reg [1:0] captured_update=0, captured_type_changed=0;
     always @(posedge clk_sys) begin
-        captured_update <= snapshot_update;
-        captured_type_changed <= type_changed;
+        captured_update <= physical_update;
+        captured_type_changed <= physical_changed;
     end
 
     wire [1:0] auto_raw_known, auto_raw, auto_armed, auto_running, auto_output;
@@ -314,7 +365,7 @@ module emu (
     wire [1:0][5:0] manual_profile;
     wire [1:0] guide_session_changed, guide_observe_enable;
     llapi_profile_follow profile_follow (
-        .clk(clk_sys),.reset(core_reset),.status(status),.source_usb(source_usb),
+        .clk(clk_sys),.reset(core_reset),.status(status),.source_usb(source_usb | source_snac),
         .observe_enable(guide_observe_enable),.report_valid(selected_valid),
         .report_update(selected_update),.controller_type(selected_type),
         .manual_profile(manual_profile),.session_changed(guide_session_changed),
@@ -330,25 +381,45 @@ module emu (
         localparam integer LATCH_PIN = p==0 ? 0 : 4;
         localparam integer DATA_PIN = p==0 ? 1 : 5;
         wire slot_enabled = !status[1] && !status[3+p] && !firmware_hold_tests;
-        wire requested_enable = slot_enabled && !source_usb[p] &&
+        wire requested_enable = slot_enabled && !source_usb[p] && snac_llapi_allow &&
                                 !(status[55] && OSD_STATUS);
         wire input_reset = core_reset || source_changed[p] ||
-                           (!source_usb[p] && profile_changed[p]);
+            (!source_usb[p] && (snac_session_changed || (!source_snac[p] && profile_changed[p])));
+        assign physical_enabled[p] = source_snac[p] ? snac_enabled_ports[p] :
+            (!status[90] && !snac_active && port_enabled[p]);
+        assign physical_valid[p] = source_snac[p] ? snac_valid[p] : snapshot_valid[p];
+        assign physical_update[p] = source_snac[p] ? snac_update[p] : snapshot_update[p];
+        assign physical_fault[p] = source_snac[p] ? snac_fault[p] : link_fault[p];
+        assign physical_fault_code[p] = source_snac[p] ? snac_fault_code[p] : fault_reason[p];
+        assign physical_buttons[p] = source_snac[p] ? snac_buttons[p] : raw_buttons[p];
+        // Hosts publish LX,LY,RX,RY,LT,RT. The existing measurement path
+        // uses LX,LY,LT,RX,RY,RT; preserve its calibration/swap semantics.
+        assign physical_analog[p] = source_snac[p] ?
+            {snac_analog[p][71:40],snac_analog[p][31:16],snac_analog[p][39:32],snac_analog[p][15:0]} : raw_analog[p];
+        assign physical_type[p] = source_snac[p] ? snac_device_id[p] : controller_type[p];
+        assign physical_changed[p] = source_snac[p] ? (snac_update[p] &&
+            (!previous_snac_valid[p] || previous_snac_id[p] != snac_device_id[p])) : type_changed[p];
+        // Keep native bytes on the same capture edge as the normalized state.
+        always @(posedge clk_sys) begin
+            if (input_reset || !snac_valid[p]) captured_snac_native[p] <= 0;
+            else if (snac_update[p] && physical_enabled[p])
+                captured_snac_native[p] <= snac_native_report[p];
+        end
         // Main suppresses USB button/trigger state in OSD. Suspend observation
         // to avoid treating that synthetic neutral state as physical input.
         assign observation_enabled[p] = source_usb[p] ?
-            (slot_enabled && !OSD_STATUS) : port_enabled[p];
+            (slot_enabled && !OSD_STATUS) : physical_enabled[p];
         assign input_enabled[p] = source_usb[p] ? slot_enabled : diag_enabled[p];
         assign selected_valid[p] = source_usb[p] ? usb_valid[p] : diag_valid[p];
         assign selected_update[p] = source_usb[p] ? usb_update[p] : captured_update[p];
         assign selected_type_changed[p] = !source_usb[p] &&
             (captured_type_changed[p] || guide_session_changed[p]);
-        assign guide_observe_enable[p] = requested_enable && port_enabled[p] && !switch_pending[p];
+        assign guide_observe_enable[p] = !source_snac[p] && requested_enable && port_enabled[p] && !switch_pending[p];
         assign selected_buttons[p] = source_usb[p] ? usb_buttons[p] : captured_buttons[p];
         assign selected_analog[p] = source_usb[p] ? usb_analog[p] : captured_analog[p];
         assign selected_type[p] = source_usb[p] ? 8'd0 : captured_type[p];
         assign selected_modes[p] = source_usb[p] ? 8'd0 : captured_modes[p];
-        assign selected_modes_valid[p] = !source_usb[p] && captured_modes_valid[p];
+        assign selected_modes_valid[p] = !source_usb[p] && !source_snac[p] && captured_modes_valid[p];
         assign selected_fault_seen[p] = !source_usb[p] && fault_seen[p];
         assign selected_seen[p] = source_usb[p] ? usb_change_seen[p] : report_seen[p];
         assign selected_interval_valid[p] = source_usb[p] ? usb_interval_valid[p] : interval_valid[p];
@@ -400,12 +471,12 @@ module emu (
             .cmd_reply(cmd_reply[p]),.cmd_reply_length(cmd_reply_length[p])
         );
         llapi_port_diagnostics diagnostics (
-            .clk(clk_sys),.reset(core_reset || profile_changed[p] || source_changed[p]),.clear_stats(clear_stats),
-            .transport_enable(port_enabled[p]),.snapshot_valid(snapshot_valid[p]),
-            .snapshot_update(snapshot_update[p]),.link_fault(link_fault[p]),
-            .fault_reason(fault_reason[p]),.type_changed(type_changed[p]),
-            .controller_type(controller_type[p]),.buttons(raw_buttons[p]),.analog(raw_analog[p]),
-            .modes(modes[p]),.modes_valid(modes_valid[p]),
+            .clk(clk_sys),.reset(input_reset),.clear_stats(clear_stats),
+            .transport_enable(physical_enabled[p]),.snapshot_valid(physical_valid[p]),
+            .snapshot_update(physical_update[p]),.link_fault(physical_fault[p]),
+            .fault_reason(physical_fault_code[p]),.type_changed(physical_changed[p]),
+            .controller_type(physical_type[p]),.buttons(physical_buttons[p]),.analog(physical_analog[p]),
+            .modes(modes[p]),.modes_valid(modes_valid[p] && !source_snac[p]),
             .enabled(diag_enabled[p]),.valid(diag_valid[p]),.report_seen(report_seen[p]),
             .interval_valid(interval_valid[p]),.age_us(age_us[p]),
             .last_interval_us(last_interval_us[p]),.max_interval_us(max_interval_us[p]),
@@ -449,23 +520,38 @@ module emu (
             .manual_profile(source_usb[p] ? 6'd0 : manual_profile[p]),
             .legacy_ids(status[51+p]),.detected_name(llapi_detected_name[p]),
             .profile_name(llapi_guide_name[p]),.display_type(display_type[p]),
-            .manual_selected(manual_selected[p]),.known_id(known_id[p]),
+            .manual_selected(llapi_manual_selected[p]),.known_id(known_id[p]),
             .layout_kind(llapi_layout_kind[p]),.effective_profile(effective_profile[p])
         );
-        assign detected_name[p] = source_usb[p] ? "USB / GENERIC INPUT     " : llapi_detected_name[p];
-        assign guide_name[p] = source_usb[p] ? "USB GENERIC PAD " : llapi_guide_name[p];
-        assign layout_kind[p] = source_usb[p] ? 4'd2 : llapi_layout_kind[p];
-        assign mapped_profile[p] = source_usb[p] ? 6'd1 : effective_profile[p];
+        llapi_snac_map snac_map (
+            .protocol(status[94:91]),.adapter(status[96:95]),.bank(status[97]),
+            .valid(selected_valid[p] && source_snac[p]),.native_id(selected_type[p]),
+            .controller_name(snac_name[p]),.cable_name(snac_cable_name[p]),
+            .guide_name(snac_guide_name[p]),.effective_profile(snac_profile[p]),
+            .art_id(snac_art_id[p]),.button_labels(snac_button_labels[p]),
+            .axis_labels(snac_axis_labels[p]),.mapping_known(snac_mapping_known[p])
+        );
+        assign detected_name[p] = source_usb[p] ? "USB / GENERIC INPUT     " :
+            source_snac[p] ? snac_name[p] : llapi_detected_name[p];
+        assign guide_name[p] = source_usb[p] ? "USB GENERIC PAD " :
+            source_snac[p] ? snac_guide_name[p] : llapi_guide_name[p];
+        assign manual_selected[p] = source_snac[p] || llapi_manual_selected[p];
+        assign layout_kind[p] = source_usb[p] || source_snac[p] ? 4'd2 : llapi_layout_kind[p];
+        assign mapped_profile[p] = source_usb[p] ? 6'd1 : source_snac[p] ? snac_profile[p] : effective_profile[p];
+        assign button_labels[p] = source_snac[p] ? snac_button_labels[p] : llapi_button_labels[p];
+        assign axis_labels[p] = source_snac[p] ? snac_axis_labels[p] : llapi_axis_labels[p];
+        assign cable_name[p] = source_snac[p] ? snac_cable_name[p] : llapi_cable_name[p];
+        assign mapping_known[p] = source_snac[p] ? snac_mapping_known[p] : llapi_mapping_known[p];
         llapi_controller_map controller_map (
             .effective_profile(mapped_profile[p]),.firmware_map(firmware_map[p]),
             .input_source(source_usb[p] ? 2'd1 : 2'd0),
             .button_index(5'd0),.axis_index(4'd0),
-            .button_label(),.axis_label(),.button_labels(button_labels[p]),
-            .axis_labels(axis_labels[p]),.cable_name(cable_name[p]),
-            .mapping_known(mapping_known[p]),.button_known(),.axis_known(),.source_kind()
+            .button_label(),.axis_label(),.button_labels(llapi_button_labels[p]),
+            .axis_labels(llapi_axis_labels[p]),.cable_name(llapi_cable_name[p]),
+            .mapping_known(llapi_mapping_known[p]),.button_known(),.axis_known(),.source_kind()
         );
         assign transport_name[p] = source_usb[p] ? "USB / HPS INPUT " :
-            legacy_mode[p] ? "LEGACY + JOSH   " :
+            source_snac[p] ? "SNAC / NATIVE   " : legacy_mode[p] ? "LEGACY + JOSH   " :
             v13_mode[p] ?
                 (immediate_mode[p] ? (extended_ack_mode[p] ? "ENH1.3X IMM/EXT " : "ENH1.3X IMM/STD ") :
                                     (extended_ack_mode[p] ? "ENH1.3X FRM/EXT " : "ENH1.3X FRM/STD ")) :
@@ -475,7 +561,7 @@ module emu (
         // A brief request uses the existing bounded rumble controller, so the
         // same stop/drain rules cover Legacy, 1.2 and 1.3. USB stays explicit.
         llapi_auto_rumble auto_rumble (
-            .clk(clk_sys),.reset(core_reset),.enable(!status[89]),
+            .clk(clk_sys),.reset(core_reset),.enable(!status[89] && !source_snac[p]),
             .source_usb(source_usb[p]),.observe_enable(guide_observe_enable[p]),
             .snapshot_valid(snapshot_valid[p]),.snapshot_update(snapshot_update[p]),
             .controller_type(controller_type[p]),.legacy_ids(status[51+p]),
@@ -518,12 +604,12 @@ module emu (
             .rumble_gate(legacy_rumble_enable[p]),.busy(legacy_busy[p]),.result(legacy_result[p])
         );
         assign llapi_rumble_busy[p]=legacy_mode[p]?legacy_busy[p]:enhanced_busy[p];
-        assign rumble_busy[p]=source_usb[p]?usb_rumble_busy[p]:llapi_rumble_busy[p];
-        assign rumble_active[p]=source_usb[p]?usb_rumble_busy[p]:(legacy_mode[p]?legacy_rumble_enable[p]:enhanced_active[p]);
-        assign rumble_stop_pending[p]=source_usb[p]||legacy_mode[p]?1'b0:enhanced_stop_pending[p];
-        assign rumble_result[p]=source_usb[p]?usb_rumble_result[p]:(legacy_mode[p]?legacy_result[p]:enhanced_result[p]);
-        assign rumble_error[p]=source_usb[p]||legacy_mode[p]?8'd0:enhanced_error[p];
-        assign displayed_rumble_count[p]=source_usb[p]?usb_rumble_count[p]:rumble_count[p];
+        assign rumble_busy[p]=source_usb[p]?usb_rumble_busy[p]:source_snac[p]?1'b0:llapi_rumble_busy[p];
+        assign rumble_active[p]=source_usb[p]?usb_rumble_busy[p]:source_snac[p]?1'b0:(legacy_mode[p]?legacy_rumble_enable[p]:enhanced_active[p]);
+        assign rumble_stop_pending[p]=source_usb[p]||source_snac[p]||legacy_mode[p]?1'b0:enhanced_stop_pending[p];
+        assign rumble_result[p]=source_usb[p]?usb_rumble_result[p]:source_snac[p]?4'd3:(legacy_mode[p]?legacy_result[p]:enhanced_result[p]);
+        assign rumble_error[p]=source_usb[p]||source_snac[p]||legacy_mode[p]?8'd0:enhanced_error[p];
+        assign displayed_rumble_count[p]=source_usb[p]?usb_rumble_count[p]:source_snac[p]?32'd0:rumble_count[p];
         always @(posedge clk_sys) begin
             if(core_reset || profile_changed[p] || clear_stats) rumble_count[p]<=0;
             else if(legacy_jolt_sent[p] || (!legacy_mode[p] && cmd_valid[p] && cmd_ready[p]))
@@ -534,7 +620,7 @@ module emu (
     // The existing Linux programmer remains responsible for USB flashing.
     // Firmware mode first stops both test sources and waits for LLAPI's
     // ordinary rumble drain and pin release before any action can be sent.
-    assign firmware_ports_quiet = !(|port_enabled) && !(|llapi_rumble_busy) &&
+    assign firmware_ports_quiet = snac_bus_quiet && !(|port_enabled) && !(|llapi_rumble_busy) &&
         !(|usb_rumble_busy) && usb_rumble_request == 32'd0;
     llapi_firmware_update firmware_update (
         .clk(clk_sys),.reset(!pll_locked_sync[1] || !(&startup)),
@@ -549,15 +635,37 @@ module emu (
     // Official USER_OUT is open-drain: high means release. P1 uses 0/1,
     // P2 uses 4/5. USER2 remains LLAPI-active during an ordinary OSD session.
     // Deliberate suspension or disabling both ports releases the mode line.
-    assign USER_OUT={1'b1,data_out[1],latch_out[1],1'b1,
+    wire [6:0] llapi_user_out={1'b1,data_out[1],latch_out[1],1'b1,
                      !(|port_enabled),data_out[0],latch_out[0]};
+    llapi_snac_bus snac_bus (
+        .clk(clk_sys),.reset(core_reset),.requested_snac(status[90]),
+        .requested_protocol(status[94:91]),.requested_adapter(status[96:95]),
+        .requested_bank(status[97]),
+        .hold_tests(firmware_hold_tests || status[1] || (status[55] && OSD_STATUS)),
+        .port_enable(~source_usb & ~{status[4],status[3]}),
+        .llapi_quiet(!( |port_enabled) && !( |llapi_rumble_busy)),
+        .llapi_out(llapi_user_out),.user_in(USER_IN),.user_out(USER_OUT),
+        .llapi_allow(snac_llapi_allow),.active_snac(snac_active),
+        .active_protocol(snac_protocol),.active_adapter(snac_adapter),.active_bank(snac_bank),
+        .switch_pending(snac_switch_pending),.session_changed(snac_session_changed),
+        .bus_quiet(snac_bus_quiet),.configuration_ok(snac_configuration_ok),
+        .enabled_ports(snac_enabled_ports),.supported_ports(snac_supported_ports),
+        .update(snac_update),.valid(snac_valid),.fault(snac_fault),
+        .presence_known(snac_presence_known),.fault_code(snac_fault_code),
+        .buttons(snac_buttons),.analog(snac_analog),.device_id(snac_device_id),
+        .native_report(snac_native_report)
+    );
     assign LED_USER=|selected_valid;
 
     llapi_test_video video (
         .clk(clk_sys),.reset(core_reset),.enabled(input_enabled),.valid(selected_valid),
         .report_seen(selected_seen),.interval_valid(selected_interval_valid),.fault_seen(selected_fault_seen),
         .modes_valid(selected_modes_valid),.controller_type(selected_type),
-        .source_usb(source_usb),.usb_osd_paused(usb_osd_paused),.usb_motors(status[79:78]),
+        .source_usb(source_usb),.source_snac(source_snac),
+        .snac_art_id(snac_art_id),.snac_presence_known(snac_presence_known),
+        .snac_supported_ports(snac_supported_ports),.snac_configuration_ok(snac_configuration_ok),
+        .snac_native_report(captured_snac_native),
+        .usb_osd_paused(usb_osd_paused),.usb_motors(status[79:78]),
         .firmware_map(firmware_map),
         .id_legacy({status[52],status[51]}),.cable_name(cable_name),
         .button_labels(button_labels),.axis_labels(axis_labels),.mapping_known(mapping_known),
@@ -565,7 +673,7 @@ module emu (
         .guide_name(guide_name),.manual_selected(manual_selected),.layout_kind(layout_kind),
         .effective_profile(mapped_profile),
         .legacy_mode(legacy_mode),.immediate_mode(immediate_mode),.extended_ack_mode(extended_ack_mode),
-        .switch_pending(switch_pending),.sync_mode(status[54:53]),.osd_suspends(status[55]),
+        .switch_pending((switch_pending & ~source_snac) | {2{snac_switch_pending}}),.sync_mode(status[54:53]),.osd_suspends(status[55]),
         .buttons(selected_buttons),.analog(selected_analog),.modes(selected_modes),
         .adjusted_analog(adjusted_analog),.minimum_analog(minimum_analog),.maximum_analog(maximum_analog),
         .calibrated_mode({status[57],status[56]}),.center_valid(center_valid),.range_valid(range_valid),

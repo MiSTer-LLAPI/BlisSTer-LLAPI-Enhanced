@@ -1,8 +1,9 @@
 # Controller Lab 1.1.1 — standalone MiSTer controller laboratory
 
 This experimental core puts **two controller slots on one 640×480 dashboard**.
-Each slot selects **BlisSTer/LLAPI** or the corresponding **USB/HPS input slot
-from MiSTer Main**. LLAPI can run **Legacy with Josh's rumble**, the preserved
+Each slot selects a native input or the corresponding **USB/HPS input slot
+from MiSTer Main**. The global USER I/O mode chooses **BlisSTer/LLAPI** or
+experimental **SNAC** for native slots. LLAPI can run **Legacy with Josh's rumble**, the preserved
 **Enhanced 1.2**, or **Enhanced 1.3 EXP**, independently for P1 and P2. The normal
 MiSTer OSD configures tests; all diagnostic results stay on the main screen.
 No game ROM or SDRAM is required.
@@ -22,6 +23,11 @@ FPGA compilation and physical hardware checks have separate evidence.*
 
 [Guia rápido em português](README.pt.md) · [Revision 1.1.1 changes](docs/REVISION-1.1.1.md) · [Cobertura de cabos e perfis](docs/CABLE_PROFILE_COVERAGE.md)
 
+The main header shows **Controller Lab** once, as a large slanted demoscene-style
+wordmark with a static cyan/magenta chrome finish. A small **ULTIMATEMISTER**
+signature sits alongside it. The controller cards and diagnostic readings
+retain their positions below the header.
+
 ## Profile artwork in revision 1.1.1
 
 The dashboard uses an original, generated atlas of controller illustrations.
@@ -37,16 +43,39 @@ Mapped inputs illuminate their corresponding controls only where their assignmen
 are documented. All 32 raw input indicators remain visible, including inputs with
 no verified physical label, and invalid input clears live highlights. An image is
 an illustrative profile, not proof of a physical model, cable or firmware version.
-This visual correction does not add SNAC transactions or change the preserved
-Legacy and Enhanced 1.2 transport drivers.
+The preserved Legacy and Enhanced 1.2 transport drivers remain unchanged.
+Native SNAC illustrations follow the explicit protocol selection; their input
+mapping is separate from the LLAPI firmware-map selector.
+
+## Native SNAC inputs
+
+The [SNAC coverage and wiring guide](docs/SNAC.md) lists the experimental native
+readers, adapter types, physical-port limits and pinned reference sources. Choose
+the USER I/O mode, protocol and matching adapter explicitly. The standard
+seven-bit interface supports the listed classic readers, dedicated PSX dual-port
+wiring and N64 four-port wiring with two displayed ports at a time. N64 through
+the classic/mini route is limited to one physical port.
+
+SNAC takes exclusive ownership of USER I/O, so both LLAPI hosts are suspended
+until a quiet handoff completes. A USB slot can remain active independently.
+The illustration identifies the selected protocol; a passive sample does not
+establish that a controller is connected. **NORMALIZED** shows the converted
+control bits, while the native report remains separate. Native SNAC rumble,
+memory-card/Pak operations, lightgun position tests and an eight-signal SNAC8/DB9 mode are not
+implemented. Physical tests of the exact adapter/cable/controller remain pending.
+
+See the actual simulated [SNES/USB dashboard](docs/controller-lab-1.1.1-snac-snes-usb.png),
+[PSX native reports](docs/controller-lab-1.1.1-snac-psx.png),
+[N64 bank 3/4](docs/controller-lab-1.1.1-snac-n64.png) and
+[SNAC OSD](docs/osd-snac.png). These use synthetic input data, not physical hardware.
 
 ## What stays on the main screen
 
 | Area, repeated for P1 and P2 | Information |
 | --- | --- |
-| Link and identity | Input source, LLAPI enabled/valid state and received ID/name/modes; USB identity and physical presence explicitly unavailable |
-| Selected configuration | LLAPI/USB, Legacy/Enhanced, immediate/frame polling, extended/standard ACK, Auto/manual guide and independent firmware map |
-| Controller drawing | Illustration selected from LLAPI identity/manual guide independently of the button map; USB always generic |
+| Link and identity | LLAPI ID/name/modes, selected SNAC protocol and its reply/connection evidence where available, or generic USB state |
+| Selected configuration | USER I/O ownership, SNAC protocol/adapter/bank, USB source, and independent LLAPI driver/guide/firmware-map choices |
+| Controller drawing | LLAPI identity/manual guide or selected SNAC protocol; USB always generic |
 | Buttons | Full 32-bit value, raw offsets, and three-character names where the selected source/map has documented assignments |
 | Analog data | Eight LLAPI analog bytes plus raw HAT; USB sticks, triggers, paddle and spinner; adjusted values, observed ranges and bars |
 | Analog settings | Calibration, center-capture validity, deadzone, inversion and stick swap |
@@ -80,7 +109,7 @@ the screen does not mix half-updated reports.
 | Enhanced 1.3 EXP | Separate candidate with a continuous bus-idle check before every opcode/parameter frame and bounded blocked-bus recovery |
 | Enhanced polling | Immediate or frame-synchronized, independently per port |
 | Enhanced ACK | Extended or standard, independently per port |
-| Test sync | 60 Hz, 50 Hz, the video frame (~59.52 Hz), or no sync |
+| LLAPI test sync | 60 Hz, 50 Hz, the video frame (~59.52 Hz), or no sync; native SNAC polls independently |
 | USB/HPS | Standard Main input and rumble interface; independent of LLAPI driver selection |
 
 P1 and P2 can use different driver revisions. Four parameterized instances
@@ -118,14 +147,15 @@ settings and reproduction instructions.
 | Analog controls | Raw/calibrated view, explicit center capture, deadzones 0/2/4/8/16, X/Y inversion, swap sticks, independently per port |
 | Rumble | Automatic PSX/N64 detection test On/Off, raw duration/level presets, explicit P1/P2 test actions and Stop Both; USB selects Both/Large/Small motors through the standard Main request |
 | Firmware update | Enter/leave update mode; P1/P2/both; package check, prepare, confirm RESET step and cancel; requires the installed ARM helper |
+| SNAC | USER I/O owner, explicit native protocol, adapter wiring and N64 physical-port bank |
 
 Opening the OSD defaults to **Continue tests** so measurements remain active.
 The optional Suspend ports policy quiesces the ports first. `USER_OUT[2]` stays
 in LLAPI mode while either port is enabled. Data/latch use USER pins 1/0 for P1
-and 5/4 for P2; unrelated USER pins remain released. The core does not run SNAC
-transactions. USB observation is paused while the OSD is open because Main
+and 5/4 for P2; unrelated USER pins remain released. Native SNAC has a separate
+global owner and protocol-specific pin routing. USB observation is paused while the OSD is open because Main
 neutralizes some USB inputs during menu navigation. This is separate from the
-LLAPI Continue/Suspend policy. USB rumble remains explicitly testable from the
+USER I/O Continue/Suspend policy. USB rumble remains explicitly testable from the
 OSD.
 
 ### Generic USB controllers
@@ -151,13 +181,13 @@ revisions](docs/usb-input-contract.md).
 
 ### Rumble behavior
 
-**Auto PSX-N64 test** defaults to On for LLAPI only. A stable N64 or supported
+**LLAPI auto PSX-N64** defaults to On for LLAPI only. A stable N64 or supported
 PSX analog/DualShock identity requests one bounded 250 ms rumble exercise and displays
 a three-second per-port notice. N64 requires a Rumble Pak. The notice confirms a
-request, not motor movement or accessory presence. USB never triggers this test;
+request, not motor movement or accessory presence. USB and SNAC never trigger this test;
 its existing explicit rumble controls remain available. Stop, manual testing,
 pauses and short link faults cannot repeatedly trigger automatic requests.
-`Auto PSX-N64 test: Off` disables this feature.
+`LLAPI auto PSX-N64: Off` disables this feature.
 
 Qualification requires fresh reports spanning at least 250 ms. A change to a
 different controller family or at least 500 ms of observed link loss can arm a
