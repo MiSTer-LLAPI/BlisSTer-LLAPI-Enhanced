@@ -1,6 +1,6 @@
 # Cabos, perfis e limites de interpretação
 
-Este catálogo descreve o que o Controller Lab 1.1 consegue **identificar, apresentar e
+Este catálogo descreve o que o Controller Lab 1.1.1 consegue **identificar, apresentar e
 rotular**. A existência de um nome, de um cabo ou de um guia visual não demonstra
 que um periférico foi ensaiado na BlisSTer. Nenhum conjunto cabo/controlador foi
 validado fisicamente neste trabalho. Os ensaios incluídos verificam a lógica de
@@ -36,7 +36,8 @@ o core apresenta esse mapa com a indicação `MAP COMMON`. Isto abrange, por
 exemplo, PSX/DualShock, N64 e Saturn. Não deteta a versão de firmware instalada.
 
 Se qualquer uma das associações divergir, o modo Unknown conserva os campos RAW
-e mostra um desenho ativo com os 32 bits. NES, SNES e Mega Drive são exemplos
+e mantém a ilustração escolhida pelo ID/guia, acompanhada dos 32 indicadores RAW.
+NES, SNES e Mega Drive são exemplos
 em que é necessário escolher a referência para obter os nomes de faces dessa
 referência. Os quatro bits direcionais produzidos pelo driver LLAPI e o byte
 HAT mantêm os seus nomes porque esses nomes descrevem o transporte.
@@ -232,7 +233,7 @@ O painel USB mantém estes nomes lógicos para todos os dispositivos. Os antigos
 sete guias USB por marca não aparecem no menu e uma seleção antiga guardada não
 altera a apresentação genérica. Os dados de referência desses guias permanecem
 no catálogo de origem para rastreabilidade; não identificam nem selecionam um
-modelo USB no Controller Lab 1.1. Os papéis podem não ter um botão físico
+modelo USB no Controller Lab 1.1.1. Os papéis podem não ter um botão físico
 equivalente em determinado comando. Os bits 16–31 permanecem numerados e ativos.
 
 Os oito valores USB normalizados são LX, LY, LT, RX, RY, RT, paddle e delta
@@ -254,15 +255,17 @@ atual e é descartada quando a lógica de seguimento identifica uma nova ligaç�
 ou outro tipo; o próximo comando volta a Auto. A identidade bruta recebida
 permanece visível mesmo durante uma seleção manual.
 
-O desenho de família usa a mesma referência documentada que a grelha de nomes.
-Mostra as faces, Start/Select, ombros, gatilhos, cliques dos sticks e teclas
-quando esses controlos estão descritos. Os pads de seis botões e as quatro
-teclas C do N64 não são reduzidos ao desenho de quatro faces. Os analógicos
-seguem os nomes dos eixos da referência, incluindo ordens de bytes diferentes.
+Na revisão 1.1.1, a ilustração de família vem de um atlas original e é escolhida
+pelo ID/guia, independentemente do mapa do firmware. O mapa documentado continua
+a determinar que entradas podem acender as faces, Start/Select, ombros,
+gatilhos, cliques dos sticks e teclas. Os pads de seis botões e as quatro teclas
+C do N64 conservam os seus controlos distintos. Os analógicos seguem os nomes
+dos eixos da referência, incluindo ordens de bytes diferentes.
 
 Todos os desenhos incluem 32 indicadores RAW independentes, também para bits
 sem posição física documentada. Quando o mapa é desconhecido ou ambíguo, o
-próprio desenho passa a uma matriz ativa de 32 botões. A grelha e os valores
+desenho mantém a identidade selecionada, sem inventar associações para os seus
+controlos. A grelha e os valores
 brutos mantêm-se disponíveis no mesmo ecrã. Os controlos e os nomes provêm de
 uma captura coerente por frame; uma troca não mistura o desenho novo com os
 botões do frame anterior.
@@ -287,10 +290,13 @@ Para verificar que os módulos correspondem aos dados:
 
 ```sh
 python3 Utilities/LLAPI-Tool/tools/generate_controller_maps.py --check
+python3 Utilities/LLAPI-Tool/tools/generate_controller_art.py --check
 ```
 
 Após uma alteração factual em JSON, gerar os módulos sem `--check` e executar
-`profiles_tb`, `controller_maps_tb`, `diagram_tb` e `video_tb` pelo runner de diagnóstico. Para acrescentar
+`profiles_tb`, `controller_maps_tb`, `art_select_tb`, `art_render_tb`, `diagram_tb`
+e `video_tb` pelo runner de diagnóstico. O staging verifica os hashes e formatos
+das ROMs e conserva os geradores no arquivo de fontes. Para acrescentar
 uma associação é necessário registar uma fonte ou um ensaio físico identificável;
 um desenho visual ou uma semelhança de família não bastam.
 

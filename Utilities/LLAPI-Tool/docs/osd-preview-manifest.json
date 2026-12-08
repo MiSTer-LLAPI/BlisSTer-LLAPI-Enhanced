@@ -1,7 +1,7 @@
 {
   "description": "Configuration-derived OSD preview over RTL simulation; not hardware capture",
   "source": "LLAPITest.sv (relative to this core directory)",
-  "source_sha256": "7d20fce342006bf38bcd8fa34cc62520745dee9ef492ae053a1a3b679e2d85a9",
+  "source_sha256": "934546fced2c10ae6a46cc0dd4641008f982238def723a9b9ca04d34e165767e",
   "status_hex": "0x2a000000004400044000",
   "disabled_mask": 47,
   "font_source": "https://github.com/MiSTer-devel/Main_MiSTer/blob/dc83c6c3ad6204ce963789d603e4d60110944326/charrom.cpp",

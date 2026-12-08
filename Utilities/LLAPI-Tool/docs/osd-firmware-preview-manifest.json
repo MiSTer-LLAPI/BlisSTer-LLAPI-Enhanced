@@ -1,9 +1,9 @@
 {
   "description": "Configuration-derived OSD preview over RTL simulation; not hardware capture",
   "source": "LLAPITest.sv (relative to this core directory)",
-  "source_sha256": "7d20fce342006bf38bcd8fa34cc62520745dee9ef492ae053a1a3b679e2d85a9",
-  "status_hex": "0x428000000004400044080",
-  "disabled_mask": 9,
+  "source_sha256": "934546fced2c10ae6a46cc0dd4641008f982238def723a9b9ca04d34e165767e",
+  "status_hex": "0x42a000000004400044000",
+  "disabled_mask": 41,
   "font_source": "https://github.com/MiSTer-devel/Main_MiSTer/blob/dc83c6c3ad6204ce963789d603e4d60110944326/charrom.cpp",
   "osd_color": 4,
   "pages": {
@@ -213,39 +213,39 @@
           "source": "P2O[4],Port 2,On,Off"
         },
         {
-          "text": " Source:      BlisSTer LLAPI",
+          "text": " Source:          MiSTer USB",
           "selectable": true,
           "disabled": false,
           "source": "P2O[73],Source,BlisSTer LLAPI,MiSTer USB"
         },
         {
-          "text": " Driver:Legacy + Josh rumble",
-          "selectable": true,
-          "disabled": false,
+          "text": " Driver:            Enhanced",
+          "selectable": false,
+          "disabled": true,
           "source": "D5P2O[7],Driver,Enhanced,Legacy + Josh rumble"
         },
         {
           "text": " Enhanced version:       1.2",
-          "selectable": true,
-          "disabled": false,
+          "selectable": false,
+          "disabled": true,
           "source": "D5P2O[81],Enhanced version,1.2,1.3 EXP"
         },
         {
           "text": " Enhanced polling: Immediate",
-          "selectable": true,
-          "disabled": false,
+          "selectable": false,
+          "disabled": true,
           "source": "D5P2O[9],Enhanced polling,Immediate,Frame sync"
         },
         {
           "text": " Enhanced ACK:      Extended",
-          "selectable": true,
-          "disabled": false,
+          "selectable": false,
+          "disabled": true,
           "source": "D5P2O[11],Enhanced ACK,Extended,Standard"
         },
         {
           "text": " Guide:                 Auto",
-          "selectable": true,
-          "disabled": false,
+          "selectable": false,
+          "disabled": true,
           "source": "D5P2O[50:45],Guide,Auto,Raw,NES,SNES,SNES NTT,Mega Drive 3,Mega Drive 6,SMS,Saturn Digital,Saturn Analog,PSX DualShock,PSX DS2,N64,GameCube,PCE 2,PCE 6,Neo Geo,Jaguar,Coleco,Coleco SAC,Intellivision,Atari 5200,Atari 7800,Atari Keypad,Atari 2600,GX4000,Amiga CD32,3DO,PC-FX,Dreamcast,Wii Classic,NeGcon,Virtual Boy,Vectrex,Pippin,GamePort,Wii Nunchuk,Atari Paddles,Gemini Paddles,SMS Paddle,Arkanoid-VAUS,Bally,XE-1AP,FM Towns,CD-i,DC Maracas,DC Twin Stick,DC Fishing,GC Wheel,JogCon,Light Gun,PowerPad-Trainer,Wii Guitar,Wii Drums,DJ Hero,uDraw,Atari Driving"
         },
         {
@@ -256,14 +256,14 @@
         },
         {
           "text": " ID table:           Current",
-          "selectable": true,
-          "disabled": false,
+          "selectable": false,
+          "disabled": true,
           "source": "D5P2O[52],ID table,Current,Legacy IDs"
         },
         {
           "text": " Firmware map:           4.x",
-          "selectable": true,
-          "disabled": false,
+          "selectable": false,
+          "disabled": true,
           "source": "D5P2O[77:76],Firmware map,Unknown,3.x,4.x"
         },
         {

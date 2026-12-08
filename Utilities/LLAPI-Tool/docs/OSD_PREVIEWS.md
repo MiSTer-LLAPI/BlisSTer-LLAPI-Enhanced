@@ -1,19 +1,20 @@
-# Controller Lab 1.1 visual previews
+# Controller Lab 1.1.1 visual previews
 
 **These are configuration-derived OSD previews over an RTL simulation frame.
 They are not photographs or captures from a running MiSTer.**
 
-`controller-lab-1.1-simulation.png` is the renderer's actual 640 × 480 video
+`controller-lab-1.1.1-simulation.png` is the renderer's actual 640 × 480 video
 output captured by `tests/video_tb.sv` with `+USB_SECOND +DIAGRAM_PREVIEW`.
 Port 1 shows a Mega Drive six-button controller through Enhanced 1.2 with a
 firmware 4.x button map. Port 2 shows generic MiSTer USB input. Identities,
 button presses, analog values, timings and counters are fixture inputs, not
 measurements from physical controllers.
 
-`controller-lab-1.1-raw.png` exercises all 32 input bits with an unknown
-firmware map. `controller-lab-1.1-auto-rumble.png` shows the PSX and N64
+`controller-lab-1.1.1-raw.png` exercises all 32 input bits with an unknown
+firmware map while retaining the illustration of a recognized SNES controller.
+`controller-lab-1.1.1-auto-rumble.png` shows the PSX and N64
 detection notices, including the distinction between requesting rumble and
-observing the motors. `controller-lab-1.1-firmware.png` shows the firmware
+observing the motors. `controller-lab-1.1.1-firmware.png` shows the firmware
 interlock and a simulated helper waiting for RESET confirmation. No physical
 controller, programmer or board is involved in these images.
 
@@ -30,10 +31,11 @@ This Python renderer does not execute Main or the FPGA OSD hardware.
 
 | File | View |
 | --- | --- |
-| [controller-lab-1.1-simulation.png](controller-lab-1.1-simulation.png) | MD6 with its LLAPI map and generic USB with pressed buttons and moved sticks |
-| [controller-lab-1.1-raw.png](controller-lab-1.1-raw.png) | All 32 raw inputs illuminated, including bits without verified physical labels |
-| [controller-lab-1.1-auto-rumble.png](controller-lab-1.1-auto-rumble.png) | PSX/N64 detection and rumble-request notices |
-| [controller-lab-1.1-firmware.png](controller-lab-1.1-firmware.png) | Tests paused while the simulated helper waits for RESET |
+| [controller-lab-1.1.1-simulation.png](controller-lab-1.1.1-simulation.png) | MD6 with its LLAPI map and generic USB with pressed buttons and moved sticks |
+| [controller-lab-1.1.1-raw.png](controller-lab-1.1.1-raw.png) | Recognized SNES body retained with an unknown map and all 32 raw indicators illuminated |
+| [controller-lab-1.1.1-auto-rumble.png](controller-lab-1.1.1-auto-rumble.png) | PSX/N64 detection and rumble-request notices |
+| [controller-lab-1.1.1-firmware.png](controller-lab-1.1.1-firmware.png) | Tests paused while the simulated helper waits for RESET |
+| [controller-art-gallery.png](controller-art-gallery.png) | Source artwork gallery: 83 original illustrations and one empty RAW entry; no live controller readings |
 | [osd-main.png](osd-main.png) | Controller Lab main controls and submenu entries |
 | [osd-port1.png](osd-port1.png) | LLAPI source, driver version, polling, ACK, automatic guide and firmware map |
 | [osd-port2.png](osd-port2.png) | Generic USB source with the seven LLAPI-only options disabled |
@@ -47,7 +49,7 @@ corresponding `osd-*-native.png` at 640 × 480. The labels and help lines fit
 Main's 28-character content width, including the longest selectable value.
 The short submenu titles also fit the vertical title stripe. The persistent
 Main configuration name is `Controller Lab`; the application version shown
-on the dashboard and in `CONF_STR` metadata is 1.1.
+on the dashboard and in `CONF_STR` metadata is 1.1.1.
 
 The regular OSD sample matches `video_tb +USB_SECOND +DIAGRAM_PREVIEW`:
 Port 1 Enhanced 1.2/MD6; Port 2 generic USB/HPS; explicit firmware 4.x maps;
@@ -78,7 +80,7 @@ not confirmation that a motor or an N64 Rumble Pak is present. Manual Test
 or Stop consumes the automatic test for that attachment. Stable reports,
 PSX mode changes and ordinary OSD suspension do not replay it.
 
-The firmware OSD preview uses the `+FIRMWARE_UPDATE` raster and a simulated
+The firmware OSD preview uses the mixed LLAPI/USB firmware raster and a simulated
 WAIT_RESET state: Check and Prepare are disabled, while Confirm and Cancel
 are available. Disabled text uses Main's alternating stipple mask. This sample
 shows the explicit flashing session; the installed service defaults to
@@ -90,10 +92,11 @@ the USB controller first. Explicit USB rumble tests remain available in the OSD,
 using a bounded 250 ms request and optional Large/Small motor selection. The
 interface cannot confirm device presence, rumble capability or motor movement.
 
-The controller drawing follows the selected LLAPI profile and its verified
-firmware map, or the generic Main logical USB button contract. Face buttons,
-shoulders, triggers, stick clicks, N64 C directions, Sega six-button layouts
-and keypad controls use their corresponding mapped inputs. An Unknown
+The controller illustration follows LLAPI identity or the selected manual guide,
+independently of the firmware button map. USB always uses the same generic
+Main logical-input illustration. Verified mappings determine the live highlights
+for face buttons, shoulders, triggers, stick clicks, N64 C directions, Sega
+six-button layouts and keypad controls. An Unknown
 firmware map uses only fields common to the verified firmware 3.x and 4.x
 maps; ambiguous fields remain available in the raw display. Every raw input
 has a lamp even when there is no verified physical label. The labelled
@@ -103,11 +106,12 @@ and the autofire `0X` bit field are hexadecimal.
 
 ## Reproduce
 
-From the repository root, with Python and Pillow installed:
+From the repository root, with the Pillow 13.0.0 environment described in the
+[build instructions](../README.md#build-and-verification):
 
 ```sh
 python3 Utilities/LLAPI-Tool/tools/render_osd_previews.py \
-  --background Utilities/LLAPI-Tool/docs/controller-lab-1.1-simulation.png \
+  --background Utilities/LLAPI-Tool/docs/controller-lab-1.1.1-simulation.png \
   --output Utilities/LLAPI-Tool/docs
 ```
 
@@ -116,8 +120,8 @@ directory and copy only its firmware image pair and manifest:
 
 ```sh
 python3 Utilities/LLAPI-Tool/tools/render_osd_previews.py \
-  --firmware --llapi-second \
-  --background Utilities/LLAPI-Tool/docs/controller-lab-1.1-firmware.png \
+  --firmware \
+  --background Utilities/LLAPI-Tool/docs/controller-lab-1.1.1-firmware.png \
   --output build/osd-firmware-preview
 cp build/osd-firmware-preview/osd-firmware.png Utilities/LLAPI-Tool/docs/
 cp build/osd-firmware-preview/osd-firmware-native.png Utilities/LLAPI-Tool/docs/

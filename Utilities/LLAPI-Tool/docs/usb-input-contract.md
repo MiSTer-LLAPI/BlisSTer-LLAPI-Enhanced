@@ -1,4 +1,4 @@
-# Controller Lab 1.1: generic MiSTer USB/HPS input contract
+# Controller Lab 1.1.1: generic MiSTer USB/HPS input contract
 
 This path observes the two player slots supplied by the existing MiSTer Main
 and `hps_io`. It requires no change to Main or the system HDL. It also covers
@@ -75,7 +75,7 @@ Standard `hps_io` provides no device name, VID/PID, connection flag, per-device
 capability flags, or input timestamp. The helper keeps `identity_known` and
 `presence_known` false. Main knows Linux device identity internally, but does
 not send it through these joystick signals. `TIMESTAMP` is the Unix clock and
-cannot be used as a controller-report timestamp. Controller Lab 1.1 always
+cannot be used as a controller-report timestamp. Controller Lab 1.1.1 always
 uses a generic USB pad; it does not select or infer a USB brand/model profile.
 The user still configures the core's `J1` assignments in Main.
 
