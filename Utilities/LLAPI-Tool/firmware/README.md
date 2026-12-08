@@ -1,9 +1,11 @@
-# LLAPI Tool firmware companion
+# Controller Lab firmware companion
 
-This companion connects the LLAPI Tool's firmware page to the existing
+This companion connects the Controller Lab's firmware page to the existing
 BlisSTer USB programmer through the official MiSTer Main's internal UART.
 It also serves the separate `BlisSTerUpdater` core. One shared watcher owns
-the UART only for the exact core names `LLAPI Tool` and `BlisSTerUpdater`.
+the UART only for the exact core names `Controller Lab`, `LLAPI Laboratory`,
+`LLAPI Tool` and `BlisSTerUpdater`. Historical names remain accepted for service
+compatibility; the active catalogue distributes only the latest Controller Lab.
 Switching between those cores requires a fresh session and disarms any
 unconfirmed operation.
 
@@ -12,14 +14,14 @@ checking files, reconnecting the link or changing ports cannot flash a device.
 The package targets **3.0.034.1**; the installed firmware version is unknown.
 Physical MiSTer/BlisSTer validation remains pending.
 
-## Install from the LLAPI Tool experimental package
+## Install from the Controller Lab package
 
 Extract the complete package into the MiSTer SD card root. It includes:
 
 - `LLAPITool/Firmware/`: the shared helper, pinned offline firmware/programmer,
   original sources, licenses, provenance and installation manifest.
 - `Scripts/llapi_tool_firmware_install.sh`: the one-time setup script.
-- `SNAC+LLAPI Enhanced / Utilities / LLAPI Tool 13 Experimental`: the core.
+- `SNAC+LLAPI Enhanced / Utilities / Controller Lab`: the core.
 
 Run **Scripts → llapi_tool_firmware_install** once. The installer verifies
 the installed package before changing `linux/user-startup.sh`. It preserves
@@ -33,7 +35,7 @@ run programmers concurrently. An already running helper is never killed or
 replaced: the new startup entry takes effect on a later reboot when no flash
 is active. The installer reports this case instead of starting another watcher.
 
-Load **LLAPI Tool 13 Experimental** and open its firmware controls. **Check**
+Load **Controller Lab** and open its firmware controls. **Check**
 validates the offline Intel HEX and ARM programmer hashes without executing
 the programmer. The helper requires UART mode **None**; it does not change
 global UART modes or stop MIDI, PPP, getty or another UART owner.

@@ -5,7 +5,7 @@ The shared helper, installer and tests are adapted from
 `dc186e4a736ef28dc7af6c59814260fc1d6555ed`. The original files and complete
 repository source are preserved in `reference/upstream-source.tar.gz`.
 `PROVENANCE.json` records that archive's checksum and the original checksum of
-each copied file. Integration changes add exact LLAPI Tool core identity,
+each copied file. Integration changes add exact Controller Lab core identity,
 shared-service handoff, package paths, and corresponding tests.
 
 The helper and installation code retain GPL-3.0-or-later licensing and their
