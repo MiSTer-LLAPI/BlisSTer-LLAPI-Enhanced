@@ -42,6 +42,8 @@ module emu_smoke_tb;
         end
     endtask
     reg [15:0] expected_usb_motors;
+    reg [1:0][7:0] injected_type=0;
+    reg [1:0] injected_valid=0,injected_update=0;
     integer p1_profile_changes=0,p2_profile_changes=0,old_p1_changes,old_p2_changes;
     always @(posedge clk)begin
         if(dut.profile_changed[0])p1_profile_changes<=p1_profile_changes+1;
@@ -150,6 +152,18 @@ module emu_smoke_tb;
         if(dut.usb_change_count[1] || dut.selected_buttons[1]!==32'h20 ||
            dut.usb_change_count[0]!=1 || user_out!==7'h7f)
             $fatal(1,"USB slot selection/isolation or LLAPI release failed");
+        // Old saved family presets must not relabel or reshape USB input.
+        // Both ports use the same generic J1 logical pad and disabled LLAPI
+        // options regardless of the USB device or former guide selection.
+        dut.hps_io.status[44:39]=58;dut.hps_io.status[50:45]=12;
+        ticks(14);
+        if(dut.hps_io.status[50:39]!==0 || dut.manual_selected!==0 ||
+           dut.mapped_profile!=={6'd1,6'd1} || dut.layout_kind!==8'h22 ||
+           dut.guide_name[0]!=="USB GENERIC PAD " ||
+           dut.detected_name[1]!=="USB / GENERIC INPUT     " ||
+           dut.hps_io.status_menumask[5:4]!==3 ||
+           dut.selected_buttons[0]!==32'h10 || dut.selected_buttons[1]!==32'h20)
+            $fatal(1,"USB generic guide migration/menu mask altered input or kept an old family");
         old_p1_changes=p1_profile_changes;old_p2_changes=p2_profile_changes;
         dut.hps_io.set_option(80,1);dut.hps_io.set_option(81,1);expect_ports(2'b00);
         if(dut.v13_mode!=0 || p1_profile_changes!=old_p1_changes ||
@@ -248,7 +262,38 @@ module emu_smoke_tb;
         if(!dut.firmware_ports_quiet || user_out!==7'h7f)
             $fatal(1,"firmware mode did not release all LLAPI USER pins");
         dut.hps_io.set_option(82,0);expect_ports(2'b11);
-        $display("PASS emu: PLL/reset, saved driver bits, 1.2/1.3/Legacy labels, USB isolation, firmware-mode pin release and held-Test no replay");
+
+        // Exercise the post-capture profile wiring and the delayed Main
+        // status round trip together. Serial polling has its separate wire
+        // fixture; these are coherent accepted diagnostic report snapshots.
+        force dut.selected_type=injected_type;
+        force dut.selected_valid=injected_valid;
+        force dut.selected_update=injected_update;
+        injected_type={8'd19,8'd17};injected_valid=3;injected_update=3;
+        ticks(2);injected_update=0;ticks(1);
+        if(dut.effective_profile[0]!==2 || dut.effective_profile[1]!==12)
+            $fatal(1,"top Auto profiles did not follow independent accepted identities");
+        dut.hps_io.status[44:39]=6;dut.hps_io.status[50:45]=3;ticks(2);
+        if(dut.manual_selected!==3 || dut.effective_profile[0]!==6)
+            $fatal(1,"top manual guide selection not applied");
+        injected_type[0]=115;injected_update[0]=1;ticks(1);
+        injected_update[0]=0;ticks(10);
+        if(dut.hps_io.status[44:39]!==0 || dut.hps_io.status[50:45]!==3 ||
+           dut.manual_selected!==2 || dut.effective_profile[0]!==10 ||
+           dut.guide_name[0]!=="PSX DUALSHOCK   ")
+            $fatal(1,"hot swap did not return OSD/active guide to Auto or altered P2");
+        injected_valid[0]=0;ticks(2);
+        if(dut.effective_profile[0]!==1 ||
+           dut.detected_name[0]!=="SEARCHING / NO REPORT   ")
+            $fatal(1,"lost report continued presenting old automatic guide as active");
+        injected_type[0]=27;injected_valid[0]=1;injected_update[0]=1;ticks(2);
+        injected_update[0]=0;ticks(2);
+        if(dut.effective_profile[0]!==3 || dut.manual_selected[0])
+            $fatal(1,"reconnected SNES did not choose its own Auto guide");
+        release dut.selected_type;
+        release dut.selected_valid;
+        release dut.selected_update;
+        $display("PASS emu: PLL/reset, driver versions, USB isolation, firmware gate, held-Test no replay, hot-swap Auto and Main handshake");
         $finish;
     end
     initial begin #2000000;$fatal(1,"emu smoke timed out");end

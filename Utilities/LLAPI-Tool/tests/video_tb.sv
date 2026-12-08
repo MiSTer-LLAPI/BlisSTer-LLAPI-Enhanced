@@ -11,19 +11,20 @@ module video_tb;
     reg [1:0] source_usb=0,usb_osd_paused=0,id_legacy=0;
     reg [1:0] usb_motors=0;
     reg [1:0][1:0] firmware_map=0;
+    reg [1:0][5:0] effective_profile={6'd12,6'd3};
     wire [1:0][191:0] cable_name;
     wire [1:0][767:0] button_labels;
     wire [1:0][287:0] axis_labels;
     wire [1:0] mapping_known;
     llapi_controller_map map0 (
-        .effective_profile(6'd3),.firmware_map(firmware_map[0]),.input_source(2'd0),
+        .effective_profile(effective_profile[0]),.firmware_map(firmware_map[0]),.input_source(2'd0),
         .button_index(5'd0),.axis_index(4'd0),.button_label(),.axis_label(),
         .button_labels(button_labels[0]),.axis_labels(axis_labels[0]),
         .cable_name(cable_name[0]),.mapping_known(mapping_known[0]),
         .button_known(),.axis_known(),.source_kind()
     );
     llapi_controller_map map1 (
-        .effective_profile(source_usb[1]?6'd58:6'd12),.firmware_map(firmware_map[1]),
+        .effective_profile(effective_profile[1]),.firmware_map(firmware_map[1]),
         .input_source(source_usb[1]?2'd1:2'd0),
         .button_index(5'd0),.axis_index(4'd0),.button_label(),.axis_label(),
         .button_labels(button_labels[1]),.axis_labels(axis_labels[1]),
@@ -59,6 +60,8 @@ module video_tb;
     reg [1:0][3:0] rumble_result=0;
     reg [1:0][7:0] rumble_error=0,rumble_duration=0,rumble_level=0;
     reg [1:0][31:0] rumble_count=0;
+    reg [1:0] auto_rumble_notice_active=0;
+    reg [1:0][1:0] auto_rumble_notice_kind=0;
     reg firmware_hold=0,firmware_linked=0,firmware_pending=0;
     reg [3:0] firmware_state=0;
     reg [1:0] firmware_active_port=0;
@@ -77,6 +80,10 @@ module video_tb;
     reg previous_hs=1,previous_vs=1,previous_de=0;
     reg sample_pixel;
     integer ppm=0;
+    integer lamp_index, lamp_port, lamp_checks=0;
+    reg [1:0][31:0] expected_buttons=0;
+    reg [31:0] expected_port_buttons;
+    reg [23:0] expected_lamp;
     string capture_path;
 
     initial begin
@@ -99,15 +106,40 @@ module video_tb;
         rumble_level[0]=8'h80;rumble_level[1]=8'h80;
         firmware_map[0]=2;firmware_map[1]=2;
         if ($test$plusargs("USB_SECOND")) begin
-            source_usb=2'b10;legacy_mode=0;manual_selected=2'b10;
+            source_usb=2'b10;legacy_mode=0;manual_selected=0;
+            effective_profile[1]=1;
             controller_type[1]=0;
             controller_name[1]="USB / MISTER MAIN       ";
             profile_name[1]="USB / HPS INPUT ";
-            guide_name[1]="PS5             ";
+            guide_name[1]="USB GENERIC PAD ";
             report_count[1]=57;
             analog[1]=72'h080000008080008080;
             minimum_analog[1]=analog[1];maximum_analog[1]=analog[1];
         end
+        if ($test$plusargs("DIAGRAM_PREVIEW")) begin
+            effective_profile[0]=6;
+            controller_type[0]=21;
+            controller_name[0]="MEGA DRIVE 6 BUTTON     ";
+            guide_name[0]="MEGA DRIVE 6BTN ";
+            buttons[0]=32'h080000cf;
+            buttons[1]=32'h0000ffdf;
+            analog[1]=72'h080000c040c08020d0;
+        end
+        if ($test$plusargs("AUTO_RUMBLE_PREVIEW")) begin
+            effective_profile[0]=11;effective_profile[1]=12;
+            firmware_map=0;source_usb=0;legacy_mode=0;
+            layout_kind[0]=2;layout_kind[1]=2;
+            controller_type[0]=115;controller_type[1]=19;
+            controller_name[0]="PLAYSTATION DUALSHOCK   ";
+            controller_name[1]="NINTENDO 64             ";
+            profile_name[0]="ENHANCED 1.2    ";profile_name[1]="ENHANCED 1.2    ";
+            guide_name[0]="PSX ANALOG      ";guide_name[1]="NINTENDO 64     ";
+            buttons[0]=32'h0100c3ff;buttons[1]=32'h080003ff;
+            auto_rumble_notice_active=3;
+            auto_rumble_notice_kind={2'd2,2'd1};
+        end
+        if ($test$plusargs("BUTTONS_ALL")) buttons={64{1'b1}};
+        if ($test$plusargs("RAW_FIRST")) firmware_map[0]=0;
         if ($test$plusargs("V13_FIRST")) profile_name[0]="ENH1.3X IMM/EXT ";
         if ($test$plusargs("FIRMWARE_UPDATE") || $test$plusargs("FIRMWARE_PREVIEW")) begin
             firmware_hold=1;firmware_linked=1;firmware_state=3;
@@ -150,6 +182,18 @@ module video_tb;
                 active_pixels=active_pixels+1;
                 if(frame==1 && ppm!=0)$fwrite(ppm,"%c%c%c",red,green,blue);
                 if(frame>=1) begin
+                    // Inspect the public RGB output at every raw lamp, including
+                    // the high16 bits absent from the old static silhouettes.
+                    if(y==155 && ((x>=16 && x<272 && (x-16)%8==0) ||
+                                   (x>=336 && x<592 && (x-336)%8==0))) begin
+                        lamp_port=x>=320?1:0;
+                        lamp_index=(x-(lamp_port?336:16))/8;
+                        expected_port_buttons=expected_buttons[lamp_port];
+                        expected_lamp=valid[lamp_port] && expected_port_buttons[lamp_index]?24'h59d8db:24'h314757;
+                        if({red,green,blue}!==expected_lamp)
+                            $fatal(1,"raw lamp P%0d bit%0d frame%0d got%h expected%h",lamp_port+1,lamp_index,frame,{red,green,blue},expected_lamp);
+                        lamp_checks=lamp_checks+1;
+                    end
                     if(y>=432 && y<472 && x>=16 && x<632)
                         firmware_hash=(firmware_hash*64'd1099511628211)^{40'd0,red,green,blue};
                     if(y>=40 && y<424 && x>=8 && x<312) begin
@@ -208,10 +252,12 @@ module video_tb;
                         if(ppm!=0)$fclose(ppm);
                         if(firmware_hold && firmware_hash==baseline_firmware)
                             $fatal(1,"firmware state/progress change was not displayed");
+                        if(lamp_checks!=192)$fatal(1,"missing raw lamp coverage %0d",lamp_checks);
                         $display("PASS video: raster,25MHz CE,blanking,reset,frame snapshots,port isolation,firmware footer mode=%b",firmware_hold);
                         $finish;
                     end
                     frame=frame+1;y=0;
+                    expected_buttons=buttons;
                     active_pixels=0;hs_low=0;vs_low=0;
                     left_hash=0;right_hash=0;
                     firmware_hash=0;

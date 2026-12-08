@@ -67,6 +67,19 @@ module controller_maps_tb;
         expect_button(0, "B00", 0);
         expect_button(24, "RGT", 1);
 
+        // A common map is allowed only when the complete FW3/FW4 references
+        // agree. It supplies PSX/N64 Auto drawings without guessing firmware.
+        effective_profile=11;firmware_map=0;#1;
+        check(mapping_known,"identical PSX references have a common map");
+        expect_button(0,"CRS",1);expect_button(14,"L3 ",1);
+        expect_axis(0,"LX  ",1);
+        effective_profile=12;#1;
+        check(mapping_known,"identical N64 references have a common map");
+        expect_button(4,"Z  ",1);expect_button(9,"C-R",1);
+        effective_profile=6;#1;
+        check(!mapping_known,"conflicting MD6 references stay raw");
+        expect_button(6,"B06",0);expect_button(7,"B07",0);
+
         effective_profile = 3; firmware_map = 1;
         expect_button(2, "Y  ", 1);
         firmware_map = 2;

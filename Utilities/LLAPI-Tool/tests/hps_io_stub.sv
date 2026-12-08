@@ -35,6 +35,22 @@ module hps_io #(parameter CONF_STR="") (
 );
     assign forced_scandoubler=0;
     assign ps2_key=0;
+    // Model Main's asynchronous status request/return, rather than changing
+    // status in the same cycle as a core request. The real ABI latches only a
+    // rising status_set edge and Main later echoes the requested options.
+    reg old_status_set=0;
+    reg [127:0] requested_status=0;
+    integer status_delay=0;
+    always @(posedge clk_sys) begin
+        old_status_set<=status_set;
+        if(status_set && !old_status_set) begin
+            requested_status<=status_in;
+            status_delay<=4;
+        end else if(status_delay!=0) begin
+            status_delay<=status_delay-1;
+            if(status_delay==1) status<=requested_status;
+        end
+    end
     task automatic set_option(input integer option_bit,input bit value);
         status[option_bit]=value;
     endtask
