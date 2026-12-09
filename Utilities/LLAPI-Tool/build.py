@@ -279,6 +279,12 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
     qsf = qsf.replace("TIMEQUEST_MULTICORNER_ANALYSIS OFF", "TIMEQUEST_MULTICORNER_ANALYSIS ON")
     if "TIMEQUEST_MULTICORNER_ANALYSIS ON" not in qsf:
         raise ValueError("Missing multicorner setting in pinned project")
+    # Seed 1 missed the HDMI scaler setup constraint by 0.023 ns.
+    # Try a different placement without changing RTL or timing constraints.
+    seed_assignment = "set_global_assignment -name SEED 1\n"
+    if qsf.count(seed_assignment) != 1:
+        raise ValueError("Unexpected fitter seed in pinned project")
+    qsf = qsf.replace(seed_assignment, "set_global_assignment -name SEED 2\n")
     # Let the fitter evaluate actual memory use instead of rejecting valid
     # RAM inference early; keep the normal minimum-size rules unchanged.
     qsf += "\nset_global_assignment -name SYNTH_RESOURCE_AWARE_INFERENCE_FOR_BLOCK_RAM OFF\n"

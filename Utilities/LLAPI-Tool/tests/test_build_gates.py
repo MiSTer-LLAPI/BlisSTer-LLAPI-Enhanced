@@ -160,10 +160,15 @@ class ControllerArtBuildGate(unittest.TestCase):
             (template / "LICENSE").write_text("Fixture template license\n")
             (template / "Template.qsf").write_text(
                 'set_global_assignment -name LAST_QUARTUS_VERSION "17.0.2 Standard Edition"\n'
-                'set_global_assignment -name TIMEQUEST_MULTICORNER_ANALYSIS OFF\n')
+                'set_global_assignment -name TIMEQUEST_MULTICORNER_ANALYSIS OFF\n'
+                'set_global_assignment -name SEED 1\n')
             project = root / "staged"
             with mock.patch.object(build, "git", side_effect=self.git_stub(template)):
                 identity = build.stage(template, project, allow_dirty=False)
+            qsf = (project / "LLAPITest.qsf").read_text()
+            self.assertEqual(qsf.count("set_global_assignment -name SEED 2\n"), 1)
+            self.assertNotIn("set_global_assignment -name SEED 1\n", qsf)
+            self.assertIn("TIMEQUEST_MULTICORNER_ANALYSIS ON", qsf)
             self.assertEqual(identity["version"], build.PROJECT_VERSION)
             self.assertEqual(identity["controller_art"], build.validate_controller_art(project))
             self.assertEqual(identity["snac"], build.validate_snac_sources(project))
