@@ -102,7 +102,7 @@ def lettering(image, xy, text, color, scale=1):
 
 PALETTES = {
     'grey': ['000000','26303C','C1C7CD','8994A1','F4F2E9','FAF9F1','C95C68','3D4856'],
-    'black': ['000000','111820','455361','293542','8394A1','EFF0E8','C96365','17222C'],
+    'black': ['000000','20252D','454B56','343A45','687281','E9ECEF','C96365','17222C'],
     'cream': ['000000','625F59','DFD9BE','B8AF93','F6F0D8','353B41','A34443','67665C'],
     'white': ['000000','7A8490','E2E5E5','B6C0C7','FAFAEF','283642','389698','45545E'],
     'purple': ['000000','202637','655583','423959','A398B2','EEEDE3','6CB38A','273443'],
@@ -129,33 +129,86 @@ class Art:
         self.palette = PALETTES[name].copy()
 
     def rect(self, box, fill=2, outline=None, radius=0):
+        if not self.controls and fill == 2 and outline == 1:
+            outline = 3
         if radius:
             self.draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline)
         else:
             self.draw.rectangle(box, fill=fill, outline=outline)
 
     def ellipse(self, box, fill=2, outline=1):
+        if not self.controls and fill == 2 and outline == 1:
+            outline = 3
         self.draw.ellipse(box, fill=fill, outline=outline)
 
     def poly(self, points, fill=2, outline=1):
+        # Round casing geometry while it is still separate from input zones.
+        # D-pads, legends, cutouts and the deliberately rectangular families
+        # retain their own geometry and are never filtered as indexed pixels.
+        if not self.controls and fill == 2 and outline == 1 and len(points) >= 6:
+            self.shell(points, fill=fill, outline=3)
+            return
         self.draw.polygon(points, fill=fill, outline=outline)
 
-    def shell(self, points, fill=2, outline=1):
-        """Round only casing corners; input-zone geometry remains independent."""
-        if len(points) < 8:
-            self.poly(points, fill, outline)
+    def path(self, commands, fill=2, outline=3):
+        """Rasterize source-defined curves directly into the native atlas.
+
+        Curve evaluation uses fixed integer subdivisions, not a resampled
+        RGB image. Every output pixel is still an exact material/zone index.
+        The FPGA reads the same 160 x 64 x 5-bit ROM layout as before.
+        """
+        points = []
+        current = origin = None
+        steps = 24
+        for command in commands:
+            operation, *values = command
+            if any(type(value) is not int for value in values):
+                raise ValueError('Controller paths require integer control points')
+            if operation == 'M':
+                if points:
+                    raise ValueError('Only one closed contour per controller path')
+                current = origin = tuple(values)
+                points.append(current)
+            elif operation == 'L' and current is not None:
+                current = tuple(values)
+                points.append(current)
+            elif operation in ('C', 'Q') and current is not None:
+                controls = [current] + [tuple(values[i:i+2]) for i in range(0, len(values), 2)]
+                order = 3 if operation == 'C' else 2
+                if len(controls) != order + 1:
+                    raise ValueError('Invalid controller curve')
+                denominator = steps ** order
+                for step in range(1, steps + 1):
+                    left = steps - step
+                    weights = ((left ** 3, 3 * left * left * step,
+                                3 * left * step * step, step ** 3) if order == 3 else
+                               (left * left, 2 * left * step, step * step))
+                    points.append(tuple((sum(weight * point[axis] for weight, point in
+                                             zip(weights, controls)) + denominator // 2) // denominator
+                                        for axis in (0, 1)))
+                current = controls[-1]
+            elif operation == 'Z' and origin is not None:
+                points.append(origin)
+                current = origin
+            else:
+                raise ValueError(f'Unsupported controller path command: {command}')
+        if len(points) < 3:
+            raise ValueError('A controller path needs a closed contour')
+        self.draw.polygon(points, fill=fill, outline=outline)
+
+    def shell(self, points, fill=2, outline=3):
+        """Smooth casing transitions without changing any input geometry."""
+        if len(points) < 5:
+            self.draw.polygon(points, fill=fill, outline=outline)
             return
-        curved=[]
-        for i,p in enumerate(points):
-            previous, following=points[i-1],points[(i+1)%len(points)]
-            for step in range(5):
-                # Integer quadratic interpolation; identical native pixels on
-                # every supported Python/Pillow host.
-                curved.append(tuple(((4-step)**2*(82*p[k]+18*previous[k])+
-                                     2*(4-step)*step*100*p[k]+
-                                     step*step*(82*p[k]+18*following[k])+800)//1600
-                                    for k in (0,1)))
-        self.poly(curved,fill,outline)
+        entries = [tuple((62 * point[axis] + 38 * points[i-1][axis] + 50) // 100
+                         for axis in (0, 1)) for i, point in enumerate(points)]
+        exits = [tuple((62 * point[axis] + 38 * points[(i+1) % len(points)][axis] + 50) // 100
+                       for axis in (0, 1)) for i, point in enumerate(points)]
+        commands = [('M', *entries[0])]
+        for i, point in enumerate(points):
+            commands += [('L', *entries[i]), ('Q', *point, *exits[i])]
+        self.path(commands + [('Z',)], fill=fill, outline=outline)
 
     def line(self, points, fill=1, width=1):
         self.draw.line(points, fill=fill, width=width)
@@ -164,7 +217,9 @@ class Art:
         lettering(self.image, (x, y), value, color)
 
     def cable(self, x=80, bottom=8):
-        self.line([(x,0),(x, max(0,bottom))], 3, 2)
+        # Family illustrations focus on the casing and active controls. The
+        # connection type is already identified by the surrounding dashboard.
+        pass
 
     def zone(self, control):
         if control is None or control == UNBOUND:
@@ -195,17 +250,9 @@ class Art:
                     dst[x, y] = src[x, y]
 
     def rim(self, box):
-        self.static_stroke('arc', box, 185, 280, fill=4, width=1)
-        self.static_stroke('arc', box, 5, 100, fill=3, width=1)
-
-    def material_facet(self, points, fill):
-        layer=Image.new('L',(WIDTH,HEIGHT),0)
-        ImageDraw.Draw(layer).polygon(points,fill=fill)
-        dst,src=self.image.load(),layer.load()
-        for y in range(HEIGHT):
-            for x in range(WIDTH):
-                if src[x,y] and dst[x,y] in (2,3):
-                    dst[x,y]=src[x,y]
+        # A short, single-pixel lip keeps circular controls legible without
+        # the heavy full-ring bevels used by the earlier artwork.
+        self.static_stroke('arc', box, 205, 250, fill=3, width=1)
 
     def button(self, x, y, r, control=None, label='', ring=1):
         self.ellipse((x-r-1,y-r-1,x+r+1,y+r+1), ring, ring)
@@ -284,12 +331,7 @@ class Art:
             self.pill(right,top-5,20,4,15)
 
     def finish(self):
-        """Give generated shells directional depth while preserving every zone.
-
-        The stored pixels remain five-bit material/zone indices. These static
-        bevels are baked into the existing ROM; there is no lighting arithmetic
-        in the FPGA pixel path.
-        """
+        """Use a quiet one-pixel casing edge and preserve every live zone."""
         shell = self.shell_snapshot if self.shell_snapshot is not None else self.image.copy()
         before = self.image.tobytes()
         src, dst = shell.load(), self.image.load()
@@ -297,46 +339,31 @@ class Art:
         if bounds:
             def inside(x, y):
                 return 0 <= x < WIDTH and 0 <= y < HEIGHT and src[x, y] != 0
-            bottom_band = bounds[1] + (bounds[3] - bounds[1]) * 4 // 5
             for y in range(bounds[1], bounds[3]):
                 for x in range(bounds[0], bounds[2]):
                     # Preserve controls, printed legends and later geometry.
                     if dst[x, y] not in (2, 3) or dst[x, y] != src[x, y]:
                         continue
-                    if not inside(x-2, y) or not inside(x, y-2):
+                    if not inside(x, y-1):
                         dst[x, y] = 4
-                    elif not inside(x+2, y) or not inside(x, y+2):
+                    elif not inside(x, y+1):
                         dst[x, y] = 3
-                    elif dst[x, y] == 2 and y >= bottom_band:
-                        dst[x, y] = 3
-
-        # A few explicit material planes describe grips rather than merely
-        # outlining a flat silhouette. They never paint a zone or a legend.
-        if self.number in (1,10,11,13,57,62,83):
-            self.material_facet([(15,30),(25,40),(42,43),(32,59),(19,57),(12,44)],3)
-            self.material_facet([(145,30),(135,40),(118,43),(128,59),(141,57),(148,44)],3)
-            self.static_stroke('line',[(23,15),(35,12),(48,13)],fill=4,width=2)
-        elif self.number in (5,6,8,9,26,27,60,61,76):
-            self.material_facet([(13,33),(27,46),(49,47),(37,56),(20,48)],3)
-            self.material_facet([(147,33),(133,46),(111,47),(123,56),(140,48)],3)
-            self.static_stroke('line',[(23,23),(29,18),(43,14),(57,15)],fill=4,width=2)
-        elif self.number == 12:
-            self.material_facet([(17,34),(25,43),(40,42),(32,59),(23,59),(15,50)],3)
-            self.material_facet([(143,34),(135,43),(120,42),(128,59),(137,59),(145,50)],3)
-            self.material_facet([(69,43),(76,51),(90,49),(87,61),(72,61)],3)
 
         # A separate idle palette selector leaves all 24 canonical zone masks
         # intact while allowing physically distinct button materials.
         colored = self.number in (3, 4, 10, 11, 12, 16, 26, 29, 57, 68, 83)
         if colored:
             psx_family = self.number in (10, 11, 57, 83)
-            self.palette = ['F4F2E9','26323F','CDD1D5','8794A0',
+            self.palette = ['F4F2E9','26323F','D4D5D6','A5A9B0',
                             'D65A63','4BAA78','497BC4',
                             'B77FA7' if psx_family else 'E7C35C']
             if self.number == 11:
                 self.palette[1:4] = ['15212D','4C5B6B','2B3D4E']
             elif self.number in (16,26):
                 self.palette[1:4] = ['151F2B','455361','293542']
+            elif self.number in (29,68):
+                # The grey Start cap shares this entry with the casing.
+                self.palette[3] = '8794A0'
             static_map = {0:0, 1:1, 2:2, 3:3, 4:2, 5:2, 6:4, 7:1}
             if self.number in (29,68):
                 static_map[5] = 1  # Dark ink on a light Dreamcast casing.
@@ -422,10 +449,19 @@ class Art:
 def psx(a, digital=False, alternate=False):
     a.theme('black' if a.number==11 else 'grey')
     a.cable(80,13)
-    a.shell([(24,11),(49,9),(65,15),(95,15),(111,9),(136,11),
-            (151,46),(146,58),(133,61),(116,43),(101,40),
-            (59,40),(44,43),(27,61),(14,58),(9,46)])
-    a.ellipse((14,12,59,48),2,3); a.ellipse((101,12,146,48),2,3)
+    a.rect((24,2,50,18),2,3,6); a.rect((110,2,136,18),2,3,6)
+    # Soft round shoulders and tapered grips, with separate thumbstick pods.
+    # The casing changes independently of every original input-zone pixel.
+    a.path([('M',38,10),('C',22,8,16,17,14,30),('L',10,47),
+            ('C',8,56,14,61,23,61),('C',31,61,36,52,43,43),
+            ('C',47,37,52,39,58,40),('L',102,40),
+            ('C',108,39,113,37,117,43),('C',124,52,129,61,137,61),
+            ('C',146,61,152,56,150,47),('L',146,30),
+            ('C',144,17,138,8,122,10),('C',114,10,109,13,104,16),
+            ('L',56,16),('C',51,13,46,10,38,10),('Z',)])
+    a.ellipse((16,12,60,48),2,3); a.ellipse((100,12,144,48),2,3)
+    if not digital:
+        a.ellipse((51,34,73,56),2,3); a.ellipse((87,34,109,56),2,3)
     a.shoulders(26,114,7,True)
     a.dpad(37,30,10,3)
     a.faces(124,29,10,5,('X','O','[]',''))
@@ -457,35 +493,44 @@ def nes(a, famicom=False):
 def snes(a, ntt=False):
     a.theme('grey'); a.cable(80,11)
     if ntt:
-        a.poly([(21,7),(139,7),(151,18),(150,35),(136,44),(112,43),
-                (109,61),(51,61),(48,43),(24,44),(10,35),(9,18)])
+        a.path([('M',32,7),('L',128,7),('C',143,7,152,16,152,28),
+                ('C',152,39,144,46,132,46),('C',122,46,114,42,110,43),
+                ('L',109,54),('Q',109,62,101,62),('L',59,62),
+                ('Q',51,62,51,54),('L',50,43),('C',46,42,38,46,28,46),
+                ('C',16,46,8,39,8,28),('C',8,16,17,7,32,7),('Z',)])
         a.dpad(31,26,10); a.faces(130,26,9,5)
         a.pill(62,16,13,5,10); a.pill(83,16,13,5,11)
         a.keypad(58,29,45,32)
         a.shoulders(26,116,3)
     else:
-        # Two rounded grips with a shorter bridge give the casing its
-        # recognizable contour without moving any of the existing controls.
-        a.ellipse((13,11,65,61),2,1)
-        a.ellipse((95,11,147,61),2,1)
-        a.rect((39,11,121,53),2)
-        a.ellipse((18,17,60,51),3,3); a.ellipse((103,15,144,50),3,3)
+        # A continuous capsule with a shallow lower waist avoids the hard
+        # rectangle-to-ellipse joins while retaining the fixed control layout.
+        a.path([('M',40,10),('L',120,10),('C',137,10,149,21,149,36),
+                ('C',149,51,139,61,125,61),('C',116,61,107,55,98,53),
+                ('C',87,51,72,51,61,53),('C',52,55,44,61,35,61),
+                ('C',21,61,11,51,11,36),('C',11,21,23,10,40,10),('Z',)])
+        a.ellipse((103,15,144,50),3,3)
         a.dpad(39,34,10); a.faces(123,32,10,5)
         a.pill(63,35,13,5,10); a.pill(82,35,13,5,11)
         a.shoulders(28,114,8)
-        a.text(64,22,'SNES',3)
 
 
 def megadrive(a, six=False):
     a.theme('black'); a.cable(80,14)
     if six:
-        a.shell([(24,14),(45,8),(68,11),(92,11),(115,8),(136,14),
-                (150,31),(142,48),(128,57),(108,49),(52,49),(32,57),(18,48),(10,31)])
+        a.path([('M',44,8),('C',58,8,67,13,80,13),
+                ('C',93,13,104,8,117,8),('C',133,8,146,19,150,32),
+                ('C',154,45,145,58,133,58),('C',120,58,109,49,98,46),
+                ('C',88,42,72,42,62,46),('C',51,49,40,58,27,58),
+                ('C',15,58,6,45,10,32),('C',14,19,28,8,44,8),('Z',)])
     else:
-        a.shell([(19,13),(43,7),(65,13),(80,18),(95,13),(117,7),(141,13),
-                (153,28),(146,48),(128,58),(106,48),(54,48),(32,58),(14,48),(7,28)])
+        a.path([('M',41,7),('C',58,7,65,17,80,17),
+                ('C',95,17,102,7,119,7),('C',137,7,151,18,154,32),
+                ('C',157,46,148,59,134,59),('C',119,59,107,48,94,46),
+                ('C',85,44,75,44,66,46),('C',53,48,41,59,26,59),
+                ('C',12,59,3,46,6,32),('C',9,18,23,7,41,7),('Z',)])
     a.ellipse((20,18,57,51),3,3); a.disc(38,34,11)
-    a.pill(72,29,15,6,11); a.text(62,18,'16 BIT',4)
+    a.pill(72,29,15,6,11)
     a.six(98,40,16,-3,three=not six)
     if six: a.pill(123,8,13,4,18)
 
@@ -493,26 +538,40 @@ def megadrive(a, six=False):
 def saturn(a, analog=False):
     a.theme('black'); a.cable(80,12)
     if analog:
-        a.shell([(32,12),(54,8),(78,16),(106,8),(131,14),(145,30),
-                (141,48),(124,61),(103,53),(70,55),(45,59),(23,49),(15,30)])
+        a.path([('M',45,8),('C',59,8,68,15,80,15),
+                ('C',93,15,99,8,113,9),('C',133,10,148,25,148,40),
+                ('C',148,51,139,60,128,61),('C',117,62,106,54,96,54),
+                ('L',67,55),('C',58,55,51,61,41,60),
+                ('C',26,58,13,47,13,32),('C',13,18,27,8,45,8),('Z',)])
         a.axis(40,27,10,0,1); a.dpad(61,46,7,2)
         a.six(101,43,15,-3)
         a.pill(76,29,13,6,11)
     else:
-        a.shell([(13,27),(22,15),(47,9),(79,12),(113,9),(139,16),
-                (149,29),(143,46),(122,55),(100,49),(60,49),(38,55),(17,47)])
+        a.path([('M',40,10),('C',56,6,64,13,80,13),
+                ('C',96,13,104,7,120,11),('C',138,15,148,24,150,39),
+                ('C',152,51,145,59,135,59),('C',121,59,110,48,97,44),
+                ('C',88,41,72,41,63,44),('C',50,48,39,59,25,59),
+                ('C',13,59,7,51,10,39),('C',12,24,22,14,40,10),('Z',)])
         a.ellipse((21,18,56,49),3,3); a.disc(38,34,10)
         a.six(96,42,16,-3)
-        a.pill(72,31,14,5,11); a.text(64,19,'SATURN',4)
+        a.pill(72,31,14,5,11)
     a.shoulders(27,116,7)
 
 
 def n64(a):
     a.theme('grey'); a.cable(80,17)
-    # Three separate prongs are fundamental to this silhouette.
-    a.shell([(20,8),(51,8),(67,18),(93,18),(108,8),(140,8),
-            (151,22),(146,51),(137,60),(128,60),(113,35),(98,36),
-            (90,62),(70,62),(62,36),(47,35),(33,60),(23,60),(14,51),(9,22)])
+    # Three rounded prongs and a raised central shoulder distinguish this
+    # body. The right inner curve stays below the unchanged A-button zone.
+    a.path([('M',35,8),('C',48,8,53,11,59,12),
+            ('C',62,4,70,2,80,2),('C',90,2,98,4,101,12),
+            ('C',107,11,112,8,125,8),('C',142,8,152,17,152,31),
+            ('C',152,39,150,50,146,56),('C',142,63,134,63,130,58),
+            ('C',126,53,124,49,120,46),('C',116,43,109,44,105,47),
+            ('C',99,51,95,58,91,61),('Q',87,64,80,63),
+            ('Q',73,64,69,60),('C',64,52,65,40,57,38),
+            ('C',50,35,44,36,40,42),('C',36,49,34,58,29,60),
+            ('C',25,64,17,62,13,55),('C',10,49,8,39,8,31),
+            ('C',8,17,18,8,35,8),('Z',)])
     a.shoulders(24,118,4)
     a.dpad(35,27,10); a.axis(80,40,9,0,1)
     a.button(80,23,4,11,'S',6)
@@ -525,8 +584,14 @@ def n64(a):
 
 def gamecube(a):
     a.theme('purple'); a.cable(80,13)
-    a.shell([(24,11),(49,9),(65,18),(96,18),(115,9),(138,12),
-            (151,43),(143,59),(128,61),(112,53),(49,53),(32,61),(17,58),(9,42)])
+    a.path([('M',36,9),('C',51,7,62,17,79,17),
+            ('C',96,17,108,8,124,9),('C',140,10,148,21,150,35),
+            ('C',153,47,151,58,141,61),('C',131,64,123,54,117,47),
+            ('C',114,43,111,41,106,43),('C',110,49,108,57,101,58),
+            ('C',94,59,88,52,82,49),('C',74,47,70,50,65,53),
+            ('C',59,58,50,57,46,51),('C',44,48,42,46,40,48),
+            ('C',36,50,34,57,29,60),('C',20,65,10,59,9,48),
+            ('C',7,36,10,23,15,17),('C',21,12,27,10,36,9),('Z',)])
     a.shoulders(26,115,5)
     a.axis(35,26,9,0,1); a.dpad(57,44,7,2)
     a.axis(101,46,7,3,4)
@@ -1289,7 +1354,7 @@ def gallery(catalog,textures):
     return image
 
 
-def review_board(catalog,textures,pressed=False,chosen=(3,6,8,10,12,1)):
+def review_board(catalog,textures,pressed=False,chosen=(3,6,10,8,12,13)):
     """Native indexed-ROM artwork at an exact integer zoom, not a mockup."""
     cellw,cellh=496,238
     height=58+((len(chosen)+1)//2)*cellh+16
@@ -1354,7 +1419,7 @@ def generate():
             'Generic family IDs (GamePort, arcade, ZX, 3DO analog, wireless and light-gun variants) cannot identify an exact third-party shell.',
             'Button zones are canonical display roles, never wire bit assignments. Unknown mappings keep the body and RAW input visible without guessed highlights.',
             'The palette is static except for declared zones; printed labels remain legible when zones light.',
-            'Static shell bevels use existing five-bit ROM texels; there is no runtime lighting calculation.',
+            'Source-defined casing curves and subtle edges use the existing five-bit ROM texels; there is no runtime curve or lighting calculation.',
             'Idle zone colors use the reserved metadata extension. Legacy zero padding selects palette[7].',
             'Only two stick/dial markers are stored. Other transported axes, including proportional triggers, remain available in the dashboard.',
             'The illustration does not establish support for rumble, accessories, firmware or native SNAC protocols.'],
