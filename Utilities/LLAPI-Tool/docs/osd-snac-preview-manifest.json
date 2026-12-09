@@ -1,13 +1,13 @@
 {
-  "description": "CONF_STR and official Main font reconstruction over a prior RTL simulation raster; not hardware capture",
-  "version": "1.1.2",
+  "description": "CONF_STR and official Main font reconstruction over an RTL simulation raster; not hardware capture",
+  "version": "1.1.3",
   "source": "LLAPITest.sv (relative to this core directory)",
-  "source_sha256": "3818657eb3f9eaf0e1066fe4b25412811e4e57a52cab8dac5828434698f12b8b",
-  "configuration_sha256": "d4dcf734edf0f1a37a85bfe777965263f1e535cf4b86873d4374351b07799f77",
-  "background": "controller-lab-1.1.1-snac-snes-usb.png",
-  "background_version": "1.1.1",
-  "background_sha256": "ab80d3ae5171b5f4b0bfd59858ee7f462fb6276dafa237a2f50fd32e8962c734",
-  "background_scope": "Previously captured RTL video fixture; the reconstructed OSD is derived from the current CONF_STR",
+  "source_sha256": "fe6fe187a0a5f8acec351c991b30ac659d5eaddfb30b58bd1853a04cadeba810",
+  "configuration_sha256": "5ad4e2d75de010e939cd224183605cb5f4ed1bf86c911f04724e14bbc3b75ba1",
+  "background": "controller-lab-1.1.3-snac.png",
+  "background_version": "1.1.3",
+  "background_sha256": "e4414b2d8334042e74662adaf6df1c1698e0be7376f1a783f786347c1027bafb",
+  "background_scope": "Separately captured RTL video fixture; the reconstructed OSD is derived from the current CONF_STR",
   "status_hex": "0xc002a000000004400044000",
   "disabled_mask": 703,
   "font_source": "https://github.com/MiSTer-devel/Main_MiSTer/blob/dc83c6c3ad6204ce963789d603e4d60110944326/charrom.cpp",
@@ -17,16 +17,44 @@
       "title": "Controller Lab",
       "rows": [
         {
-          "text": " Connections               \u0016",
-          "selectable": true,
+          "text": " USB / LLAPI / SNAC",
+          "selectable": false,
           "disabled": false,
-          "source": "P7,Connections"
+          "label_truncated": false,
+          "source": "-,USB / LLAPI / SNAC"
         },
         {
-          "text": " Controllers               \u0016",
+          "text": " User port mode:        SNAC",
           "selectable": true,
           "disabled": false,
-          "source": "P1,Controllers"
+          "label_truncated": false,
+          "source": "DEO[90],User port mode,LLAPI,SNAC"
+        },
+        {
+          "text": " P1 input:              SNAC",
+          "selectable": true,
+          "disabled": false,
+          "label_truncated": false,
+          "source": "h9O[72],P1 input,SNAC,USB (MiSTer)"
+        },
+        {
+          "text": " P2 input:      USB (MiSTer)",
+          "selectable": true,
+          "disabled": false,
+          "label_truncated": false,
+          "source": "h9O[73],P2 input,SNAC,USB (MiSTer)"
+        },
+        {
+          "text": " LLAPI / SNAC setup        \u0016",
+          "selectable": true,
+          "disabled": false,
+          "source": "P7,LLAPI / SNAC setup"
+        },
+        {
+          "text": " Controller settings       \u0016",
+          "selectable": true,
+          "disabled": false,
+          "source": "P1,Controller settings"
         },
         {
           "text": " Tests",
@@ -36,22 +64,22 @@
           "source": "-,Tests"
         },
         {
-          "text": " Autofire                  \u0016",
+          "text": " Autofire tests            \u0016",
           "selectable": true,
           "disabled": false,
-          "source": "P3,Autofire"
+          "source": "P3,Autofire tests"
         },
         {
-          "text": " Analog                    \u0016",
+          "text": " Analog calibration        \u0016",
           "selectable": true,
           "disabled": false,
-          "source": "P4,Analog"
+          "source": "P4,Analog calibration"
         },
         {
-          "text": " Rumble                    \u0016",
+          "text": " Rumble tests              \u0016",
           "selectable": true,
           "disabled": false,
-          "source": "P5,Rumble"
+          "source": "P5,Rumble tests"
         },
         {
           "text": " System",
@@ -61,36 +89,16 @@
           "source": "-,System"
         },
         {
-          "text": " Options                   \u0016",
+          "text": " General options           \u0016",
           "selectable": true,
           "disabled": false,
-          "source": "P2,Options"
+          "source": "P2,General options"
         },
         {
-          "text": " Firmware                  \u0016",
+          "text": " BlisSTer firmware         \u0016",
           "selectable": true,
           "disabled": false,
-          "source": "P6,Firmware"
-        },
-        {
-          "text": "",
-          "selectable": false,
-          "source": "padding"
-        },
-        {
-          "text": "",
-          "selectable": false,
-          "source": "padding"
-        },
-        {
-          "text": "",
-          "selectable": false,
-          "source": "padding"
-        },
-        {
-          "text": "",
-          "selectable": false,
-          "source": "padding"
+          "source": "P6,BlisSTer firmware"
         },
         {
           "text": "",
@@ -110,21 +118,14 @@
       ]
     },
     "7": {
-      "title": "Connections",
+      "title": "LLAPI / SNAC setup",
       "rows": [
         {
-          "text": " User port:             SNAC",
+          "text": " SNAC system:           SNES",
           "selectable": true,
           "disabled": false,
           "label_truncated": false,
-          "source": "DEP7O[90],User port,LLAPI,SNAC"
-        },
-        {
-          "text": " Protocol:              SNES",
-          "selectable": true,
-          "disabled": false,
-          "label_truncated": false,
-          "source": "H6D6P7O[94:91],Protocol,NES-Famicom,SNES,MD 3 buttons,MD 6 buttons,Master System,PCE 2 buttons,PCE 6 buttons,Saturn Digital,Saturn 3D,Atari 2600,Atari 7800,PlayStation,Nintendo 64"
+          "source": "H6D6P7O[94:91],SNAC system,NES-Famicom,SNES,MD 3 buttons,MD 6 buttons,Master System,PCE 2 buttons,PCE 6 buttons,Saturn Digital,Saturn 3D,Atari 2600,Atari 7800,PlayStation,Nintendo 64"
         },
         {
           "text": " Adapter:  Classic 7pin-mini",
@@ -197,11 +198,16 @@
           "source": "H6P7-,SNAC rumble unavailable"
         },
         {
-          "text": " USB is set per controller",
+          "text": " USB: main menu P1/P2 input",
           "selectable": false,
           "disabled": false,
           "label_truncated": false,
-          "source": "P7-,USB is set per controller"
+          "source": "P7-,USB: main menu P1/P2 input"
+        },
+        {
+          "text": "",
+          "selectable": false,
+          "source": "padding"
         },
         {
           "text": "",
@@ -221,7 +227,7 @@
       ]
     },
     "1": {
-      "title": "Controllers",
+      "title": "Controller settings",
       "rows": [
         {
           "text": " Edit port:           Port 1",
@@ -231,13 +237,6 @@
           "source": "P1O[99],Edit port,Port 1,Port 2"
         },
         {
-          "text": " Source:           User port",
-          "selectable": true,
-          "disabled": false,
-          "label_truncated": false,
-          "source": "HFP1O[72],Source,User port,MiSTer USB"
-        },
-        {
           "text": " Enabled:                 On",
           "selectable": true,
           "disabled": false,
@@ -245,39 +244,39 @@
           "source": "HFDAP1O[3],Enabled,On,Off"
         },
         {
-          "text": " Guide:                 Auto",
+          "text": " Diagram:               Auto",
           "selectable": false,
           "disabled": true,
           "label_truncated": false,
-          "source": "HFD4P1O[44:39],Guide,Auto,Raw,NES,SNES,SNES NTT,Mega Drive 3,Mega Drive 6,SMS,Saturn Digital,Saturn Analog,PSX DualShock,PSX DS2,N64,GameCube,PCE 2,PCE 6,Neo Geo,Jaguar,Coleco,Coleco SAC,Intellivision,Atari 5200,Atari 7800,Atari Keypad,Atari 2600,GX4000,Amiga CD32,3DO,PC-FX,Dreamcast,Wii Classic,NeGcon,Virtual Boy,Vectrex,Pippin,GamePort,Wii Nunchuk,Atari Paddles,Gemini Paddles,SMS Paddle,Arkanoid-VAUS,Bally,XE-1AP,FM Towns,CD-i,DC Maracas,DC Twin Stick,DC Fishing,GC Wheel,JogCon,Light Gun,PowerPad-Trainer,Wii Guitar,Wii Drums,DJ Hero,uDraw,Atari Driving"
+          "source": "HFD4P1O[44:39],Diagram,Auto,Raw,NES,SNES,SNES NTT,Mega Drive 3,Mega Drive 6,SMS,Saturn Digital,Saturn Analog,PSX DualShock,PSX DS2,N64,GameCube,PCE 2,PCE 6,Neo Geo,Jaguar,Coleco,Coleco SAC,Intellivision,Atari 5200,Atari 7800,Atari Keypad,Atari 2600,GX4000,Amiga CD32,3DO,PC-FX,Dreamcast,Wii Classic,NeGcon,Virtual Boy,Vectrex,Pippin,GamePort,Wii Nunchuk,Atari Paddles,Gemini Paddles,SMS Paddle,Arkanoid-VAUS,Bally,XE-1AP,FM Towns,CD-i,DC Maracas,DC Twin Stick,DC Fishing,GC Wheel,JogCon,Light Gun,PowerPad-Trainer,Wii Guitar,Wii Drums,DJ Hero,uDraw,Atari Driving"
         },
         {
-          "text": " Driver:            Enhanced",
+          "text": " LLAPI driver:      Enhanced",
           "selectable": false,
           "disabled": true,
           "label_truncated": false,
-          "source": "HFD4P1O[6],Driver,Enhanced,Legacy + Josh"
+          "source": "HFD4P1O[6],LLAPI driver,Enhanced,Legacy + Josh"
         },
         {
-          "text": " Version:                1.2",
+          "text": " Driver version:         1.2",
           "selectable": false,
           "disabled": true,
           "label_truncated": false,
-          "source": "HFD4P1O[80],Version,1.2,1.3 EXP"
+          "source": "HFD4P1O[80],Driver version,1.2,1.3 EXP"
         },
         {
-          "text": " Polling:          Immediate",
+          "text": " Polling mode:     Immediate",
           "selectable": false,
           "disabled": true,
           "label_truncated": false,
-          "source": "HFD4P1O[8],Polling,Immediate,Frame sync"
+          "source": "HFD4P1O[8],Polling mode,Immediate,Frame sync"
         },
         {
-          "text": " ACK:               Extended",
+          "text": " ACK mode:          Extended",
           "selectable": false,
           "disabled": true,
           "label_truncated": false,
-          "source": "HFD4HCP1O[10],ACK,Extended,Standard"
+          "source": "HFD4HCP1O[10],ACK mode,Extended,Standard"
         },
         {
           "text": " ID table:           Current",
@@ -323,6 +322,11 @@
           "source": "padding"
         },
         {
+          "text": "",
+          "selectable": false,
+          "source": "padding"
+        },
+        {
           "text": "            back",
           "selectable": true,
           "source": "Main footer"
@@ -330,7 +334,7 @@
       ]
     },
     "3": {
-      "title": "Autofire",
+      "title": "Autofire tests",
       "rows": [
         {
           "text": " Port 1",
@@ -433,7 +437,7 @@
       ]
     },
     "4": {
-      "title": "Analog",
+      "title": "Analog calibration",
       "rows": [
         {
           "text": " Port 1",
@@ -548,7 +552,7 @@
       ]
     },
     "5": {
-      "title": "Rumble",
+      "title": "Rumble tests",
       "rows": [
         {
           "text": " LLAPI auto PSX-N64:      On",
@@ -657,7 +661,7 @@
       ]
     },
     "2": {
-      "title": "Options",
+      "title": "General options",
       "rows": [
         {
           "text": " Inputs:                  On",
@@ -762,7 +766,7 @@
       ]
     },
     "6": {
-      "title": "Firmware",
+      "title": "BlisSTer firmware",
       "rows": [
         {
           "text": " Firmware mode:          Off",
@@ -876,27 +880,134 @@
     }
   },
   "views": {
+    "main": {
+      "page": 0,
+      "status_hex": "0xc002a000000004400044000",
+      "disabled_mask": 703,
+      "selected_row": 1,
+      "content": {
+        "title": "Controller Lab",
+        "rows": [
+          {
+            "text": " USB / LLAPI / SNAC",
+            "selectable": false,
+            "disabled": false,
+            "label_truncated": false,
+            "source": "-,USB / LLAPI / SNAC"
+          },
+          {
+            "text": " User port mode:        SNAC",
+            "selectable": true,
+            "disabled": false,
+            "label_truncated": false,
+            "source": "DEO[90],User port mode,LLAPI,SNAC"
+          },
+          {
+            "text": " P1 input:              SNAC",
+            "selectable": true,
+            "disabled": false,
+            "label_truncated": false,
+            "source": "h9O[72],P1 input,SNAC,USB (MiSTer)"
+          },
+          {
+            "text": " P2 input:      USB (MiSTer)",
+            "selectable": true,
+            "disabled": false,
+            "label_truncated": false,
+            "source": "h9O[73],P2 input,SNAC,USB (MiSTer)"
+          },
+          {
+            "text": " LLAPI / SNAC setup        \u0016",
+            "selectable": true,
+            "disabled": false,
+            "source": "P7,LLAPI / SNAC setup"
+          },
+          {
+            "text": " Controller settings       \u0016",
+            "selectable": true,
+            "disabled": false,
+            "source": "P1,Controller settings"
+          },
+          {
+            "text": " Tests",
+            "selectable": false,
+            "disabled": false,
+            "label_truncated": false,
+            "source": "-,Tests"
+          },
+          {
+            "text": " Autofire tests            \u0016",
+            "selectable": true,
+            "disabled": false,
+            "source": "P3,Autofire tests"
+          },
+          {
+            "text": " Analog calibration        \u0016",
+            "selectable": true,
+            "disabled": false,
+            "source": "P4,Analog calibration"
+          },
+          {
+            "text": " Rumble tests              \u0016",
+            "selectable": true,
+            "disabled": false,
+            "source": "P5,Rumble tests"
+          },
+          {
+            "text": " System",
+            "selectable": false,
+            "disabled": false,
+            "label_truncated": false,
+            "source": "-,System"
+          },
+          {
+            "text": " General options           \u0016",
+            "selectable": true,
+            "disabled": false,
+            "source": "P2,General options"
+          },
+          {
+            "text": " BlisSTer firmware         \u0016",
+            "selectable": true,
+            "disabled": false,
+            "source": "P6,BlisSTer firmware"
+          },
+          {
+            "text": "",
+            "selectable": false,
+            "source": "padding"
+          },
+          {
+            "text": "",
+            "selectable": false,
+            "source": "padding"
+          },
+          {
+            "text": "            exit",
+            "selectable": true,
+            "source": "Main footer"
+          }
+        ]
+      },
+      "native_image": "osd-snac-main-native.png",
+      "native_sha256": "fe80de8f74af887051cdfc515cdb3e0ffddc4c1d6ce0797d96a88e36a027e608",
+      "image": "osd-snac-main.png",
+      "image_sha256": "5fbd2a32999e6330d458ae4fa6543c374049d8aeeebed50a8e41d2f3556a10d2"
+    },
     "connections": {
       "page": 7,
       "status_hex": "0xc002a000000004400044000",
       "disabled_mask": 703,
       "selected_row": 0,
       "content": {
-        "title": "Connections",
+        "title": "LLAPI / SNAC setup",
         "rows": [
           {
-            "text": " User port:             SNAC",
+            "text": " SNAC system:           SNES",
             "selectable": true,
             "disabled": false,
             "label_truncated": false,
-            "source": "DEP7O[90],User port,LLAPI,SNAC"
-          },
-          {
-            "text": " Protocol:              SNES",
-            "selectable": true,
-            "disabled": false,
-            "label_truncated": false,
-            "source": "H6D6P7O[94:91],Protocol,NES-Famicom,SNES,MD 3 buttons,MD 6 buttons,Master System,PCE 2 buttons,PCE 6 buttons,Saturn Digital,Saturn 3D,Atari 2600,Atari 7800,PlayStation,Nintendo 64"
+            "source": "H6D6P7O[94:91],SNAC system,NES-Famicom,SNES,MD 3 buttons,MD 6 buttons,Master System,PCE 2 buttons,PCE 6 buttons,Saturn Digital,Saturn 3D,Atari 2600,Atari 7800,PlayStation,Nintendo 64"
           },
           {
             "text": " Adapter:  Classic 7pin-mini",
@@ -969,11 +1080,16 @@
             "source": "H6P7-,SNAC rumble unavailable"
           },
           {
-            "text": " USB is set per controller",
+            "text": " USB: main menu P1/P2 input",
             "selectable": false,
             "disabled": false,
             "label_truncated": false,
-            "source": "P7-,USB is set per controller"
+            "source": "P7-,USB: main menu P1/P2 input"
+          },
+          {
+            "text": "",
+            "selectable": false,
+            "source": "padding"
           },
           {
             "text": "",
@@ -993,9 +1109,126 @@
         ]
       },
       "native_image": "osd-snac-connections-native.png",
-      "native_sha256": "bbd607d5c4ac8ea71f047436a643b81136a01c2791ccb4a81998cdee1e9a2b21",
+      "native_sha256": "6ab95949004d0f63be9959353ed70f4762ce4b7b63a3a9c8d69cb002b0911dd2",
       "image": "osd-snac-connections.png",
-      "image_sha256": "30124ff7304868a82494427186b8d9a9e061d3c77cf9b67b2ec2bf5b2101ac82"
+      "image_sha256": "2be6c2fcf48d3ba3fff557120a2426750475e9a86a877418a8a223d82710024d"
+    },
+    "controllers-p2": {
+      "page": 1,
+      "status_hex": "0x80c002a000000004400044000",
+      "disabled_mask": 33471,
+      "selected_row": 0,
+      "content": {
+        "title": "Controller settings",
+        "rows": [
+          {
+            "text": " Edit port:           Port 2",
+            "selectable": true,
+            "disabled": false,
+            "label_truncated": false,
+            "source": "P1O[99],Edit port,Port 1,Port 2"
+          },
+          {
+            "text": " Enabled:                 On",
+            "selectable": true,
+            "disabled": false,
+            "label_truncated": false,
+            "source": "hFDBP1O[4],Enabled,On,Off"
+          },
+          {
+            "text": " Diagram:               Auto",
+            "selectable": false,
+            "disabled": true,
+            "label_truncated": false,
+            "source": "hFD5P1O[50:45],Diagram,Auto,Raw,NES,SNES,SNES NTT,Mega Drive 3,Mega Drive 6,SMS,Saturn Digital,Saturn Analog,PSX DualShock,PSX DS2,N64,GameCube,PCE 2,PCE 6,Neo Geo,Jaguar,Coleco,Coleco SAC,Intellivision,Atari 5200,Atari 7800,Atari Keypad,Atari 2600,GX4000,Amiga CD32,3DO,PC-FX,Dreamcast,Wii Classic,NeGcon,Virtual Boy,Vectrex,Pippin,GamePort,Wii Nunchuk,Atari Paddles,Gemini Paddles,SMS Paddle,Arkanoid-VAUS,Bally,XE-1AP,FM Towns,CD-i,DC Maracas,DC Twin Stick,DC Fishing,GC Wheel,JogCon,Light Gun,PowerPad-Trainer,Wii Guitar,Wii Drums,DJ Hero,uDraw,Atari Driving"
+          },
+          {
+            "text": " LLAPI driver:      Enhanced",
+            "selectable": false,
+            "disabled": true,
+            "label_truncated": false,
+            "source": "hFD5P1O[7],LLAPI driver,Enhanced,Legacy + Josh"
+          },
+          {
+            "text": " Driver version:         1.2",
+            "selectable": false,
+            "disabled": true,
+            "label_truncated": false,
+            "source": "hFD5P1O[81],Driver version,1.2,1.3 EXP"
+          },
+          {
+            "text": " Polling mode:     Immediate",
+            "selectable": false,
+            "disabled": true,
+            "label_truncated": false,
+            "source": "hFD5P1O[9],Polling mode,Immediate,Frame sync"
+          },
+          {
+            "text": " ACK mode:          Extended",
+            "selectable": false,
+            "disabled": true,
+            "label_truncated": false,
+            "source": "hFD5P1O[11],ACK mode,Extended,Standard"
+          },
+          {
+            "text": " ID table:           Current",
+            "selectable": false,
+            "disabled": true,
+            "label_truncated": false,
+            "source": "hFD5P1O[52],ID table,Current,Legacy IDs"
+          },
+          {
+            "text": " Button map:             4.x",
+            "selectable": false,
+            "disabled": true,
+            "label_truncated": false,
+            "source": "hFD5P1O[77:76],Button map,Unknown,3.x,4.x"
+          },
+          {
+            "text": " USB generic / OSD pauses",
+            "selectable": false,
+            "disabled": false,
+            "label_truncated": false,
+            "source": "hFh5H8P1-,USB generic / OSD pauses"
+          },
+          {
+            "text": " Driver/ID/map: LLAPI only",
+            "selectable": false,
+            "disabled": false,
+            "label_truncated": false,
+            "source": "P1-,Driver/ID/map: LLAPI only"
+          },
+          {
+            "text": "",
+            "selectable": false,
+            "source": "padding"
+          },
+          {
+            "text": "",
+            "selectable": false,
+            "source": "padding"
+          },
+          {
+            "text": "",
+            "selectable": false,
+            "source": "padding"
+          },
+          {
+            "text": "",
+            "selectable": false,
+            "source": "padding"
+          },
+          {
+            "text": "            back",
+            "selectable": true,
+            "source": "Main footer"
+          }
+        ]
+      },
+      "native_image": "osd-snac-controllers-p2-native.png",
+      "native_sha256": "a29f5f24e4c8370d2479fb40708a1c722f22c72716153f4a8f59a7e82b425fe0",
+      "image": "osd-snac-controllers-p2.png",
+      "image_sha256": "aa4bff96f849fc23daced5ed4a678e39e54c181bc04d37c6b81ae73c8ecd77b4"
     }
   }
 }

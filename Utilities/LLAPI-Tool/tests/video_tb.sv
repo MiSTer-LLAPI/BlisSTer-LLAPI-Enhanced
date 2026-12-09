@@ -124,7 +124,55 @@ module video_tb;
     reg [23:0] expected_lamp;
     string capture_path;
     reg adapter_port_test=0;
+    reg input_banner_test=0;
+    reg controller_presence_test=0;
     integer shade_pixels=0,adapter_label_checks=0;
+    integer input_banner_checks=0;
+    integer empty_controller_checks=0,empty_title_checks=0,reconnected_title_checks=0;
+    reg [63:0] controller_region_hash=0,live_controller_hash=0,empty_controller_hash=0;
+    integer reconnect_ppm=0;
+    string reconnect_capture_path;
+    reg [7:0] expected_empty_character,expected_presence_title_character;
+    wire [7:0] expected_empty_glyph,expected_presence_title_glyph;
+    reg [191:0] expected_presence_title;
+    localparam [135:0] EMPTY_PROMPT="INSERT CONTROLLER";
+    localparam [191:0] EMPTY_CONTEXT="WAITING FOR LLAPI REPORT";
+    wire [2:0] expected_presence_title_row=(y-48)>>1;
+    llapi_test_font empty_controller_font (
+        .character(expected_empty_character),.row(y[2:0]),.pixels(expected_empty_glyph)
+    );
+    llapi_test_font presence_title_font (
+        .character(expected_presence_title_character),.row(expected_presence_title_row),.pixels(expected_presence_title_glyph)
+    );
+    always @* begin
+        expected_empty_character=" ";
+        if(y>=104 && y<112 && x>=88 && x<224)
+            expected_empty_character=EMPTY_PROMPT[(16-((x-88)>>3))*8 +: 8];
+        if(y>=120 && y<128 && x>=64 && x<256)
+            expected_empty_character=EMPTY_CONTEXT[(23-((x-64)>>3))*8 +: 8];
+        expected_presence_title=frame==9?"NINTENDO 64             ":"INSERT CONTROLLER       ";
+        expected_presence_title_character=(x>=48 && x<240)?
+            expected_presence_title[(23-((x-48)>>3))*8 +: 8]:8'h20;
+    end
+    reg [263:0] expected_input_banner;
+    wire [7:0] expected_input_character=(x>=376 && x<640)?
+        expected_input_banner[(32-((x-376)>>3))*8 +: 8]:8'h20;
+    wire [7:0] expected_input_glyph;
+    llapi_test_font input_banner_font (
+        .character(expected_input_character),.row(y[2:0]),.pixels(expected_input_glyph)
+    );
+    // Independent literal expectations for the five frame-coherent routing
+    // scenarios below. Compare the public RGB pixels, not renderer internals.
+    always @* begin
+        case(frame)
+            1: expected_input_banner="BLISSTER 2P P1:LLAPI P2:LLAPI    ";
+            2: expected_input_banner="BLISSTER 2P P1:LLAPI P2:USB      ";
+            3: expected_input_banner="USB INPUTS  P1:USB   P2:USB      ";
+            4: expected_input_banner="SNAC        P1:SNAC  P2:USB      ";
+            5: expected_input_banner="GPA ADV 1P  P1:LLAPI P2:N/A      ";
+            default: expected_input_banner={33{8'h20}};
+        endcase
+    end
 
     initial begin
         controller_type[0]=27;controller_type[1]=19;
@@ -231,6 +279,9 @@ module video_tb;
         end
         if ($test$plusargs("BUTTONS_ALL")) buttons={64{1'b1}};
         adapter_port_test=$test$plusargs("ADAPTER_PORTS");
+        input_banner_test=$test$plusargs("INPUT_BANNER");
+        controller_presence_test=$test$plusargs("CONTROLLER_PRESENCE");
+        if(controller_presence_test)manual_selected[0]=1;
         if(adapter_port_test)buttons[1]=32'hffffffff;
         if ($test$plusargs("RAW_FIRST")) firmware_map[0]=0;
         if ($test$plusargs("V13_FIRST")) profile_name[0]="ENH1.3X IMM/EXT ";
@@ -240,13 +291,19 @@ module video_tb;
             enabled=0;valid=0;
         end
         if($value$plusargs("CAPTURE_FRAME=%d",capture_frame))begin
-            if(capture_frame<1 || capture_frame>(adapter_port_test?5:3))
+            if(capture_frame<1 || capture_frame>(controller_presence_test?9:(adapter_port_test || input_banner_test)?5:3))
                 $fatal(1,"CAPTURE_FRAME is outside the completed scenario frames");
         end
         if ($value$plusargs("CAPTURE=%s",capture_path)) begin
             ppm=$fopen(capture_path,"wb");
             if(ppm==0)$fatal(1,"cannot open frame capture %s",capture_path);
             $fwrite(ppm,"P6\n640 480\n255\n");
+        end
+        if ($value$plusargs("RECONNECT_CAPTURE=%s",reconnect_capture_path)) begin
+            if(!controller_presence_test)$fatal(1,"RECONNECT_CAPTURE requires CONTROLLER_PRESENCE");
+            reconnect_ppm=$fopen(reconnect_capture_path,"wb");
+            if(reconnect_ppm==0)$fatal(1,"cannot open reconnect capture %s",reconnect_capture_path);
+            $fwrite(reconnect_ppm,"P6\n640 480\n255\n");
         end
         repeat(5) @(negedge clk);
         reset=0;
@@ -278,7 +335,32 @@ module video_tb;
             if(de) begin
                 active_pixels=active_pixels+1;
                 if(frame==capture_frame && ppm!=0)$fwrite(ppm,"%c%c%c",red,green,blue);
+                if(frame==9 && reconnect_ppm!=0)$fwrite(reconnect_ppm,"%c%c%c",red,green,blue);
                 if(frame>=1) begin
+                    if(controller_presence_test && y>=88 && y<152 && x>=16 && x<304)begin
+                        controller_region_hash=(controller_region_hash*64'd1099511628211)^{40'd0,red,green,blue};
+                        if(frame==2 || frame==3)begin
+                            if({red,green,blue}!==
+                               (expected_empty_glyph[7-(x&7)]?24'h7f98aa:24'h182634))
+                                $fatal(1,"stale LLAPI body/RAW grid at frame%0d pixel%0d,%0d: %h",frame,x,y,{red,green,blue});
+                            empty_controller_checks=empty_controller_checks+1;
+                        end
+                    end
+                    if(controller_presence_test && (frame==2 || frame==3 || frame==9) &&
+                       y>=48 && y<64 && x>=48 && x<240)begin
+                        if({red,green,blue}!==
+                           (expected_presence_title_glyph[7-(x&7)]?
+                            (frame==9?24'h59d8db:24'h7f98aa):24'h182634))
+                            $fatal(1,"stale LLAPI identity at frame%0d pixel%0d,%0d",frame,x,y);
+                        if(frame==9)reconnected_title_checks=reconnected_title_checks+1;
+                        else empty_title_checks=empty_title_checks+1;
+                    end
+                    if(input_banner_test && y>=32 && y<40 && x>=376 && x<640)begin
+                        if({red,green,blue}!==
+                           (expected_input_glyph[7-(x&7)]?24'h7f98aa:24'h101923))
+                            $fatal(1,"incorrect selected-input banner frame%0d at %0d,%0d: %h",frame,x,y,{red,green,blue});
+                        input_banner_checks=input_banner_checks+1;
+                    end
                     // Inspect the public RGB output at every raw lamp, including
                     // the high16 bits absent from the old static silhouettes.
                     if(y==155 && ((x>=16 && x<272 && (x-16)%8==0) ||
@@ -329,7 +411,7 @@ module video_tb;
                 end
             end
             // A mid-frame P2 change must not tear the current frame.
-            if(!adapter_port_test && frame==2 && x==400 && y==240) begin
+            if(!adapter_port_test && !input_banner_test && !controller_presence_test && frame==2 && x==400 && y==240) begin
                 buttons[1]=32'h04000001;
                 analog[1]=72'h08000080808080ff00;
                 report_count[1]=32'd4294967295;
@@ -347,9 +429,48 @@ module video_tb;
                 report_count[1]=32'hffffffff;rumble_busy[1]=1;rumble_active[1]=1;
                 autofire_enabled[1]=1;autofire_running[1]=1;autofire_output[1]=1;
             end
+            // Change the selected sources after the frame snapshot but BEFORE
+            // the status line is drawn. The old selection must remain intact
+            // for this frame; the next frame must show the new literal label.
+            if(input_banner_test && x==400 && y==16)begin
+                case(frame)
+                    1:source_usb=2;
+                    2:source_usb=3;
+                    3:begin
+                        source_usb=2;source_snac=1;user_mode_snac=1;
+                        snac_configuration_ok=1;snac_supported_ports=3;
+                    end
+                    4:begin
+                        source_usb=0;source_snac=0;user_mode_snac=0;
+                        llapi_gpa=1;port_unavailable=2;
+                    end
+                endcase
+            end
+            // The input validity is supplied by the already-qualified LLAPI
+            // host. Deliberately retain its old type/manual guide while invalid
+            // to prove that neither can keep a disconnected sprite visible.
+            if(controller_presence_test && x==400 && y==16)begin
+                case(frame)
+                    1:valid[0]=0;
+                    2:effective_profile[0]=1; // Explicit RAW guide while invalid.
+                    3:begin enabled[0]=0;effective_profile[0]=3;end // Includes OSD suspend.
+                    4:begin enabled[0]=1;firmware_hold=1;end
+                    5:begin firmware_hold=0;switch_pending[0]=1;end
+                    6:begin switch_pending[0]=0;source_usb[0]=1;end
+                    7:begin
+                        source_usb[0]=0;source_snac[0]=1;user_mode_snac=1;
+                        snac_configuration_ok=1;snac_supported_ports=3;
+                    end
+                    8:begin
+                        source_snac[0]=0;user_mode_snac=0;valid[0]=1;manual_selected[0]=0;
+                        controller_type[0]=19;effective_profile[0]=12;layout_kind[0]=2;
+                        controller_name[0]="NINTENDO 64             ";guide_name[0]="NINTENDO 64     ";
+                    end
+                endcase
+            end
             // Reset the display in vertical blank; timing must keep running.
-            if(!adapter_port_test && frame==3 && x==100 && y==500)reset=1;
-            if(!adapter_port_test && frame==3 && x==120 && y==500)reset=0;
+            if(!adapter_port_test && !input_banner_test && !controller_presence_test && frame==3 && x==100 && y==500)reset=1;
+            if(!adapter_port_test && !input_banner_test && !controller_presence_test && frame==3 && x==120 && y==500)reset=0;
             if(x==799) begin
                 x=0;
                 if(y==524) begin
@@ -366,7 +487,7 @@ module video_tb;
                     if(frame==1) begin
                         baseline_left=left_hash;baseline_right=right_hash;
                         baseline_firmware=firmware_hash;
-                        if(!adapter_port_test)begin
+                        if(!adapter_port_test && !input_banner_test && !controller_presence_test)begin
                             buttons[0]=32'h090003af;
                             analog[0]=72'h08000080c02080ff00;
                             autofire_enabled[0]=1;autofire_armed[0]=1;
@@ -374,14 +495,14 @@ module video_tb;
                             autofire_count[0]=42;
                         end
                     end
-                    if(!adapter_port_test && frame==2) begin
+                    if(!adapter_port_test && !input_banner_test && !controller_presence_test && frame==2) begin
                         if(left_hash==baseline_left || right_hash!=baseline_right)
                             $fatal(1,"P1 update changed P2 or was not displayed");
                         changed_left=left_hash;
                         if(firmware_hold && firmware_hash!=baseline_firmware)
                             $fatal(1,"firmware helper state tore the current display frame");
                     end
-                    if(!adapter_port_test && frame==3) begin
+                    if(!adapter_port_test && !input_banner_test && !controller_presence_test && frame==3) begin
                         if(left_hash!=changed_left || right_hash==baseline_right)
                             $fatal(1,"frame snapshot/P2 update isolation failed");
                         if(ppm!=0)$fclose(ppm);
@@ -390,6 +511,35 @@ module video_tb;
                         if(lamp_checks!=192)$fatal(1,"missing raw lamp coverage %0d",lamp_checks);
                         $display("PASS video: raster,25MHz CE,blanking,reset,frame snapshots,port isolation,firmware footer mode=%b",firmware_hold);
                         $finish;
+                    end
+                    if(input_banner_test && frame==5)begin
+                        if(input_banner_checks!=5*33*8*8)
+                            $fatal(1,"missing selected-input banner coverage: %0d",input_banner_checks);
+                        if(ppm!=0)$fclose(ppm);
+                        $display("PASS video input banner: native/mixed USB/both USB/SNAC/GPA unavailable, literal RGB glyphs, frame-coherent selection");
+                        $finish;
+                    end
+                    if(controller_presence_test)begin
+                        case(frame)
+                            1:live_controller_hash=controller_region_hash;
+                            2:begin
+                                if(controller_region_hash==live_controller_hash)$fatal(1,"LLAPI invalid state kept its controller image");
+                                empty_controller_hash=controller_region_hash;
+                            end
+                            3:if(controller_region_hash!=empty_controller_hash)$fatal(1,"RAW guide bypassed INSERT CONTROLLER");
+                            4,5,6,7,8:if(controller_region_hash==empty_controller_hash)
+                                $fatal(1,"intentional pause or USB/SNAC falsely showed INSERT CONTROLLER in frame%0d",frame);
+                            9:begin
+                                if(controller_region_hash==empty_controller_hash || controller_region_hash==live_controller_hash)
+                                    $fatal(1,"new LLAPI controller did not replace the old/waiting artwork");
+                                if(empty_controller_checks!=2*288*64 || empty_title_checks!=2*192*16 || reconnected_title_checks!=192*16)
+                                    $fatal(1,"incomplete controller presence RGB coverage");
+                                if(ppm!=0)$fclose(ppm);
+                                if(reconnect_ppm!=0)$fclose(reconnect_ppm);
+                                $display("PASS video controller presence: stale manual/RAW art cleared, literal insert prompt, paused/USB/SNAC preserved, fresh controller redetected, frame coherence");
+                                $finish;
+                            end
+                        endcase
                     end
                     if(adapter_port_test && frame>=2)begin
                         if(left_hash!=baseline_left)$fatal(1,"P2 adapter change altered the live P1 panel");
@@ -426,6 +576,7 @@ module video_tb;
                     active_pixels=0;hs_low=0;vs_low=0;
                     left_hash=0;right_hash=0;
                     firmware_hash=0;
+                    controller_region_hash=0;
                     card_pixels=0;title_pixels=0;button_pixels=0;axis_pixels=0;
                 end else y=y+1;
             end else x=x+1;
@@ -433,5 +584,9 @@ module video_tb;
         previous_rgb={red,green,blue};
         previous_hs=hsync;previous_vs=vsync;previous_de=de;
     end
-    initial begin #105000000;$fatal(1,"video testbench timeout");end
+    initial begin
+        if($test$plusargs("CONTROLLER_PRESENCE"))#185000000;
+        else #105000000;
+        $fatal(1,"video testbench timeout");
+    end
 endmodule

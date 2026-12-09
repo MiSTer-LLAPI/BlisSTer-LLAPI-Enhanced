@@ -1,0 +1,69 @@
+# Controller Lab 1.1.3 — visible input selection
+
+## Choose the input before opening detailed settings
+
+The main menu opens with **USB / LLAPI / SNAC**, **User port mode**,
+**P1 input** and **P2 input**. Each player's source is directly visible and
+editable. The native choice is named **LLAPI** or **SNAC**, according to the
+shared user-port mode, alongside **USB (MiSTer)**.
+
+USB remains independent for each player. Both native players use the same
+LLAPI/SNAC bus mode. With a one-player native adapter, P2 can still select USB.
+An unavailable-port note names P1, P2 or both without hiding the source choices.
+
+![Direct input selection](osd-main.png)
+
+## Complete controls with explicit names
+
+| Submenu | Contents |
+| --- | --- |
+| LLAPI / SNAC setup | BlisSTer/GPA selection, SNAC system, adapter wiring and N64 bank |
+| Controller settings | Independent P1/P2 enable, diagram, driver, version, polling, ACK, ID table and button map |
+| Autofire tests | Per-player generator, raw bit and frequency |
+| Analog calibration | Center capture, deadzone, axis inversion and stick swapping |
+| Rumble tests | Parameters, USB motors, per-player tests and Stop Both |
+| General options | Global input enable, native OSD policy, LLAPI synchronization, statistics and reset |
+| BlisSTer firmware | Existing protected package/update procedure and cancellation |
+
+The port editor retains **Edit port**. Its labels now spell out **LLAPI driver**,
+**Driver version**, **Polling mode** and **ACK mode**. **Diagram** replaces
+the ambiguous Guide label. All existing option bits, choices and action
+bindings retain their meanings. The H9/h9 source aliases are mutually exclusive;
+exactly one P1 and one P2 source selector are visible in every state.
+
+Root input choices and complete submenus fit Main's 15 content lines plus the
+navigation footer. All option values fit 28 content columns. Firmware
+interlocks and the route to cancel an active operation remain available.
+
+## A header that describes the selected inputs
+
+The dashboard identifies the selected P1/P2 inputs, alongside the native
+adapter where relevant. Examples include **BLISSTER 2P P1:LLAPI P2:USB**,
+**GPA ADV1P P1:LLAPI P2:N/A**, and **USB INPUTS P1:USB P2:USB**. The frame
+snapshot keeps the complete header coherent when settings change.
+
+## Waiting for an LLAPI controller
+
+When an enabled LLAPI input has no valid controller report, its drawing area
+shows **INSERT CONTROLLER** instead of the previous detected or manually
+selected body. A new accepted report restores the identified controller.
+The existing host qualifies invalid reports/timeouts; the renderer introduces
+no additional polling or transport timer.
+
+The prompt is a waiting state, not independent proof of a physical unplug.
+An intentional disable, driver switch, firmware pause or unavailable physical
+port retains its own state. USB and passive SNAC do not gain inferred
+presence detection. Diagnostic history remains available for examining a lost
+LLAPI report segment.
+
+## Scope and qualification
+
+The Saturn refinements from 1.1.2 and all controller artwork are retained.
+The existing Legacy, Enhanced 1.2, Enhanced 1.3 EXP, USB and SNAC transport
+paths retain their behavior. The updated source requires its own full CI
+simulation, Quartus compilation and multicorner timing qualification before
+distribution. Previous fitted results do not qualify this revision.
+
+Current visual files are code-derived previews or RTL simulations with
+synthetic inputs, not photographs of a physical MiSTer. See the
+[preview methodology](OSD_PREVIEWS.md) and [Portuguese instructions](../README.pt.md).

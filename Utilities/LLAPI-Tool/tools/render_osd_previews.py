@@ -241,8 +241,8 @@ def composite(background, bitmap, color=4):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--background", type=Path,
-                        default=CORE / "docs/controller-lab-rounded-simulation.png")
-    parser.add_argument("--background-version", help="Version of the separate video fixture, if known")
+                        default=CORE / "docs/controller-lab-1.1.3-simulation.png")
+    parser.add_argument("--background-version", default="1.1.3", help="Version of the separate video fixture, if known")
     parser.add_argument("--output", type=Path, default=CORE / "docs")
     parser.add_argument("--defaults", action="store_true", help="Use power-on status instead of video_tb sample")
     parser.add_argument("--llapi-second", action="store_true", help="Use the two-LLAPI example instead of mixed USB")
@@ -293,7 +293,7 @@ def main():
     if background.size != (640, 480):
         raise ValueError("Background must be a native 640x480 RTL simulation frame")
     args.output.mkdir(parents=True, exist_ok=True)
-    manifest = {"description": "CONF_STR and official Main font reconstruction over a prior RTL simulation raster; not hardware capture",
+    manifest = {"description": "CONF_STR and official Main font reconstruction over an RTL simulation raster; not hardware capture",
                 "version": re.search(r";V,Controller Lab ([^ ;]+)", conf).group(1),
                 "source": "LLAPITest.sv (relative to this core directory)",
                 "source_sha256": hashlib.sha256(source.encode()).hexdigest(),
@@ -301,7 +301,7 @@ def main():
                 "background": args.background.name,
                 "background_version": args.background_version,
                 "background_sha256": hashlib.sha256(args.background.read_bytes()).hexdigest(),
-                "background_scope": "Previously captured RTL video fixture; the reconstructed OSD is derived from the current CONF_STR",
+                "background_scope": "Separately captured RTL video fixture; the reconstructed OSD is derived from the current CONF_STR",
                 "status_hex": hex(status), "disabled_mask": disabled_mask,
                 "font_source": reference["source"],
                 "osd_color": 4, "pages": pages, "views": {}}

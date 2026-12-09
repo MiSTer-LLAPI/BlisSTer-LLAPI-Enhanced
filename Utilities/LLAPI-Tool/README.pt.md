@@ -1,4 +1,4 @@
-# Controller Lab 1.1.2 — laboratório de comandos para MiSTer
+# Controller Lab 1.1.3 — laboratório de comandos para MiSTer
 
 O Controller Lab é um core independente de diagnóstico. Apresenta **P1 e P2 no mesmo
 ecrã**, com botões, analógicos, identificação disponível, estatísticas, autofire
@@ -19,13 +19,13 @@ Na instalação manual, coloca o conteúdo do pacote na raiz do cartão da MiSTe
 As fontes, licenças e resultados da compilação acompanham o pacote. O estado
 experimental e os testes físicos pendentes estão registados por build.
 
-![Ecrã simulado do Controller Lab com os desenhos nativos arredondados](docs/controller-lab-rounded-simulation.png)
+![Ecrã do Controller Lab 1.1.3 capturado na simulação RTL](docs/controller-lab-1.1.3-simulation.png)
 
-Esta imagem histórica da 1.1.1 é uma captura da simulação real do renderer com
-dados de teste. A revisão 1.1.2 reorganiza o OSD e melhora as duas carcaças do
-Saturn. Vê o [novo menu principal](docs/osd-main.png), os
-[desenhos Saturn](docs/controller-art-saturn.png) e as
-[notas da revisão 1.1.2](docs/REVISION-1.1.2.md).
+Esta imagem é uma captura da simulação real do renderer com dados de teste,
+não uma fotografia da MiSTer. A revisão 1.1.3 mostra a escolha USB/LLAPI/SNAC
+logo no menu principal e identifica a origem selecionada de P1 e P2 no
+cabeçalho. Vê o [menu principal](docs/osd-main.png) e as
+[notas da revisão 1.1.3](docs/REVISION-1.1.3.md).
 
 O cabeçalho apresenta **Controller Lab** uma única vez, num título grande e
 inclinado de inspiração demoscene, com acabamento cromado estático em ciano e
@@ -65,11 +65,25 @@ Os drivers Legacy e Enhanced 1.2 preservados mantêm-se inalterados. Em SNAC,
 a ilustração segue o protocolo escolhido e usa um mapa nativo independente
 da seleção de firmware LLAPI.
 
+## Quando desligas um comando LLAPI
+
+Quando uma entrada LLAPI ativa deixa de ter um relatório válido, aparece
+**INSERT CONTROLLER** e o desenho anterior desaparece, mesmo que estivesse
+selecionado manualmente. Ao receber novamente um relatório válido, o desenho
+regressa com a identificação do comando. O convite também aparece enquanto
+aguarda a primeira deteção.
+
+A mensagem significa que está à espera de um comando a comunicar; um timeout
+não prova, por si só, que foi fisicamente retirado. Pausas intencionais,
+desativação, troca de driver, firmware e portas indisponíveis mantêm os seus
+próprios estados. USB e SNAC não passam a simular deteção de presença. O histórico
+dos diagnósticos continua disponível.
+
 ## Testes SNAC
 
 ### Adaptador e disponibilidade de P2
 
-Em **Connections**, o modo LLAPI distingue **BlisSTer 2P** de **GPA Adv. 1P**.
+Em **LLAPI / SNAC setup**, o modo LLAPI distingue **BlisSTer 2P** de **GPA Adv. 1P**.
 O GPA com level shifter usa apenas P1 e, nos drivers Enhanced, força o ACK
 Extended. A escolha do adaptador é independente da versão do driver.
 
@@ -82,7 +96,7 @@ não transforma a segunda porta numa porta inexistente.
 Quando o adaptador/protocolo selecionado só disponibiliza P1, o painel P2 fica
 sombreado, identificado como indisponível e sem botões, medições ou testes
 ativos. Isto também se aplica aos protocolos SNAC de uma porta. O OSD desativa
-as ações correspondentes. A opção **Source** continua acessível: se escolheres
+as ações correspondentes. As opções **P1 input** e **P2 input** continuam acessíveis no menu principal: se escolheres
 **MiSTer USB** para P2, esse painel funciona de forma independente. Ao regressar
 a uma configuração compatível com duas portas, P2 volta a ficar disponível.
 Vê a [tabela de adaptadores e portas](docs/ADAPTERS.md).
@@ -108,7 +122,7 @@ pendentes para cada combinação de adaptador, cabo e comando.
 Vê as capturas reais da simulação de [SNES/USB](docs/controller-lab-1.1.1-snac-snes-usb.png),
 [PSX](docs/controller-lab-1.1.1-snac-psx.png),
 [N64 nas portas 3/4](docs/controller-lab-1.1.1-snac-n64.png) e o
-[OSD SNAC](docs/osd-snac.png). Os dados são exemplos de teste, sem comandos
+[OSD SNAC](docs/osd-snac-main.png). Os dados são exemplos de teste, sem comandos
 físicos ligados nestas imagens.
 
 ## Planeado
@@ -116,38 +130,57 @@ físicos ligados nestas imagens.
 Uma revisão futura deverá permitir escolher **Português de Portugal** ou
 **English** para o ecrã, OSD, avisos e instruções, guardando a última escolha.
 Os nomes dos modelos, protocolos e códigos técnicos conservam a grafia original.
-A opção de idioma ainda não está implementada na 1.1.2 e não tem data definida.
+A opção de idioma ainda não está implementada na 1.1.3 e não tem data definida.
 
 ## Começar a testar
 
-1. Abre o OSD com **F12 num teclado USB**.
-2. Em **Connections**, escolhe LLAPI ou SNAC e o adaptador correspondente.
-   No modo SNAC, escolhe também o protocolo e a cablagem corretos.
-3. Em **Controllers**, usa **Edit port** para escolher P1 ou P2 e **Source**
-   para selecionar entrada nativa ou USB. Para LLAPI, escolhe **Enhanced** ou
-   **Legacy + Josh** e **Version: 1.2 / 1.3 EXP**. Podes usar versões diferentes em
-   P1 e P2. Enhanced permite polling Immediate/Frame e ACK Extended/Standard.
-   O valor inicial continua a ser **1.2/Immediate/Extended**. As configurações
-   guardadas anteriormente mantêm os mesmos significados.
-4. Mantém **Guide: Auto** para interpretar o tipo recebido por LLAPI, ou escolhe
-   um guia manual. Seleciona o mapa de referência **3.x** ou **4.x** apenas se
-   corresponder ao adaptador e ao seu mapa ativo. `Unknown` usa apenas mapas
-   documentados idênticos nas duas referências; diferenças ficam em RAW. A versão do driver e a versão do firmware são escolhas independentes.
-5. Para USB, usa **Define joystick buttons** da MiSTer para atribuir South, East,
-   West, North, L1/R1, Select/Start, L3/R3 e L2/R2. O desenho USB é sempre
-   genérico; as escolhas de guia e mapa LLAPI ficam desativadas nessa porta.
-6. Fecha o OSD e observa os dois comandos no ecrã principal. Os testes e dados
-   mantêm-se no mesmo dashboard; os submenus servem para configurar as opções.
+1. Abre o OSD com **F12 num teclado USB**. O primeiro bloco chama-se
+   **USB / LLAPI / SNAC**.
+2. Escolhe **User port mode: LLAPI** para BlisSTer/GPA, ou **SNAC** para um
+   adaptador SNAC. Esta escolha aplica-se ao conector nativo partilhado.
+3. Nas linhas **P1 input** e **P2 input**, escolhe diretamente a origem de cada
+   jogador: **LLAPI**, **SNAC** ou **USB (MiSTer)**, conforme o modo nativo.
+   Podes combinar uma entrada LLAPI/SNAC com uma entrada USB.
+4. Em **LLAPI / SNAC setup**, escolhe **BlisSTer 2P** ou **GPA Adv. 1P** para
+   LLAPI. Para SNAC, escolhe **SNAC system**, **Adapter** e o banco N64 aplicável.
+5. Em **Controller settings**, **Edit port** escolhe P1 ou P2. Aí tens
+   **Enabled**, **Diagram**, **LLAPI driver**, **Driver version**,
+   **Polling mode**, **ACK mode**, **ID table** e **Button map**.
+   Mantém **Diagram: Auto** para acompanhar a identificação LLAPI. A escolha
+   de mapa 3.x/4.x/Unknown é independente da versão do driver.
+6. Para USB, usa **Define joystick buttons** da MiSTer. O desenho USB é
+   genérico e as definições específicas de LLAPI ficam desativadas nessa porta.
+7. Fecha o OSD para observar as entradas. Os resultados dos testes ficam
+   sempre nos dois painéis do ecrã principal.
 
-O menu principal tem sete páginas: **Connections**, **Controllers**, **Autofire**,
-**Analog**, **Rumble**, **Options** e **Firmware**, separadas em configuração,
-testes e sistema. **Options** reúne Inputs, comportamento das portas nativas
-com o OSD aberto, sincronização LLAPI, limpeza de estatísticas e reset.
-**Edit port** escolhe apenas os campos apresentados: não troca a origem, não
-transfere configurações nem liga/desliga o outro porto. P2 mantém a escolha de
-USB mesmo quando um adaptador de um jogador torna a sua entrada nativa
-indisponível. **Button map** é o nome curto da referência existente de mapa de
-botões 3.x/4.x/Unknown; a atualização real continua na página **Firmware**.
+| O que queres testar | Escolha principal | Configuração do adaptador |
+| --- | --- | --- |
+| Comando USB | P1 input e/ou P2 input: USB (MiSTer) | Define joystick buttons no Main |
+| BlisSTer | User port mode: LLAPI; P1/P2 input: LLAPI | LLAPI adapter: BlisSTer 2P |
+| GPA Advanced | User port mode: LLAPI; P1 input: LLAPI | LLAPI adapter: GPA Adv. 1P; P2 pode usar USB |
+| Comando SNAC | User port mode: SNAC; entrada pretendida: SNAC | SNAC system e Adapter corretos |
+
+LLAPI e SNAC usam o mesmo conector nativo: a escolha de modo é comum às duas
+portas. USB continua independente. Se ambas as entradas forem USB, o modo
+nativo guardado não altera a sua origem. Um aviso indica quando o adaptador
+não disponibiliza uma porta nativa; o seletor **P2 input** continua disponível
+para escolher USB.
+
+Os submenus mantêm todas as opções:
+
+| Submenu | Conteúdo |
+| --- | --- |
+| LLAPI / SNAC setup | Adaptador, sistema SNAC, cablagem e banco N64 |
+| Controller settings | Definições independentes de P1/P2, diagrama e driver |
+| Autofire tests | Gerador, bit e frequência para cada jogador |
+| Analog calibration | Centro, deadzone, inversões e troca de sticks |
+| Rumble tests | Parâmetros, motores USB e ações de teste/paragem |
+| General options | Inputs, comportamento com OSD aberto, sincronização, estatísticas e reset |
+| BlisSTer firmware | Verificação do pacote e procedimento protegido de atualização |
+
+**Edit port** muda apenas os campos apresentados. As escolhas de entrada
+ficam no menu principal. **Button map** é a referência de botões
+3.x/4.x/Unknown; a atualização real pertence a **BlisSTer firmware**.
 
 ## Cabos, perfis e identificação
 
@@ -240,13 +273,13 @@ BlisSTer nem uma promessa de menor latência física.
 
 ## Atualizar o firmware da BlisSTer
 
-O submenu **Firmware** usa o updater já preparado, através de um pequeno
+O submenu **BlisSTer firmware** usa o updater já preparado, através de um pequeno
 serviço no Linux/ARM da MiSTer. O Main oficial é mantido. A comunicação com o
 core usa o UART interno; a gravação continua a ser feita por USB.
 
 1. Extrai o pacote completo na raiz do cartão e executa uma vez
    **Scripts → llapi_tool_firmware_install**.
-2. No core, entra em **Firmware** e ativa o modo de atualização.
+2. No core, entra em **BlisSTer firmware** e ativa o modo de atualização.
 3. O core para os testes e o rumble, liberta as portas LLAPI e mostra o estado
    do updater no rodapé, mantendo os dois painéis de comandos visíveis.
 4. **Check firmware package** verifica o pacote sem gravar. O serviço começa
@@ -274,7 +307,7 @@ A versão 1.1.1 publicada, com desenhos arredondados, corresponde à fonte
 [`41089ed65db38fa9b6977198ce5862eeb06f6c1d`](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/commit/41089ed65db38fa9b6977198ce5862eeb06f6c1d)
 e passou a qualificação FPGA no [run 48258382272](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48258382272),
 com todas as categorias de timing aprovadas e margem mínima de setup de
-**+0,202 ns**. Esses resultados pertencem à 1.1.1. Cada pacote 1.1.2 tem de passar
+**+0,202 ns**. Esses resultados pertencem à 1.1.1. Cada pacote 1.1.3 tem de passar
 uma nova compilação completa e os mesmos testes de timing para a sua fonte
 exata. O recibo do pacote e os artefactos CI correspondentes conservam a
 identidade da fonte, os relatórios originais e o hash do binário.

@@ -1,0 +1,134 @@
+{
+  "description": "Deterministic captures from the real video RTL with synthetic inputs; not hardware captures.",
+  "version": "1.1.3",
+  "video_source_sha256": "52f0d7570e870c7ad1b32fa903954cc733d273fddce9c7008cecad2e0e09ca23",
+  "testbench_sha256": "25348f49e11f6ebbff9c5bba1c049954ae2b6746c5cdaa14be596d81cdbbf76b",
+  "captures_and_tests": [
+    {
+      "name": "firmware",
+      "command": [
+        "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
+        "-N",
+        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "+USB_SECOND",
+        "+DIAGRAM_PREVIEW",
+        "+FIRMWARE_PREVIEW",
+        "+CAPTURE_ONLY",
+        "+CAPTURE_FRAME=1",
+        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/firmware.ppm"
+      ],
+      "elapsed_seconds": 31.5,
+      "stdout": "CAPTURE frame 1 complete: deterministic RTL frame; full regression is a separate run\nUtilities/LLAPI-Tool/tests/video_tb.sv:485: $finish called at 33599991000 (1ps)\n",
+      "exit": 0,
+      "image": "controller-lab-1.1.3-firmware.png",
+      "sha256": "a596422091f46a281bce5b3c30a9fe84497a32e09b2c1f3d04fe5166e32faafb",
+      "frame": 1
+    },
+    {
+      "name": "gpa",
+      "command": [
+        "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
+        "-N",
+        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "+ADAPTER_PORTS",
+        "+CAPTURE_FRAME=3",
+        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/gpa.ppm"
+      ],
+      "elapsed_seconds": 94.4,
+      "stdout": "PASS video adapters: raster/CE, frame-coherent BlisSTer->GPA->BlisSTer, full shaded RGB, stale buttons/axes/tests hidden, P1 isolation\nUtilities/LLAPI-Tool/tests/video_tb.sv:568: $finish called at 100799991000 (1ps)\n",
+      "exit": 0,
+      "image": "controller-lab-1.1.3-gpa.png",
+      "sha256": "59c14e5e861d2c534cd5acd7d8fcc36de1ec9639d3dc7ab5aad2bd93a7bc806e",
+      "frame": 3
+    },
+    {
+      "name": "input-banner",
+      "command": [
+        "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
+        "-N",
+        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "+INPUT_BANNER"
+      ],
+      "elapsed_seconds": 94.8,
+      "stdout": "PASS video input banner: native/mixed USB/both USB/SNAC/GPA unavailable, literal RGB glyphs, frame-coherent selection\nUtilities/LLAPI-Tool/tests/video_tb.sv:520: $finish called at 100799991000 (1ps)\n",
+      "exit": 0
+    },
+    {
+      "name": "insert-controller",
+      "command": [
+        "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
+        "-N",
+        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "+CONTROLLER_PRESENCE",
+        "+RECONNECT_CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/reconnected.ppm",
+        "+CAPTURE_FRAME=2",
+        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/insert-controller.ppm"
+      ],
+      "elapsed_seconds": 160.5,
+      "stdout": "PASS video controller presence: stale manual/RAW art cleared, literal insert prompt, paused/USB/SNAC preserved, fresh controller redetected, frame coherence\nUtilities/LLAPI-Tool/tests/video_tb.sv:540: $finish called at 167999991000 (1ps)\n",
+      "exit": 0,
+      "image": "controller-lab-1.1.3-insert-controller.png",
+      "sha256": "2b3f4a8a5976d87960ce0e706d5d72678c689bd0a045598cd65c73171bfd075f",
+      "frame": 2,
+      "reconnected": {
+        "image": "controller-lab-1.1.3-reconnected.png",
+        "sha256": "6c594c58a90718464d434885551aa4dff376ebb68ce15ce65d48889585690896",
+        "frame": 9
+      }
+    },
+    {
+      "name": "simulation",
+      "command": [
+        "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
+        "-N",
+        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "+USB_SECOND",
+        "+DIAGRAM_PREVIEW",
+        "+CAPTURE_FRAME=1",
+        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/simulation.ppm"
+      ],
+      "elapsed_seconds": 62.2,
+      "stdout": "PASS video: raster,25MHz CE,blanking,reset,frame snapshots,port isolation,firmware footer mode=0\nUtilities/LLAPI-Tool/tests/video_tb.sv:513: $finish called at 67199991000 (1ps)\n",
+      "exit": 0,
+      "image": "controller-lab-1.1.3-simulation.png",
+      "sha256": "343ad993ca14052b071e89c96665c51f52d925fd1d0d985e1c5a632d5ac99e0a",
+      "frame": 1
+    },
+    {
+      "name": "snac",
+      "command": [
+        "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
+        "-N",
+        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "+SNAC_PREVIEW",
+        "+CAPTURE_ONLY",
+        "+CAPTURE_FRAME=1",
+        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/snac.ppm"
+      ],
+      "elapsed_seconds": 30.6,
+      "stdout": "CAPTURE frame 1 complete: deterministic RTL frame; full regression is a separate run\nUtilities/LLAPI-Tool/tests/video_tb.sv:485: $finish called at 33599991000 (1ps)\n",
+      "exit": 0,
+      "image": "controller-lab-1.1.3-snac.png",
+      "sha256": "e4414b2d8334042e74662adaf6df1c1698e0be7376f1a783f786347c1027bafb",
+      "frame": 1
+    },
+    {
+      "name": "snac-classic-1p",
+      "command": [
+        "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
+        "-N",
+        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "+SNAC_SINGLE",
+        "+CAPTURE_ONLY",
+        "+CAPTURE_FRAME=1",
+        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/snac-classic-1p.ppm"
+      ],
+      "elapsed_seconds": 30.7,
+      "stdout": "CAPTURE frame 1 complete: deterministic RTL frame; full regression is a separate run\nUtilities/LLAPI-Tool/tests/video_tb.sv:485: $finish called at 33599991000 (1ps)\n",
+      "exit": 0,
+      "image": "controller-lab-1.1.3-snac-classic-1p.png",
+      "sha256": "50b70fc9d6ef546a7242cbb5e45e41e4514d6f0f6605d110835523cfbc5a6094",
+      "frame": 1
+    }
+  ]
+}

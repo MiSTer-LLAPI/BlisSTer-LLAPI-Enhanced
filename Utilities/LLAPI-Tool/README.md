@@ -1,4 +1,4 @@
-# Controller Lab 1.1.2 — standalone MiSTer controller laboratory
+# Controller Lab 1.1.3 — standalone MiSTer controller laboratory
 
 This experimental core puts **two controller slots on one 640×480 dashboard**.
 Each slot selects a native input or the corresponding **USB/HPS input slot
@@ -15,15 +15,14 @@ This describes the test interface and documented mappings. It does not certify
 that every physical cable, firmware, accessory or third-party controller has
 passed a hardware test. See the [coverage matrix](docs/CABLE_PROFILE_COVERAGE.md).
 
-![Actual simulated Controller Lab dashboard with rounded native artwork](docs/controller-lab-rounded-simulation.png)
+![Controller Lab 1.1.3 RTL simulation with actual input-source labels](docs/controller-lab-1.1.3-simulation.png)
 
-*This historical 1.1.1 image is an actual RTL testbench raster with synthetic
-controller data. Revision 1.1.2 changes the OSD organization and the two Saturn
-casings. See the [new main menu](docs/osd-main.png),
-[Saturn artwork](docs/controller-art-saturn.png) and
-[revision notes](docs/REVISION-1.1.2.md) for the current changes.*
+*This is an RTL testbench raster with synthetic controller data, not a physical
+MiSTer capture. Revision 1.1.3 brings USB/LLAPI/SNAC selection to the main menu
+and identifies each player's selected source in the header. See the
+[main menu](docs/osd-main.png) and [revision notes](docs/REVISION-1.1.3.md).*
 
-[Guia rápido em português](README.pt.md) · [Revision 1.1.2 changes](docs/REVISION-1.1.2.md) · [Cobertura de cabos e perfis](docs/CABLE_PROFILE_COVERAGE.md)
+[Guia rápido em português](README.pt.md) · [Revision 1.1.3](docs/REVISION-1.1.3.md) · [Cable/profile coverage](docs/CABLE_PROFILE_COVERAGE.md)
 
 The main header shows **Controller Lab** once, as a large slanted demoscene-style
 wordmark with a static cyan/magenta chrome finish. A small **ULTIMATEMISTER**
@@ -64,21 +63,30 @@ The preserved Legacy and Enhanced 1.2 transport drivers remain unchanged.
 Native SNAC illustrations follow the explicit protocol selection; their input
 mapping is separate from the LLAPI firmware-map selector.
 
+## Waiting for an LLAPI controller
+
+An enabled native LLAPI input without a valid report shows **INSERT CONTROLLER**
+and hides its previous detected or manual drawing. An accepted report restores
+the identified picture. This is a report-waiting prompt; a timeout alone cannot
+prove physical unplug. Intentional disable, switching, OSD suspension, firmware
+pause and an unavailable physical port retain their respective states. USB and
+passive SNAC do not infer controller presence. Diagnostic history is retained.
+
 ## Adapter and port availability
 
-In **Connections**, LLAPI mode offers **BlisSTer 2P** or **GPA Adv. 1P**.
+In **LLAPI / SNAC setup**, LLAPI mode offers **BlisSTer 2P** or **GPA Adv. 1P**.
 The GPA level-shifter connection uses P1 and forces Extended ACK for Enhanced;
 the driver revision remains a separate choice. See the [adapter/port table](docs/ADAPTERS.md).
 
 For a classic SNAC adapter with one physical port, choose **Classic 1P** in
-Connections. This also distinguishes single-port NES/SNES wiring from a
+**LLAPI / SNAC setup**. This also distinguishes single-port NES/SNES wiring from a
 compatible dual adapter. It limits native polling to P1 and shades P2; the
 absence of a pad in a dual adapter does not change its port capacity.
 
 A physical slot unavailable in the selected configuration is shaded and labelled
 on the main screen. It shows no stale controls or measurements, and its autofire,
 calibration and motor actions are disabled. The same behavior follows the native
-SNAC reader's actual port capacity. **Source** remains selectable: MiSTer USB can
+SNAC reader's actual port capacity. **P1 input / P2 input** remain selectable on the main menu: MiSTer USB can
 still use P2 independently of a one-player native adapter. Changing back to a
 compatible two-player configuration restores P2 after the bus handoff.
 
@@ -106,7 +114,7 @@ implemented. Physical tests of the exact adapter/cable/controller remain pending
 See the actual simulated [SNES/USB dashboard](docs/controller-lab-1.1.1-snac-snes-usb.png),
 [PSX native reports](docs/controller-lab-1.1.1-snac-psx.png),
 [N64 bank 3/4](docs/controller-lab-1.1.1-snac-n64.png) and
-[SNAC OSD](docs/osd-snac.png). These use synthetic input data, not physical hardware.
+[SNAC OSD](docs/osd-snac-main.png). These use synthetic input data, not physical hardware.
 
 ## What stays on the main screen
 
@@ -166,38 +174,57 @@ PSX/N64 detection test can create one fresh request after a qualified session.
 
 ## OSD controls
 
-Open the MiSTer OSD with **F12 on a normal USB keyboard**. The main menu contains
-seven pages, with separators for Tests and System. Global options and reset
-are in **Options**. LLAPI starts **On** on both ports,
-using Enhanced 1.2, immediate polling, extended ACK and Auto guides.
+Open the MiSTer OSD with **F12 on a normal USB keyboard**. The first block is
+**USB / LLAPI / SNAC**, followed by three directly editable choices:
+
+| Main-menu control | Meaning |
+| --- | --- |
+| User port mode | Select LLAPI or SNAC for the shared native connector |
+| P1 input | Select LLAPI/SNAC, according to the native mode, or USB (MiSTer) for player 1 |
+| P2 input | Select LLAPI/SNAC, according to the native mode, or USB (MiSTer) for player 2 |
+
+USB is independent for each player. Both native players share the LLAPI/SNAC
+mode; LLAPI on one native player and SNAC on the other cannot run simultaneously.
+With both players on USB, the saved native mode does not change their USB source.
+
+| To test | Main-menu choices | Additional setup |
+| --- | --- | --- |
+| USB controllers | P1 and/or P2 input: USB (MiSTer) | Define joystick buttons in MiSTer Main |
+| BlisSTer | User port mode: LLAPI; desired inputs: LLAPI | LLAPI / SNAC setup → LLAPI adapter: BlisSTer 2P |
+| GPA Advanced | User port mode: LLAPI; P1 input: LLAPI | LLAPI / SNAC setup → LLAPI adapter: GPA Adv. 1P; P2 can independently use USB |
+| SNAC controller | User port mode: SNAC; desired input: SNAC | LLAPI / SNAC setup → SNAC system and Adapter; N64 bank when applicable |
+
+LLAPI starts On for both players, using Enhanced 1.2, immediate polling,
+extended ACK and Auto diagrams. Existing saved settings retain their meanings.
+A native-port warning appears when the chosen adapter cannot serve a selected
+native player. **P2 input remains editable**, so USB can still be selected.
+
+The seven detailed pages retain the complete set of controls:
+
+| Submenu | Options |
+| --- | --- |
+| LLAPI / SNAC setup | LLAPI adapter, SNAC system, adapter wiring and N64 physical-port bank |
+| Controller settings | Edit port P1/P2; enable, diagram, LLAPI driver, Enhanced version, polling, ACK, ID table and button map |
+| Autofire tests | Off/Hold, any of 32 raw button bits, 5/10/15/20/30 Hz independently per player |
+| Analog calibration | Raw/calibrated display, center capture, deadzones 0/2/4/8/16, X/Y inversion and stick swapping |
+| Rumble tests | Automatic PSX/N64 test, duration/level, P1/P2 tests and Stop Both; USB Both/Large/Small motors |
+| General options | Inputs On/Off, native OSD policy, LLAPI test synchronization, statistics reset and laboratory reset |
+| BlisSTer firmware | Protected package check, prepare, RESET confirmation and cancel procedure with the ARM helper |
+
+**Edit port** selects which player's detailed settings are displayed. Input
+selection stays on the main menu. **Diagram: Auto** follows the reported LLAPI
+family; manual diagrams and the firmware button map remain separate choices.
+**Button map** selects the existing 3.x/4.x/Unknown reference; it does not flash
+firmware. USB input uses the generic Main diagram.
 
 View the configuration-derived previews: [main menu](docs/osd-main.png),
-[Connections](docs/osd-connections.png),
-[Controllers P1](docs/osd-controllers-p1.png),
-[Controllers P2](docs/osd-controllers-p2.png), [Options](docs/osd-options.png),
-[Autofire](docs/osd-autofire.png), [Analog](docs/osd-analog.png) and
-[Rumble](docs/osd-rumble.png). These use the actual menu strings and official
-Main font over the simulated dashboard; they are not hardware captures.
-The [preview notes](docs/OSD_PREVIEWS.md) include source attribution, sample
-settings and reproduction instructions.
-
-| Group | Options |
-| --- | --- |
-| Connections | USER I/O LLAPI/SNAC owner, LLAPI adapter, native SNAC protocol, adapter wiring and N64 physical-port bank |
-| Controllers | Edit port P1/P2; enable, input source, guide, driver family, Enhanced revision 1.2/1.3 EXP, polling, ACK, ID interpretation and button map |
-| Autofire | Off/Hold, any of the 32 raw button bits, 5/10/15/20/30 Hz, independently per port |
-| Analog | Raw/calibrated view, explicit center capture, deadzones 0/2/4/8/16, X/Y inversion, swap sticks, independently per port |
-| Rumble | Automatic PSX/N64 detection test On/Off, raw duration/level presets, explicit P1/P2 test actions and Stop Both; USB selects Both/Large/Small motors through the standard Main request |
-| Options | Inputs, native-port behavior while OSD is open, LLAPI test synchronization, clear statistics and reset laboratory |
-| Firmware | Enter/leave update mode; P1/P2/both; package check, prepare, confirm RESET step and cancel; requires the installed ARM helper |
-
-**Edit port** chooses which controller's settings are displayed. It does not
-switch an input source, transfer settings or enable/disable either port.
-P2 Source remains editable when a GPA or one-port SNAC adapter makes native
-P2 unavailable, allowing an independent USB input. Existing option bits retain
-their meanings; the new port-editor selection occupies a previously unused bit.
-**Button map** is the shorter name for the existing firmware 3.x/4.x/Unknown
-button-layout reference, not a firmware update action.
+[LLAPI / SNAC setup](docs/osd-connections.png),
+[controller P1](docs/osd-controllers-p1.png),
+[controller P2](docs/osd-controllers-p2.png), [general options](docs/osd-options.png),
+[autofire](docs/osd-autofire.png), [analog calibration](docs/osd-analog.png) and
+[rumble](docs/osd-rumble.png). They use the actual menu strings and official Main
+font over simulated video. The [preview notes](docs/OSD_PREVIEWS.md) record the
+source, settings and reproduction procedure.
 
 Opening the OSD defaults to continuing native tests so measurements remain active.
 The optional suspend policy quiesces the ports first. `USER_OUT[2]` stays
@@ -335,7 +362,7 @@ It is not a new LLAPI firmware-write opcode.
 
 ## Integrated BlisSTer firmware update
 
-The **Firmware** OSD page and five dashboard footer rows expose the
+The **BlisSTer firmware** OSD page and five dashboard footer rows expose the
 prepared updater inside Controller Lab. It uses the official Main and internal
 FPGA/HPS UART; the Linux companion performs USB programming. The controller
 panels remain visible. Tests and rumble are suspended and all USER pins are
@@ -364,7 +391,7 @@ The published 1.1.1 rounded-artwork predecessor
 [`41089ed65db38fa9b6977198ce5862eeb06f6c1d`](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/commit/41089ed65db38fa9b6977198ce5862eeb06f6c1d)
 passed FPGA qualification in [run 48258382272](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48258382272),
 including all required timing categories and a worst setup margin of
-**+0.202 ns**. Those results belong to 1.1.1. Every 1.1.2 release must pass the
+**+0.202 ns**. Those results belong to 1.1.1. Every 1.1.3 release must pass the
 same complete compilation and timing gates for its own exact source commit.
 Its source identity, original timing reports and binary hash are retained in
 the corresponding CI artifacts and distribution receipt. Unchanged ROM capacity

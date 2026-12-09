@@ -326,6 +326,13 @@ module llapi_test_video (
         if (column < 0 || column >= length) text_char = " ";
         else text_char = value[(length-1-column)*8 +: 8];
     endfunction
+    // Five fixed columns keep both selected inputs visible on the status line.
+    // A USB input remains usable even when the native adapter lacks that port.
+    function automatic [39:0] input_label(input is_usb, input is_snac,
+                                         input unavailable);
+        input_label = is_usb ? "USB  " : unavailable ? "N/A  " :
+                      is_snac ? "SNAC " : "LLAPI";
+    endfunction
     // Original 7x7 block lettering for the wordmark only. Two-column stems,
     // broad chrome faces and clipped outer corners survive the small header.
     // Constant character/row cases use the existing two-phase pixel pipeline.
@@ -418,6 +425,12 @@ module llapi_test_video (
     wire [31:0] view_present = hcount >= 320 ? diagram_present[1] : diagram_present[0];
     wire [63:0] view_axes = hcount >= 320 ? diagram_axes[1] : diagram_axes[0];
     wire [7:0] view_axes_present = hcount >= 320 ? diagram_axes_present[1] : diagram_axes_present[0];
+    // LLAPI validity is qualified by the real transport. A saved/manual guide
+    // is useful history, but must not look like a currently connected pad when
+    // an enabled native port is waiting for its next valid report. Intentional
+    // pauses, driver handoffs and USB/SNAC observation retain their own views.
+    wire [1:0] awaiting_controller = s_enabled & ~s_valid & ~s_source_usb &
+        ~s_source_snac & ~s_switch & ~s_unavailable & {2{!s_firmware_hold}};
     // Identity chooses a distinct body. Map availability only gates highlights.
     wire [1:0][6:0] art_id, llapi_art_id;
     genvar art_port;
@@ -433,7 +446,7 @@ module llapi_test_video (
     wire art_port_select = hcount >= 320;
     wire [9:0] art_local_x = hcount - (art_port_select ? 10'd400 : 10'd80);
     wire art_region = vcount >= 88 && vcount < 152 && art_local_x < 160 &&
-                      !s_unavailable[art_port_select];
+                      !s_unavailable[art_port_select] && !awaiting_controller[art_port_select];
     wire [5:0] art_local_y = vcount - 10'd88;
     wire art_opaque;
     wire [23:0] art_color;
@@ -564,10 +577,14 @@ module llapi_test_video (
             if ((hcount>>3)>=27)
                 character=text_char(s_osd_suspends?"OSD: SUSPEND":"OSD: LIVE   ",12,(hcount>>3)-27);
             if ((hcount>>3)>=47) begin
-                if (s_user_mode_snac) character=text_char("SNAC / USB",10,(hcount>>3)-47);
-                else if (s_llapi_gpa) character=text_char("LLAPI GPA ADV 1P / USB",22,(hcount>>3)-47);
-                else character=text_char("LLAPI BLISSTER 2P / USB",23,(hcount>>3)-47);
+                if (&s_source_usb) character=text_char("USB INPUTS",10,(hcount>>3)-47);
+                else if (s_user_mode_snac) character=text_char("SNAC",4,(hcount>>3)-47);
+                else if (s_llapi_gpa) character=text_char("GPA ADV 1P",10,(hcount>>3)-47);
+                else character=text_char("BLISSTER 2P",11,(hcount>>3)-47);
             end
+            if ((hcount>>3)>=59)
+                character=text_char({"P1:",input_label(s_source_usb[0],s_source_snac[0],s_unavailable[0]),
+                    " P2:",input_label(s_source_usb[1],s_source_snac[1],s_unavailable[1])},17,(hcount>>3)-59);
             foreground = C_DIM;
         end else if (x >= 0 && x < 304) begin
             case (row)
@@ -576,7 +593,9 @@ module llapi_test_video (
                     if (column == 1) character = "P";
                     if (column == 2) character = player ? "2" : "1";
                     if (column >= 5 && column < 29)
-                        character = view_name[(28-column)*8 +: 8];
+                        character = awaiting_controller[player] ?
+                            text_char("INSERT CONTROLLER",17,column-5) :
+                            view_name[(28-column)*8 +: 8];
                     foreground = s_valid[player] ? C_CYAN : C_DIM;
                 end
                 8: begin
@@ -869,12 +888,17 @@ module llapi_test_video (
                 end
             end
 
-            // A known/selected controller keeps its body even without a verified
-            // firmware map. Unknown identities and an explicit RAW guide retain
-            // the live grid. The atlas overlays physical controls after ROM read.
+            // A live known/selected controller keeps its body even without a
+            // verified firmware map. Unknown live identities and an explicit
+            // RAW guide retain the grid. LLAPI without a current valid report
+            // shows an invitation instead of the previous body or RAW grid.
             if (vcount >= 88 && vcount < 160) begin
                 y = (vcount-88) + ((vcount-88)>>2);
-                if (view_art_id==0) begin
+                if (awaiting_controller[player] && vcount<152) begin
+                    character=" ";background=C_PANEL;foreground=C_DIM;
+                    if(row==13) character=text_char("INSERT CONTROLLER",17,column-10);
+                    if(row==15) character=text_char("WAITING FOR LLAPI REPORT",24,column-7);
+                end else if (view_art_id==0) begin
                     if (x>=24 && x<280 && vcount<152) begin
                         bit_index=((vcount-88)>>4)*8+((x-24)>>5);
                         index=(x-24)&31;
@@ -1042,7 +1066,7 @@ module llapi_test_video (
             endcase
         end
         if (row == 59) begin
-            character=text_char("CONTROLLER LAB 1.1.2 / LEGACY + JOSH / 1.2 / 1.3X EXP / SNAC / USB",66,(hcount>>3)-2);
+            character=text_char("CONTROLLER LAB 1.1.3 / LEGACY + JOSH / 1.2 / 1.3X EXP / SNAC / USB",66,(hcount>>3)-2);
             foreground=C_DIM;
         end
     end

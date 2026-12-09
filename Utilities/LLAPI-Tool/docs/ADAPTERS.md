@@ -1,7 +1,9 @@
 # Controller Lab: adapter selection and available ports
 
-In **Connections**, select **User port** first. In LLAPI mode, **LLAPI adapter** selects
-**BlisSTer 2P** or **GPA Advanced 1P**. This describes the physical connection;
+On the main menu, select **User port mode: LLAPI** or **SNAC**. The adjacent
+**P1 input** and **P2 input** selectors choose that native source or **USB (MiSTer)**
+independently. In **LLAPI / SNAC setup**, **LLAPI adapter** selects
+**BlisSTer 2P** or **GPA Adv. 1P**. This describes the physical connection;
 the independent driver selection still offers Legacy + Josh, Enhanced 1.2 and
 Enhanced 1.3 EXP. The new adapter option uses status bit 98, so older saved
 settings retain their meanings and default to BlisSTer.
@@ -41,7 +43,8 @@ from passive controller samples.
 
 An unavailable panel contains no live controller highlights or old measurements.
 Its autofire, calibration and motor actions are disabled in the OSD and blocked
-in the input path. **Source** remains selectable so that the slot can be used
+in the input path. Its **P1 input** or **P2 input** selector remains available on
+the main menu so that the slot can be used
 with MiSTer USB. Returning to a supported two-player configuration restores the
 panel after the existing bus handoff. Previously enabled tests still require
 their ordinary input qualification; changing the adapter does not generate a

@@ -20,6 +20,8 @@ for fixture in diagnostics_tb autofire_tb axis_tb profiles_tb profile_follow_tb 
     if [ "$fixture" = video_tb ]; then
         vvp -N "$build/$fixture" "+CAPTURE=$artifacts/dashboard.ppm"
         vvp -N "$build/$fixture" +ADAPTER_PORTS
+        vvp -N "$build/$fixture" +INPUT_BANNER
+        vvp -N "$build/$fixture" +CONTROLLER_PRESENCE
     else
         vvp -N "$build/$fixture"
     fi
