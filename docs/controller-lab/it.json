@@ -68,8 +68,8 @@
   "connections_alt": "Schema logico dei collegamenti: USB alla porta USB del MiSTer, LLAPI tramite BlisSTer o GPA Advanced e SNAC tramite un adattatore compatibile a USER I/O.",
   "connections_caption": "Schema dei collegamenti, senza piedinatura elettrica. LLAPI e SNAC sono alternative sulla stessa porta USER I/O; USB può essere selezionato separatamente per ciascun giocatore.",
   "manuals_title": "Scarica i manuali",
-  "manuals_intro": "Il manuale completo e la guida rapida qui sotto sono in giapponese. Gli stessi manuali e il tutorial in sette lingue sono disponibili su GitHub.",
-  "manual_full_label": "Manuale completo - 日本語 (PDF)",
-  "manual_quick_label": "Guida rapida - 日本語 (PDF)",
+  "manuals_intro": "Scarica il manuale completo e la guida rapida in italiano. Usa il selettore della lingua per scegliere un’altra lingua. Gli stessi manuali in tutte e sette le lingue sono disponibili anche su GitHub.",
+  "manual_full_label": "Manuale completo — Italiano (PDF)",
+  "manual_quick_label": "Guida rapida — Italiano (PDF)",
   "github_manuals_label": "Tutti i manuali su GitHub"
 }

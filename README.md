@@ -6,9 +6,10 @@ A compact, robust LLAPI driver for MiSTer, with coherent controller readings, bo
 
 [Open the Controller Lab documentation](docs/controller-lab/README.md) for the
 complete tutorial in **English, Português, Español, Français, Deutsch, Italiano
-and 日本語**, localized connection diagrams, and the **Japanese full manual and
-quick-start in PDF and Markdown**. Editable translations, diagrams and document
-generators are included.
+and 日本語**, localized connection diagrams, and a **full manual and quick-start
+in PDF and Markdown for each of the seven languages**. All **14 PDFs and
+14 Markdown manuals**, editable translations, diagrams and document generators
+are included.
 
 These manuals cover [Controller Lab 1.1.3 development source](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/tree/28bf50853a9aae0611c938edeebf9d6e17409bf6/Utilities/LLAPI-Tool).
 The verified public installation package remains [1.1.2](https://github.com/MiSTer-LLAPI/LLAPI_folder_MiSTer/blob/5a8fc03785967d9b88554752eec709d12b3b12ea/.github/releases/Controller-Lab-1.1.2-20261209.md); each

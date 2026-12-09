@@ -114,10 +114,10 @@ USB、LLAPI、SNACから接続方式を選び、ボタンやスティックの�
 
 ## マニュアルをダウンロード
 
-日本語の詳細マニュアルとクイックスタートガイドをダウンロードできます。同じマニュアルと7言語のチュートリアルをGitHubでも公開しています。
+日本語の詳細マニュアルとクイックスタートガイドをダウンロードできます。別の言語を選ぶには、言語セレクターを使用してください。同じマニュアルは全7言語でGitHubでも公開しています。
 
-- [詳細マニュアル - 日本語 (PDF)](manuals/Controller-Lab-Manual-ja.pdf) · [Markdown](manuals/Controller-Lab-Manual-ja.md)
-- [クイックスタート - 日本語 (PDF)](manuals/Controller-Lab-Quick-Start-ja.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-ja.md)
+- [詳細マニュアル — 日本語 (PDF)](manuals/Controller-Lab-Manual-ja.pdf) · [Markdown](manuals/Controller-Lab-Manual-ja.md)
+- [クイックスタート — 日本語 (PDF)](manuals/Controller-Lab-Quick-Start-ja.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-ja.md)
 - [GitHubですべてのマニュアルを見る](README.md)
 
 ## ダウンロードと参照ガイド

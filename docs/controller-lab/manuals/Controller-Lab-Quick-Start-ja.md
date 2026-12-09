@@ -19,7 +19,7 @@
 | **USB** | 通常のUSBポートへ接続。プレイヤーの入力を`USB (MiSTer)`に設定し、必要なら`Define joystick buttons`で割り当てます。 |
 | **BlisSTer** | 専用USER I/Oへ接続。ネイティブ方式を`LLAPI`、アダプターを`BlisSTer 2P`に設定。ネイティブP1/P2を使えます。 |
 | **GamerPro Advanced** | 指定のレベルシフターと配線でUSER I/Oへ接続。`LLAPI`と`GPA Adv. 1P`を選び、ネイティブ入力にはP1を使用。P2はUSBにできます。 |
-| **SNAC** | 対応するインターフェースをUSER I/Oへ接続。`SNAC`を選び、システムとアダプターを一致させます。1ポート構成は`Classic 1P`。専用4ポートN64は`Ports 1-2`／`Ports 3-4`を選択。 |
+| **SNAC** | 対応するインターフェースをUSER I/Oへ接続。`SNAC`を選び、システムとアダプターを一致させます。クラシック方式の1ポートアダプターでは`Classic 1P`。専用4ポートN64は`Ports 1-2`／`Ports 3-4`を選択。 |
 
 **ネイティブ接続は1つの端子を共有します。** USER I/O上でLLAPIとSNACを同時に動作させることはできません。USBはどちらとも併用できます。USB形状のUSER I/O端子は通常のUSBポートではなく、HDMI形状のコントローラー端子はHDMI映像端子ではありません。
 

@@ -11,6 +11,17 @@
     "it",
     "ja"
   ],
+  "manual_languages": [
+    "en",
+    "pt",
+    "es",
+    "fr",
+    "de",
+    "it",
+    "ja"
+  ],
+  "manual_pdf_files": 14,
+  "manual_markdown_files": 14,
   "locale_fields": 73,
   "files": {
     ".gitignore": {
@@ -18,36 +29,36 @@
       "sha256": "4d41abd2abb2d2fdae42a0ddb90c14ab84251d78b2c1391a447f79bb91f9e6d0"
     },
     "README.md": {
-      "bytes": 8655,
-      "sha256": "00f3f97fbccf83cbc58cc8248bd3a48d23408c6146f2107f12f67fee938b19cb"
+      "bytes": 10748,
+      "sha256": "5437fd8c9e7c687c2fa979ed2ab69cfee0e0acc09b7aa07a4b10e4c258aefda6"
     },
     "Tutorial-de.md": {
-      "bytes": 27019,
-      "sha256": "0325e5eb5234b8b0f0cd2a9e33686bbba4eb012fa3670d0086d4525e70915dcb"
+      "bytes": 27083,
+      "sha256": "9f85e62418fa66d73989b47b8ae3fbae1ccbfd8ea17e6012e9d361e4238e2605"
     },
     "Tutorial-en.md": {
-      "bytes": 23425,
-      "sha256": "6888e5b59502ca4aa8c3b7f2b7a4f0996451b9c7376f6e9e24888a7a76faaa5b"
+      "bytes": 23485,
+      "sha256": "21665a53c72ca6db0d1eedf91aba2e4472ebf220ec1705188d98b263d9922233"
     },
     "Tutorial-es.md": {
-      "bytes": 26633,
-      "sha256": "eaff1282430ea2a1a61029564f66da59a9919b3ca7ae327bdadb100426290c9a"
+      "bytes": 26680,
+      "sha256": "c1ca7eb8844472476de8b7ef19be34e8aee65bb2324ed5d9eb226303aefd56d3"
     },
     "Tutorial-fr.md": {
-      "bytes": 27378,
-      "sha256": "60146c2c8792a0b5e591c84f8f4e8f48b0088eba68780801fe2a9bb37fb3037a"
+      "bytes": 27447,
+      "sha256": "87d00309fd297bc8a4b9e04cac4cfa67ec8c442703b3ce5ceaaa1530365cec68"
     },
     "Tutorial-it.md": {
-      "bytes": 26284,
-      "sha256": "3db6899dc939e5b879bba39841e44661ca2859a4e2e8a3d6245764c78c5a28cb"
+      "bytes": 26343,
+      "sha256": "5a051b47e22da6c2250bf701ef7e81c53f830aa80d1e822daad28ee08596eb49"
     },
     "Tutorial-ja.md": {
-      "bytes": 31614,
-      "sha256": "d057f3827e603fb9d079c1aabc2efd9419d50a5b5a9bbe1a98556d5ba72f9379"
+      "bytes": 31678,
+      "sha256": "a49f228f8d35a47ae2245d4d60044cd90e33e9318ec5231d6898f4842a9a68c0"
     },
     "Tutorial-pt.md": {
-      "bytes": 26033,
-      "sha256": "228ef77d32b4dc1ea88e9a48b10d40249cd86d6daa58298cc5a4fa8c122072ff"
+      "bytes": 26087,
+      "sha256": "ea6ccf132fc4d7e5a7e6f159014e3d2a2435d61e4b5f4b4a2e21533f4a478c28"
     },
     "assets.json": {
       "bytes": 4366,
@@ -130,28 +141,28 @@
       "sha256": "b8a675c99f4b5c69fa03f1e2a7f581b894503d0a8194408fe97a08ddcdfb699c"
     },
     "build.py": {
-      "bytes": 7305,
-      "sha256": "123f32a23573e0ad98b3ef1aa717bf069db3206875d1f0cca2ea661cbaf33611"
+      "bytes": 7440,
+      "sha256": "24aaf0c01233255a348a9e26e91bbed6a3a35fd531d42bc8e3fc0cacbb35e72f"
     },
     "de.json": {
-      "bytes": 27785,
-      "sha256": "f43b05498689c28e9bf95774b01dd697dc68bf51f99f65aee22d77bc96c16444"
+      "bytes": 27849,
+      "sha256": "47bdb4e79e31e011977e4545e769c3268b56ef14d54222e923d1e107ca90885d"
     },
     "en.json": {
-      "bytes": 24180,
-      "sha256": "c3931eff5d607c3403846242a9356007a66ad49d00c9df68ae2fca0ddbbf6ab2"
+      "bytes": 24240,
+      "sha256": "b3dbf447282a9b5963f02a4ffe7f694ce0fd84ed25e979e0040d542fe789eb87"
     },
     "es.json": {
-      "bytes": 27400,
-      "sha256": "c2aa8270ce50c8d23a45e4fcaa99acdfdc8fce1e8ce7d00822d8cb2078ebeec8"
+      "bytes": 27447,
+      "sha256": "704e7de7e76722b9707d011da7158f5cd095e3874015c9239db3eca7a918c947"
     },
     "export_github.py": {
-      "bytes": 23116,
-      "sha256": "db4c3f93614f7d8e07786783422553adc77657d88c66524208494810dee62558"
+      "bytes": 26042,
+      "sha256": "2ca38f759d8a781e9047b6de163fe23419aadbaaf54dc5b51c1a3c43fce556f1"
     },
     "fr.json": {
-      "bytes": 28138,
-      "sha256": "88661c2aa7df340c1fcbf4b82f0088d56c59eedf3e418fc6d7298b1eccb51baa"
+      "bytes": 28207,
+      "sha256": "a5c9c9c8048843cfa71540ededc3a1a1e101b8360eb529868070515dbddc17b1"
     },
     "generate_connections.py": {
       "bytes": 25550,
@@ -166,16 +177,56 @@
       "sha256": "8b73065cdd6618ca3255efb44b0fb6cc3fe33e1f93e19e790e5fd893b6b4e4f0"
     },
     "it.json": {
-      "bytes": 27050,
-      "sha256": "af05a32a86f226c99a3ea32fa3f0273d409b18a8cc133e44e3b93db46f90db6d"
+      "bytes": 27109,
+      "sha256": "909d846fe2417f17ef6b35637f1ccfa51482800a29c79c422ccd23b2abc059fe"
     },
     "ja.json": {
-      "bytes": 32324,
-      "sha256": "03e80c897d23bcc29969e7eba938b9b17cf2ee093c4465c732ece521ba1d9a9c"
+      "bytes": 32388,
+      "sha256": "6eaf997f40622c90e56d3d44db31671957a875da10359a6fd161fd6efa8d860e"
     },
     "manuals.json": {
-      "bytes": 308,
-      "sha256": "4d81403a8144f497834d52aebca0bbde7bcc65c8509ea0a80362e5d8c0cd3555"
+      "bytes": 1534,
+      "sha256": "d78c4ea73f61733507227dc3d95329300558496005c5200b9ba31c0850dc3c7b"
+    },
+    "manuals/Controller-Lab-Manual-de.md": {
+      "bytes": 22788,
+      "sha256": "00d22dfe469a02dc3a48cc5ae44bb5ca89b85db791a0a83ec20a924fb327c474"
+    },
+    "manuals/Controller-Lab-Manual-de.pdf": {
+      "bytes": 904444,
+      "sha256": "2d1f5fdedbf0409c4636695f86f0886929793b596e54a0013f1e29135d8d1e51"
+    },
+    "manuals/Controller-Lab-Manual-en.md": {
+      "bytes": 19259,
+      "sha256": "169700e243f25985aa74f7d0b01b2f43aef3e5095c1df7d5bdf5ff19355d681e"
+    },
+    "manuals/Controller-Lab-Manual-en.pdf": {
+      "bytes": 878959,
+      "sha256": "4b9c089eb335c64f6c79cd430613a5dc7c0125b509f996af6cdd367621d14858"
+    },
+    "manuals/Controller-Lab-Manual-es.md": {
+      "bytes": 22427,
+      "sha256": "16c727fffe6faada6060923e8dd6b10a513eaef813fa0e8f0c5c1cd6368b0bed"
+    },
+    "manuals/Controller-Lab-Manual-es.pdf": {
+      "bytes": 907968,
+      "sha256": "67ba6def0ea768209125b156b48d65cf0ea8b89e87fff829fb05f05124b0c891"
+    },
+    "manuals/Controller-Lab-Manual-fr.md": {
+      "bytes": 23142,
+      "sha256": "8c9d72862ec42255f5931e75cd33c8c8293aeb1d3f063ca7bc811a010959be5b"
+    },
+    "manuals/Controller-Lab-Manual-fr.pdf": {
+      "bytes": 917346,
+      "sha256": "4f27b727e3ea33c2d8b7ffe3ad9ecd1ae6adbd6602fd16a4ee90de08e9a676a9"
+    },
+    "manuals/Controller-Lab-Manual-it.md": {
+      "bytes": 22082,
+      "sha256": "98640391313f7797bcd679b52ef3ff2e971164f1499d712863a7bf28b1615546"
+    },
+    "manuals/Controller-Lab-Manual-it.pdf": {
+      "bytes": 910162,
+      "sha256": "8bb0e496aa6286d09050949df4c4950f0fd6d78f6b1bfd538d092efe9f11af3d"
     },
     "manuals/Controller-Lab-Manual-ja.md": {
       "bytes": 26782,
@@ -185,25 +236,89 @@
       "bytes": 1634960,
       "sha256": "f33f0a583b5412fac55d2224cf1c0577427a967ffcc3e4bc8368bf3ebf1780f1"
     },
+    "manuals/Controller-Lab-Manual-pt.md": {
+      "bytes": 21841,
+      "sha256": "3dc52ff51ccabd54bb7c2d8431b2d9a28895492225657ad4904a70cc07c458f0"
+    },
+    "manuals/Controller-Lab-Manual-pt.pdf": {
+      "bytes": 907693,
+      "sha256": "96e9c7e4f3b9139bcce4920b3e1c9f61f4c68111a6628199c1b24b33ed285ed2"
+    },
+    "manuals/Controller-Lab-Quick-Start-de.md": {
+      "bytes": 5170,
+      "sha256": "bae85aaca26d538c979d187deddac270112b0002f75bbb29928057b2c26c11ce"
+    },
+    "manuals/Controller-Lab-Quick-Start-de.pdf": {
+      "bytes": 721414,
+      "sha256": "12ab3f88da2860c86331e102bcb911e048083d6ab049a58e4f1e702fdee25e4d"
+    },
+    "manuals/Controller-Lab-Quick-Start-en.md": {
+      "bytes": 4470,
+      "sha256": "7f2b19e684ec4ab5a1c7dcfc0d14996e8e20bf367f3eb9a13a8be5fb2854fdd3"
+    },
+    "manuals/Controller-Lab-Quick-Start-en.pdf": {
+      "bytes": 702316,
+      "sha256": "1b98c269ed34117e0f29c516e7e39b1d03f44c14f35c7b44fbdad0ee156a8487"
+    },
+    "manuals/Controller-Lab-Quick-Start-es.md": {
+      "bytes": 5093,
+      "sha256": "5aaa3e8b859e7f2f60a3386bf865922b05646fe17f2842d6297d7216bdd6d3b7"
+    },
+    "manuals/Controller-Lab-Quick-Start-es.pdf": {
+      "bytes": 712454,
+      "sha256": "5546ab01720f0c3328f010b4e38b9fcb8dfd2a291621b5166762ba0d2a7b6d21"
+    },
+    "manuals/Controller-Lab-Quick-Start-fr.md": {
+      "bytes": 5379,
+      "sha256": "2082ab8d76260734810f53a25b5a614f7c9f720bdb73a8d1d658068b3fd295f2"
+    },
+    "manuals/Controller-Lab-Quick-Start-fr.pdf": {
+      "bytes": 721310,
+      "sha256": "808c2eb479bac8e836e83ffd40b8070394fc4f204ed165e0755b5cc1ee13094e"
+    },
+    "manuals/Controller-Lab-Quick-Start-it.md": {
+      "bytes": 5091,
+      "sha256": "a1dc8526abb84e4a5723c37b00e3487b9b3f1e61bcbb4876a0d837ee67073e83"
+    },
+    "manuals/Controller-Lab-Quick-Start-it.pdf": {
+      "bytes": 714425,
+      "sha256": "f4747aeaa2a0abe65b8751fafb9d48e52a6b4019eb658dff25dfb24343bae511"
+    },
     "manuals/Controller-Lab-Quick-Start-ja.md": {
-      "bytes": 5469,
-      "sha256": "c8897e4f81d50bd3fec534eefe144bb59048e2f8df4ebf26a850d32695a2035c"
+      "bytes": 5505,
+      "sha256": "c7cf34367026b96d78c03477fcad995d77a649f3ca59ee18318c457c2dacbf22"
     },
     "manuals/Controller-Lab-Quick-Start-ja.pdf": {
-      "bytes": 1217058,
-      "sha256": "f34abc2367c1d9a60ed11fd569d4f397e6d3c83723b6c8dd9686075496eabf83"
+      "bytes": 1216101,
+      "sha256": "219012f45fca5e58467cf8ed9c8c64c82fb1189d612e0a949f1a623c0d018fd9"
+    },
+    "manuals/Controller-Lab-Quick-Start-pt.md": {
+      "bytes": 4995,
+      "sha256": "1424ad7a35c02c5bfd037fc2bc0bd081b8933600d349da9a18b0d5bf37d9da13"
+    },
+    "manuals/Controller-Lab-Quick-Start-pt.pdf": {
+      "bytes": 715780,
+      "sha256": "d67ab084b8d0cc1d269fa760950f28fd5ebf8ce4749ce7bb31a10fb0f0ed300e"
     },
     "manuals/build_japanese_manuals.py": {
-      "bytes": 23008,
-      "sha256": "c7ff80452a7b950118087c9a387d2aa79bc4940b6165a3f595ee6b4b188a6244"
+      "bytes": 23044,
+      "sha256": "063024ef0d6b145a310f07caecdc0ae3c5e7b0055a6d97e55419c4b4294c932e"
+    },
+    "manuals/build_manuals.py": {
+      "bytes": 18545,
+      "sha256": "2726d1464845d454e778f8b3c6c52d505875e7a3a2ca94808976e17504e1ccdb"
+    },
+    "manuals/manual_locales.json": {
+      "bytes": 30698,
+      "sha256": "1575a73709df44d67c48e23bf64b53c746bd40f96e28755732ce82262b46130b"
     },
     "media.json": {
       "bytes": 1232,
       "sha256": "e6c5b2a1efc2e1560aeb99b3a5606d58e56d57c999239d87ba2d438b92edd1d9"
     },
     "pt.json": {
-      "bytes": 26789,
-      "sha256": "2d90717f8db9624cc2028a7f8624afb9cf3e5dec6c8c97812bb12ba2f5564fbe"
+      "bytes": 26843,
+      "sha256": "61c64cb79b3a1562365475c6acf65816dc37b4e199fd571ac4b2c5b6e2ed31d4"
     }
   }
 }

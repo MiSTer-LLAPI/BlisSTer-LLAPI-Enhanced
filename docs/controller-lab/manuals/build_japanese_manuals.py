@@ -194,7 +194,7 @@ QUICK_CONNECTIONS = (
     '<tr><td><strong>GamerPro Advanced</strong></td><td>指定のレベルシフターと配線でUSER I/Oへ接続。'
     '<code>LLAPI</code>と<code>GPA Adv. 1P</code>を選び、ネイティブ入力にはP1を使用。P2はUSBにできます。</td></tr>'
     '<tr><td><strong>SNAC</strong></td><td>対応するインターフェースをUSER I/Oへ接続。'
-    '<code>SNAC</code>を選び、システムとアダプターを一致させます。1ポート構成は'
+    '<code>SNAC</code>を選び、システムとアダプターを一致させます。クラシック方式の1ポートアダプターでは'
     '<code>Classic 1P</code>。専用4ポートN64は<code>Ports 1-2</code>／<code>Ports 3-4</code>を選択。</td></tr>'
     '</tbody></table>'
 )

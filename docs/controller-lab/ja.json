@@ -68,8 +68,8 @@
   "connections_alt": "接続経路の概要。USBはMiSTerのUSB端子へ、LLAPIはBlisSTerまたはGPA Advanced経由で、SNACは対応アダプター経由でUSER I/O端子へ接続します。",
   "connections_caption": "接続経路を示す図であり、電気的なピン配置図ではありません。LLAPIとSNACは同じUSER I/O端子を切り替えて使用します。USB入力はプレイヤーごとに独立して選択できます。",
   "manuals_title": "マニュアルをダウンロード",
-  "manuals_intro": "日本語の詳細マニュアルとクイックスタートガイドをダウンロードできます。同じマニュアルと7言語のチュートリアルをGitHubでも公開しています。",
-  "manual_full_label": "詳細マニュアル - 日本語 (PDF)",
-  "manual_quick_label": "クイックスタート - 日本語 (PDF)",
+  "manuals_intro": "日本語の詳細マニュアルとクイックスタートガイドをダウンロードできます。別の言語を選ぶには、言語セレクターを使用してください。同じマニュアルは全7言語でGitHubでも公開しています。",
+  "manual_full_label": "詳細マニュアル — 日本語 (PDF)",
+  "manual_quick_label": "クイックスタート — 日本語 (PDF)",
   "github_manuals_label": "GitHubですべてのマニュアルを見る"
 }

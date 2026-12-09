@@ -1,7 +1,9 @@
 # Controller Lab — Tutorials, manuals and support
 
-Complete tutorials in seven languages, the Japanese full manual and quick-start,
-and the editable sources used to maintain them. The Markdown tutorials contain
+Complete tutorials, full manuals and quick-start guides in **English, Português,
+Español, Français, Deutsch, Italiano and 日本語**, with the editable sources used
+to maintain them. Every language has its own full manual and quick-start in both
+PDF and Markdown: **14 PDFs and 14 Markdown manuals**. The Markdown tutorials contain
 the complete guide text from the same locale JSON used by the website, with local
 images and downloads. MiSTer menu labels remain in English in every translation.
 
@@ -22,32 +24,27 @@ The repository's `main` branch also contains earlier LLAPI Tool implementation
 material. Follow the pinned source links above when comparing this guide with
 Controller Lab 1.1.3; publishing documentation does not update a MiSTer core.
 
-## Read a tutorial
+## Tutorials and manuals in seven languages
 
-| Language | Complete tutorial | Localized connection overview |
-| --- | --- | --- |
-| English | [Read tutorial](Tutorial-en.md) | [PNG](assets/connections-en.png) · [SVG](assets/connections-en.svg) |
-| Português | [Read tutorial](Tutorial-pt.md) | [PNG](assets/connections-pt.png) · [SVG](assets/connections-pt.svg) |
-| Español | [Read tutorial](Tutorial-es.md) | [PNG](assets/connections-es.png) · [SVG](assets/connections-es.svg) |
-| Français | [Read tutorial](Tutorial-fr.md) | [PNG](assets/connections-fr.png) · [SVG](assets/connections-fr.svg) |
-| Deutsch | [Read tutorial](Tutorial-de.md) | [PNG](assets/connections-de.png) · [SVG](assets/connections-de.svg) |
-| Italiano | [Read tutorial](Tutorial-it.md) | [PNG](assets/connections-it.png) · [SVG](assets/connections-it.svg) |
-| 日本語 | [Read tutorial](Tutorial-ja.md) | [PNG](assets/connections-ja.png) · [SVG](assets/connections-ja.svg) |
+| Language | Complete tutorial | Full manual | Quick-start | Connection overview |
+| --- | --- | --- | --- | --- |
+| English | [Read tutorial](Tutorial-en.md) | [PDF](manuals/Controller-Lab-Manual-en.pdf) · [Markdown](manuals/Controller-Lab-Manual-en.md) | [PDF](manuals/Controller-Lab-Quick-Start-en.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-en.md) | [PNG](assets/connections-en.png) · [SVG](assets/connections-en.svg) |
+| Português | [Read tutorial](Tutorial-pt.md) | [PDF](manuals/Controller-Lab-Manual-pt.pdf) · [Markdown](manuals/Controller-Lab-Manual-pt.md) | [PDF](manuals/Controller-Lab-Quick-Start-pt.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-pt.md) | [PNG](assets/connections-pt.png) · [SVG](assets/connections-pt.svg) |
+| Español | [Read tutorial](Tutorial-es.md) | [PDF](manuals/Controller-Lab-Manual-es.pdf) · [Markdown](manuals/Controller-Lab-Manual-es.md) | [PDF](manuals/Controller-Lab-Quick-Start-es.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-es.md) | [PNG](assets/connections-es.png) · [SVG](assets/connections-es.svg) |
+| Français | [Read tutorial](Tutorial-fr.md) | [PDF](manuals/Controller-Lab-Manual-fr.pdf) · [Markdown](manuals/Controller-Lab-Manual-fr.md) | [PDF](manuals/Controller-Lab-Quick-Start-fr.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-fr.md) | [PNG](assets/connections-fr.png) · [SVG](assets/connections-fr.svg) |
+| Deutsch | [Read tutorial](Tutorial-de.md) | [PDF](manuals/Controller-Lab-Manual-de.pdf) · [Markdown](manuals/Controller-Lab-Manual-de.md) | [PDF](manuals/Controller-Lab-Quick-Start-de.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-de.md) | [PNG](assets/connections-de.png) · [SVG](assets/connections-de.svg) |
+| Italiano | [Read tutorial](Tutorial-it.md) | [PDF](manuals/Controller-Lab-Manual-it.pdf) · [Markdown](manuals/Controller-Lab-Manual-it.md) | [PDF](manuals/Controller-Lab-Quick-Start-it.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-it.md) | [PNG](assets/connections-it.png) · [SVG](assets/connections-it.svg) |
+| 日本語 | [Read tutorial](Tutorial-ja.md) | [PDF](manuals/Controller-Lab-Manual-ja.pdf) · [Markdown](manuals/Controller-Lab-Manual-ja.md) | [PDF](manuals/Controller-Lab-Quick-Start-ja.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-ja.md) | [PNG](assets/connections-ja.png) · [SVG](assets/connections-ja.svg) |
 
 Each tutorial covers installation, version differences, USB, BlisSTer LLAPI,
 GPA Advanced LLAPI, native SNAC, menu navigation, report interpretation, controller
 illustrations, buttons, analog calibration, autofire, rumble, firmware package
 checks, troubleshooting and support details.
 
-## Japanese manuals — 日本語マニュアル
-
-| Document | PDF | Editable Markdown |
-| --- | --- | --- |
-| Complete manual / 完全マニュアル | [Download PDF](manuals/Controller-Lab-Manual-ja.pdf) | [Read Markdown](manuals/Controller-Lab-Manual-ja.md) |
-| Quick-start / クイックスタート | [Download PDF](manuals/Controller-Lab-Quick-Start-ja.pdf) | [Read Markdown](manuals/Controller-Lab-Quick-Start-ja.md) |
-
-These are the same manual files linked from the tutorial. The PDFs are documents,
-not firmware or SD-card installation packages.
+Choose the full manual for detailed explanations or the quick-start for the
+initial connection and setup steps. These are the same language-specific manual
+files linked from the website tutorial. The PDFs are documents, not firmware or
+SD-card installation packages.
 
 ## Images and provenance
 
@@ -78,7 +75,10 @@ the [generator](generate_connections.py) and the
 - `guide.css`, `guide.js`, `build.py`: website layout, language selection and HTML generation.
 - `assets.json`, `media.json`, `manuals.json`: local asset provenance and public website/download links.
 - `assets/`: the four core images, seven connection PNGs, their editable SVGs and the diagram manifest.
-- `manuals/`: the Japanese PDF/Markdown manuals and their generator.
+- `manuals/`: the full manual and quick-start in PDF and Markdown for all seven languages.
+- `manuals/build_manuals.py`, `manuals/manual_locales.json`: the six additional
+  language editions and their localized quick-start/source text.
+- `manuals/build_japanese_manuals.py`: the original Japanese document generator.
 - `generate_connections.py`: recreates the seven localized logical diagrams.
 - `export_github.py`: validates and regenerates these GitHub tutorial mirrors and index.
 - `MANIFEST.json`: byte counts and SHA-256 hashes of the exported public files.
@@ -103,9 +103,9 @@ It uses the already generated diagram and manual files. The second command write
 a standalone HTML preview and a WordPress HTML block; both are generated outputs
 excluded by this directory's `.gitignore`.
 
-To regenerate diagrams and Japanese PDFs, install Pillow, PyMuPDF, fontTools and
-lxml, plus the Noto Sans and Noto Sans CJK JP regular/bold fonts expected by the
-scripts. On Debian/Ubuntu the font packages are `fonts-noto-core` and
+To regenerate diagrams and PDFs, install Pillow, PyMuPDF, fontTools and lxml,
+plus the Noto Sans and Noto Sans CJK JP regular/bold fonts expected by the scripts.
+On Debian/Ubuntu the font packages are `fonts-noto-core` and
 `fonts-noto-cjk`. A virtual environment can hold the Python dependencies:
 
 ```bash
@@ -113,10 +113,18 @@ python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install Pillow PyMuPDF fonttools lxml
 python3 generate_connections.py
-python3 manuals/build_japanese_manuals.py
+python3 manuals/build_manuals.py
 python3 export_github.py --in-place
 python3 build.py
 ```
+
+`build_manuals.py` generates the six additional language pairs: English,
+Portuguese, Spanish, French, German and Italian. The existing Japanese pair is
+built with the original generator, `manuals/build_japanese_manuals.py`. To
+regenerate a subset of the six additional editions, pass comma-separated
+language codes, for example `python3 manuals/build_manuals.py --languages en,pt`.
+For Japanese, use `python3 manuals/build_japanese_manuals.py` and review its
+output separately before export.
 
 Font files are referenced by the paths declared in the generators; they are not
 bundled. Inspect PDF page layout and diagram text after changing content or fonts.

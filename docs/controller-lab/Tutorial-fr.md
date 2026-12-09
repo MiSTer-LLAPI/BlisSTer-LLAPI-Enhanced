@@ -114,10 +114,10 @@ Le premier groupe du menu est USB / LLAPI / SNAC. User port mode sélectionne la
 
 ## Télécharger les manuels
 
-Le manuel complet et le guide de démarrage ci-dessous sont en japonais. Ces mêmes manuels et le tutoriel en sept langues sont disponibles sur GitHub.
+Téléchargez le manuel complet et le guide de démarrage en français. Utilisez le sélecteur de langue pour choisir une autre langue. Les mêmes manuels dans les sept langues sont également disponibles sur GitHub.
 
-- [Manuel complet - 日本語 (PDF)](manuals/Controller-Lab-Manual-ja.pdf) · [Markdown](manuals/Controller-Lab-Manual-ja.md)
-- [Guide de démarrage - 日本語 (PDF)](manuals/Controller-Lab-Quick-Start-ja.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-ja.md)
+- [Manuel complet — Français (PDF)](manuals/Controller-Lab-Manual-fr.pdf) · [Markdown](manuals/Controller-Lab-Manual-fr.md)
+- [Guide de démarrage — Français (PDF)](manuals/Controller-Lab-Quick-Start-fr.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-fr.md)
 - [Tous les manuels sur GitHub](README.md)
 
 ## Téléchargements et guides de référence

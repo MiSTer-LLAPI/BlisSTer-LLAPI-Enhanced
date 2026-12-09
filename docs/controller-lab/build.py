@@ -25,6 +25,8 @@ def render(embedded=False):
     expected = set(data['en'])
     for lang,d in data.items():
         assert set(d)==expected, f'Incomplete translation: {lang}'
+        for kind in ('full', 'quick'):
+            assert MANUALS.get(f'{kind}_{lang}'), f'Missing {kind} manual for {lang}'
     urls=image_urls(embedded)
     result=['<div id="controller-lab-guide" lang="en">', '<div class="cl-toolbar"><a href="https://ultimatemister.com/tutorials/">← Tutorials &amp; Support</a><div class="cl-language-control"><label for="cl-language">Tutorial language</label><select id="cl-language" disabled>']
     for lang,d in data.items():
@@ -55,7 +57,7 @@ def render(embedded=False):
         for key in ['advanced','firmware']:
             result.append(f'<section class="cl-section" id="{prefix}{key}"><details class="cl-card cl-secondary"><summary>{esc(d[key+"_title"])}</summary><div class="cl-card-body">{d[key+"_html"]}</div></details></section>')
         result.append(section('help',d['help_title'],d['help_html']))
-        manual_links='<p>'+esc(d['manuals_intro'])+'</p><ul>'+''.join(f'<li><a href="{esc(MANUALS[url])}">{esc(d[label])}</a></li>' for url,label in [('full_ja','manual_full_label'),('quick_ja','manual_quick_label'),('github','github_manuals_label')])+'</ul>'
+        manual_links='<p>'+esc(d['manuals_intro'])+'</p><ul>'+''.join(f'<li><a href="{esc(MANUALS[url])}">{esc(d[label])}</a></li>' for url,label in [(f'full_{lang}','manual_full_label'),(f'quick_{lang}','manual_quick_label'),('github','github_manuals_label')])+'</ul>'
         result.append(section('manuals',d['manuals_title'],manual_links,'cl-resources'))
         result.append(section('resources',d['resources_title'],d['resources_html'],'cl-resources'))
         result.append(section('support',d['support_title'],d['support_html'],'cl-support'))

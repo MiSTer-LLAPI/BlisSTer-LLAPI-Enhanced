@@ -30,10 +30,15 @@ SOURCE_URL = f'{REPO}/tree/{SOURCE_REVISION}/Utilities/LLAPI-Tool'
 RELEASE_URL = f'{DIST}/blob/{DIST_REVISION}/.github/releases/Controller-Lab-1.1.2-20261209.md'
 MARKER = 'controller-lab-documentation-export-v1'
 MANIFEST_NAME = 'MANIFEST.json'
+MANUAL_OUTPUT_FILES = tuple(
+    f'Controller-Lab-{kind}-{lang}.{extension}'
+    for lang in LANGS
+    for kind in ('Manual', 'Quick-Start')
+    for extension in ('pdf', 'md')
+)
 MANUAL_FILES = (
-    'Controller-Lab-Manual-ja.pdf', 'Controller-Lab-Manual-ja.md',
-    'Controller-Lab-Quick-Start-ja.pdf', 'Controller-Lab-Quick-Start-ja.md',
-    'build_japanese_manuals.py',
+    *MANUAL_OUTPUT_FILES,
+    'build_japanese_manuals.py', 'build_manuals.py', 'manual_locales.json',
 )
 SOURCE_FILES = (
     *(f'{lang}.json' for lang in LANGS),
@@ -113,6 +118,26 @@ def load_inputs(source: Path):
                 raise ValueError(f'HTML URLs differ: {lang}.{key}')
     assets = json.loads(files['assets.json'])
     media = json.loads(files['media.json'])
+    manuals = json.loads(files['manuals.json'])
+    for lang in LANGS:
+        for key, title in (('full', 'Manual'), ('quick', 'Quick-Start')):
+            name = f'{key}_{lang}'
+            url = manuals.get(name)
+            if not isinstance(url, str):
+                raise ValueError(f'Manual download configuration missing {name}')
+            parsed = urlsplit(url)
+            filename = Path(unquote(parsed.path)).name
+            # WordPress may append an upload number; reviewed revisions may use
+            # a dated suffix. Keep the document/language stem exact while
+            # permitting a safe ASCII suffix, never another path or extension.
+            expected = rf'Controller-Lab-{title}-{lang}(?:-[A-Za-z0-9]+(?:[-_][A-Za-z0-9]+)*)?\.pdf'
+            if (parsed.scheme != 'https'
+                    or parsed.netloc not in ('ultimatemister.com', 'www.ultimatemister.com')
+                    or not re.fullmatch(expected, filename)):
+                raise ValueError(f'Manual download points to the wrong language/document: {name}')
+    github = urlsplit(manuals.get('github', ''))
+    if github.scheme != 'https' or github.netloc != 'github.com':
+        raise ValueError('Public GitHub manual index is missing from manuals.json')
     for name in (*SCREENSHOTS, *(f'connections-{lang}' for lang in LANGS)):
         if name not in assets or name not in media:
             raise ValueError(f'Asset/media configuration missing {name}')
@@ -132,11 +157,13 @@ def load_inputs(source: Path):
         svg = f'assets/{entry["svg"]}'
         if svg in files and digest(files[svg]) != entry['svg_sha256']:
             raise ValueError(f'Connection SVG hash mismatch: {svg}')
-    for name in MANUAL_FILES:
+    for name in MANUAL_OUTPUT_FILES:
         if name.endswith('.pdf'):
             value = files[f'manuals/{name}']
             if not value.startswith(b'%PDF-') or b'%%EOF' not in value[-2048:]:
                 raise ValueError(f'Incomplete PDF: {name}')
+        elif not files[f'manuals/{name}'].strip():
+            raise ValueError(f'Empty Markdown manual: {name}')
     return files, locales, assets
 
 
@@ -221,8 +248,8 @@ def tutorial(lang: str, locales: dict) -> str:
     heading('manuals_title')
     body('manuals_intro')
     put('\n'.join((
-        f'- [{value("manual_full_label")}](manuals/Controller-Lab-Manual-ja.pdf) · [Markdown](manuals/Controller-Lab-Manual-ja.md)',
-        f'- [{value("manual_quick_label")}](manuals/Controller-Lab-Quick-Start-ja.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-ja.md)',
+        f'- [{value("manual_full_label")}](manuals/Controller-Lab-Manual-{lang}.pdf) · [Markdown](manuals/Controller-Lab-Manual-{lang}.md)',
+        f'- [{value("manual_quick_label")}](manuals/Controller-Lab-Quick-Start-{lang}.pdf) · [Markdown](manuals/Controller-Lab-Quick-Start-{lang}.md)',
         f'- [{value("github_manuals_label")}](README.md)',
     )))
     section('resources')
@@ -242,6 +269,10 @@ def tutorial(lang: str, locales: dict) -> str:
 def public_readme(locales: dict, assets: dict) -> str:
     language_rows = '\n'.join(
         f'| {locales[lang]["language_name"]} | [Read tutorial](Tutorial-{lang}.md) | '
+        f'[PDF](manuals/Controller-Lab-Manual-{lang}.pdf) · '
+        f'[Markdown](manuals/Controller-Lab-Manual-{lang}.md) | '
+        f'[PDF](manuals/Controller-Lab-Quick-Start-{lang}.pdf) · '
+        f'[Markdown](manuals/Controller-Lab-Quick-Start-{lang}.md) | '
         f'[PNG](assets/connections-{lang}.png) · [SVG](assets/connections-{lang}.svg) |'
         for lang in LANGS)
     # The source screenshots have upstream evidence. Newly drawn connection
@@ -252,8 +283,10 @@ def public_readme(locales: dict, assets: dict) -> str:
         for name in SCREENSHOTS)
     return f'''# Controller Lab — Tutorials, manuals and support
 
-Complete tutorials in seven languages, the Japanese full manual and quick-start,
-and the editable sources used to maintain them. The Markdown tutorials contain
+Complete tutorials, full manuals and quick-start guides in **English, Português,
+Español, Français, Deutsch, Italiano and 日本語**, with the editable sources used
+to maintain them. Every language has its own full manual and quick-start in both
+PDF and Markdown: **14 PDFs and 14 Markdown manuals**. The Markdown tutorials contain
 the complete guide text from the same locale JSON used by the website, with local
 images and downloads. MiSTer menu labels remain in English in every translation.
 
@@ -274,10 +307,10 @@ The repository's `main` branch also contains earlier LLAPI Tool implementation
 material. Follow the pinned source links above when comparing this guide with
 Controller Lab 1.1.3; publishing documentation does not update a MiSTer core.
 
-## Read a tutorial
+## Tutorials and manuals in seven languages
 
-| Language | Complete tutorial | Localized connection overview |
-| --- | --- | --- |
+| Language | Complete tutorial | Full manual | Quick-start | Connection overview |
+| --- | --- | --- | --- | --- |
 {language_rows}
 
 Each tutorial covers installation, version differences, USB, BlisSTer LLAPI,
@@ -285,15 +318,10 @@ GPA Advanced LLAPI, native SNAC, menu navigation, report interpretation, control
 illustrations, buttons, analog calibration, autofire, rumble, firmware package
 checks, troubleshooting and support details.
 
-## Japanese manuals — 日本語マニュアル
-
-| Document | PDF | Editable Markdown |
-| --- | --- | --- |
-| Complete manual / 完全マニュアル | [Download PDF](manuals/Controller-Lab-Manual-ja.pdf) | [Read Markdown](manuals/Controller-Lab-Manual-ja.md) |
-| Quick-start / クイックスタート | [Download PDF](manuals/Controller-Lab-Quick-Start-ja.pdf) | [Read Markdown](manuals/Controller-Lab-Quick-Start-ja.md) |
-
-These are the same manual files linked from the tutorial. The PDFs are documents,
-not firmware or SD-card installation packages.
+Choose the full manual for detailed explanations or the quick-start for the
+initial connection and setup steps. These are the same language-specific manual
+files linked from the website tutorial. The PDFs are documents, not firmware or
+SD-card installation packages.
 
 ## Images and provenance
 
@@ -321,7 +349,10 @@ the [generator](generate_connections.py) and the
 - `guide.css`, `guide.js`, `build.py`: website layout, language selection and HTML generation.
 - `assets.json`, `media.json`, `manuals.json`: local asset provenance and public website/download links.
 - `assets/`: the four core images, seven connection PNGs, their editable SVGs and the diagram manifest.
-- `manuals/`: the Japanese PDF/Markdown manuals and their generator.
+- `manuals/`: the full manual and quick-start in PDF and Markdown for all seven languages.
+- `manuals/build_manuals.py`, `manuals/manual_locales.json`: the six additional
+  language editions and their localized quick-start/source text.
+- `manuals/build_japanese_manuals.py`: the original Japanese document generator.
 - `generate_connections.py`: recreates the seven localized logical diagrams.
 - `export_github.py`: validates and regenerates these GitHub tutorial mirrors and index.
 - `MANIFEST.json`: byte counts and SHA-256 hashes of the exported public files.
@@ -346,9 +377,9 @@ It uses the already generated diagram and manual files. The second command write
 a standalone HTML preview and a WordPress HTML block; both are generated outputs
 excluded by this directory's `.gitignore`.
 
-To regenerate diagrams and Japanese PDFs, install Pillow, PyMuPDF, fontTools and
-lxml, plus the Noto Sans and Noto Sans CJK JP regular/bold fonts expected by the
-scripts. On Debian/Ubuntu the font packages are `fonts-noto-core` and
+To regenerate diagrams and PDFs, install Pillow, PyMuPDF, fontTools and lxml,
+plus the Noto Sans and Noto Sans CJK JP regular/bold fonts expected by the scripts.
+On Debian/Ubuntu the font packages are `fonts-noto-core` and
 `fonts-noto-cjk`. A virtual environment can hold the Python dependencies:
 
 ```bash
@@ -356,10 +387,18 @@ python3 -m venv .venv
 . .venv/bin/activate
 python3 -m pip install Pillow PyMuPDF fonttools lxml
 python3 generate_connections.py
-python3 manuals/build_japanese_manuals.py
+python3 manuals/build_manuals.py
 python3 export_github.py --in-place
 python3 build.py
 ```
+
+`build_manuals.py` generates the six additional language pairs: English,
+Portuguese, Spanish, French, German and Italian. The existing Japanese pair is
+built with the original generator, `manuals/build_japanese_manuals.py`. To
+regenerate a subset of the six additional editions, pass comma-separated
+language codes, for example `python3 manuals/build_manuals.py --languages en,pt`.
+For Japanese, use `python3 manuals/build_japanese_manuals.py` and review its
+output separately before export.
 
 Font files are referenced by the paths declared in the generators; they are not
 bundled. Inspect PDF page layout and diagram text after changing content or fonts.
@@ -383,9 +422,10 @@ def root_readme_section() -> str:
 
 [Open the Controller Lab documentation](docs/controller-lab/README.md) for the
 complete tutorial in **English, Português, Español, Français, Deutsch, Italiano
-and 日本語**, localized connection diagrams, and the **Japanese full manual and
-quick-start in PDF and Markdown**. Editable translations, diagrams and document
-generators are included.
+and 日本語**, localized connection diagrams, and a **full manual and quick-start
+in PDF and Markdown for each of the seven languages**. All **14 PDFs and
+14 Markdown manuals**, editable translations, diagrams and document generators
+are included.
 
 These manuals cover [Controller Lab 1.1.3 development source]({SOURCE_URL}).
 The verified public installation package remains [1.1.2]({RELEASE_URL}); each
@@ -436,6 +476,9 @@ def create_files(inputs: dict, locales: dict, assets: dict) -> dict:
         'source_revision': SOURCE_REVISION,
         'public_installation_package': '1.1.2',
         'languages': list(LANGS),
+        'manual_languages': list(LANGS),
+        'manual_pdf_files': sum(name.endswith('.pdf') for name in MANUAL_OUTPUT_FILES),
+        'manual_markdown_files': sum(name.endswith('.md') for name in MANUAL_OUTPUT_FILES),
         'locale_fields': len(locales['en']),
         'files': {name: {'bytes': len(value), 'sha256': digest(value)}
                   for name, value in sorted(output.items())},
@@ -473,6 +516,8 @@ def main():
         if args.check_inputs:
             print(json.dumps({'ready': True, 'languages': len(LANGS),
                               'locale_fields': len(locales['en']), 'files': len(output),
+                              'manual_pdfs': sum(name.endswith('.pdf') for name in MANUAL_OUTPUT_FILES),
+                              'manual_markdown': sum(name.endswith('.md') for name in MANUAL_OUTPUT_FILES),
                               'bytes': sum(map(len, output.values()))}))
             return
         if args.in_place:
