@@ -70,6 +70,19 @@ atlas ROM is required to avoid duplicating its storage for P1 and P2. Actual
 ALM/M10K usage, ROM inference and multicorner timing must be checked in a new
 full Quartus compile before publishing a qualified RBF.
 
+The complete `1369827e4da73959dff4f0b618a9ba73661ca06d` build
+([run 48204574922](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48204574922))
+passed simulation, synthesis and fitting after restoring screen-buffer RAM
+inference. It used 35,682/41,910 ALMs and 479/553 M10K blocks, including the
+MiSTer system. Its worst setup margin was -0.076 ns; the other timing categories
+passed. The qualification gate correctly withheld the RBF.
+
+The renderer now resolves body and control-zone colors during the existing
+frame-preparation pass. A pixel selects its final color directly, shortening
+the failing ROM-to-RGB path while retaining the same ROMs, 233-clock preparation
+budget, one-clock pixel latency, markers and raster alignment. This correction
+still needs a new complete fit/timing result before distribution.
+
 ### Bounded synthesis check
 
 The build of `68d0d47a512c5ce578e269680f60563270d74896`
