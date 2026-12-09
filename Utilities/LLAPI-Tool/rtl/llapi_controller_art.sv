@@ -57,8 +57,10 @@ module llapi_controller_art #(
     // Keep this separate so the original 400-bit control/axis cache is intact.
     reg [1:0][71:0] frame_idle_palette = {2{{24{3'd7}}}};
     reg [1:0][6:0] frame_art = 0;
-    reg [1:0][23:0] frame_pressed = 0;
-    reg [1:0][23:0] frame_analog_active = 0;
+    // Resolve every texel's final base/zone color during frame preparation.
+    // The pixel path then has one RGB lookup after the shared atlas ROM,
+    // instead of serial zone, idle-index, palette and highlight muxes.
+    reg [1:0][767:0] frame_colors = 0;
     reg [1:0][1:0] marker_enabled = 0;
     reg [1:0][1:0][7:0] marker_x = 0;
     reg [1:0][1:0][6:0] marker_y = 0;
@@ -74,6 +76,7 @@ module llapi_controller_art #(
 
     // Select packed arrays before variable indexing for Icarus and Quartus.
     wire [399:0] loading_metadata = loading_port ? frame_metadata[1] : frame_metadata[0];
+    wire [71:0] loading_idle_palette = loading_port ? frame_idle_palette[1] : frame_idle_palette[0];
     wire [31:0] loading_controls = loading_port ? controls[1] : controls[0];
     wire [31:0] loading_present = loading_port ? present[1] : present[0];
     wire [63:0] loading_axes = loading_port ? axes[1] : axes[0];
@@ -90,6 +93,13 @@ module llapi_controller_art #(
     wire analog_trigger_active = analog_trigger_art &&
         ((canonical_control == left_trigger_control && loading_axes_present[2] && loading_axes[23:16] != 0) ||
          (canonical_control == right_trigger_control && loading_axes_present[5] && loading_axes[47:40] != 0));
+    wire loading_valid = valid[loading_port] && mapping_known[loading_port];
+    wire loading_pressed = loading_valid && canonical_control < 32 &&
+        loading_present[canonical_control[4:0]] && loading_controls[canonical_control[4:0]];
+    wire [2:0] loading_idle_index = loading_idle_palette[slot_index*3 +: 3];
+    wire [23:0] loading_zone_color = loading_pressed ? 24'h59D8DB :
+        loading_valid && analog_trigger_active ? 24'hFFC07D :
+        loading_metadata[loading_idle_index*24 +: 24];
     wire [31:0] marker = marker_index ? loading_metadata[399:368] : loading_metadata[367:336];
     wire [3:0] marker_x_axis = marker[21:18], marker_y_axis = marker[25:22];
     wire marker_has_x = marker_x_axis < 8 && loading_axes_present[marker_x_axis[2:0]];
@@ -111,7 +121,7 @@ module llapi_controller_art #(
         if (reset) begin
             state <= 0; frame_metadata <= 0; frame_art <= 0;
             frame_idle_palette <= {2{{24{3'd7}}}};
-            frame_pressed <= 0; frame_analog_active <= 0; marker_enabled <= 0;
+            frame_colors <= 0; marker_enabled <= 0;
             marker_x <= 0; marker_y <= 0; metadata_ready <= 0;
             loading_port <= 0; word_index <= 0; slot_index <= 0;
             marker_index <= 0; metadata_address <= 0;
@@ -119,7 +129,7 @@ module llapi_controller_art #(
             // The caller captures its frame on this edge. Wait one cycle
             // before selecting its new identity; no previous ID leaks through.
             state <= 1; metadata_ready <= 0;
-            frame_pressed <= 0; frame_analog_active <= 0; marker_enabled <= 0;
+            marker_enabled <= 0;
         end else case (state)
             1: begin
                 frame_art[0] <= art_id[0] < ART_COUNT ? art_id[0] : 7'd0;
@@ -153,18 +163,17 @@ module llapi_controller_art #(
                 end else begin word_index <= word_index + 1'b1; state <= 2; end
             end
             5: begin
-                if (loading_port)
-                    frame_pressed[1][slot_index] <= valid[1] && mapping_known[1] &&
-                        canonical_control < 32 && loading_present[canonical_control[4:0]] &&
-                        loading_controls[canonical_control[4:0]];
-                else
-                    frame_pressed[0][slot_index] <= valid[0] && mapping_known[0] &&
-                        canonical_control < 32 && loading_present[canonical_control[4:0]] &&
-                        loading_controls[canonical_control[4:0]];
-                if (loading_port)
-                    frame_analog_active[1][slot_index] <= valid[1] && mapping_known[1] && analog_trigger_active;
-                else
-                    frame_analog_active[0][slot_index] <= valid[0] && mapping_known[0] && analog_trigger_active;
+                // Fill zones 8..31 and body colors 0..7 in the existing
+                // 24-slot pass. No extra preparation or pixel clocks.
+                if (loading_port) begin
+                    frame_colors[1][(slot_index+8)*24 +: 24] <= loading_zone_color;
+                    if (slot_index < 8)
+                        frame_colors[1][slot_index*24 +: 24] <= loading_metadata[slot_index*24 +: 24];
+                end else begin
+                    frame_colors[0][(slot_index+8)*24 +: 24] <= loading_zone_color;
+                    if (slot_index < 8)
+                        frame_colors[0][slot_index*24 +: 24] <= loading_metadata[slot_index*24 +: 24];
+                end
                 if (slot_index == 23) begin marker_index <= 0; state <= 6; end
                 else slot_index <= slot_index + 1'b1;
             end
@@ -208,13 +217,7 @@ module llapi_controller_art #(
         end
     end
 
-    wire [191:0] palette = pixel_port ? frame_metadata[1][191:0] : frame_metadata[0][191:0];
-    wire [71:0] idle_palette = pixel_port ? frame_idle_palette[1] : frame_idle_palette[0];
-    wire [4:0] zone_index = texel - 5'd8;
-    // Reuse the existing RGB palette mux; only its three-bit index changes.
-    wire [2:0] base_palette_index = texel < 8 ? texel[2:0] : idle_palette[zone_index*3 +: 3];
-    wire [23:0] pressed_slots = pixel_port ? frame_pressed[1] : frame_pressed[0];
-    wire [23:0] analog_slots = pixel_port ? frame_analog_active[1] : frame_analog_active[0];
+    wire [767:0] colors = pixel_port ? frame_colors[1] : frame_colors[0];
     wire [1:0] visible_markers = pixel_port ? marker_enabled[1] : marker_enabled[0];
     wire [15:0] marker_x_pair = pixel_port ? marker_x[1] : marker_x[0];
     wire [13:0] marker_y_pair = pixel_port ? marker_y[1] : marker_y[0];
@@ -223,11 +226,7 @@ module llapi_controller_art #(
     integer axis;
     always @* begin
         opaque = pixel_enabled && texel != 0;
-        color = palette[base_palette_index*24 +: 24];
-        if (texel >= 8) begin
-            if (pressed_slots[zone_index]) color = 24'h59D8DB;
-            else if (analog_slots[zone_index]) color = 24'hFFC07D;
-        end
+        color = colors[texel*24 +: 24];
         mx = 0; my = 0;
         // Moving stick/dial markers are overlaid on their own physical bodies.
         // All arithmetic for centers/displacement was done during blanking.
