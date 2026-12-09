@@ -38,7 +38,10 @@ module llapi_controller_art #(
     localparam integer META_ADDRESS_BITS = $clog2(ART_COUNT*32);
     // Synthesis consumes an equivalent MIF without elaborating every texel
     // into an HDL initial assignment. Simulators retain the exact MEM path.
-    (* romstyle = "M10K", ram_init_file = "rtl/controller_art_pixels.mif" *)
+    // Use Cyclone V's native 2048 x 5 M10K layout. Deeper, one-bit slices
+    // waste a fifth of each block and displace the system's inferred RAMs.
+    (* romstyle = "M10K", max_depth = 2048,
+       ram_init_file = "rtl/controller_art_pixels.mif" *)
     reg [4:0] pixels [0:ART_COUNT*PIXELS_PER_ART-1];
     (* romstyle = "M10K" *) reg [15:0] metadata [0:ART_COUNT*32-1];
     initial begin
