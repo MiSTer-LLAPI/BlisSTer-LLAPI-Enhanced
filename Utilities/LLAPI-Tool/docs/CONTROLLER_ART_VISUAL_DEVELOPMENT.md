@@ -91,16 +91,32 @@ This changes initialization only, preserving the read pipeline and latency.
 ## Renderer and timing scope
 
 Shell lighting is baked into ROM texels; there is no runtime lighting or
-gradient calculation. The renderer adds a 72-bit resting-color cache per port
-and a three-bit palette selection before the existing RGB mux. This is **144
-additional declared cache bits**, not a fitted FPGA-register/resource result.
+gradient calculation. The renderer retains the 72-bit resting-color metadata
+per port and resolves all 32 texel colors during frame preparation: eight body
+colors and 24 control-zone colors. Pressed cyan has priority over the analog
+highlight, and an invalid or unknown mapping uses the resting color.
+
+The pixel path selects an already resolved RGB24 color directly with the
+five-bit texel. It no longer cascades zone subtraction, resting-index selection,
+palette selection and pressed/analog overrides after the atlas ROM. Moving
+analog markers retain their existing final overlay and transparency rules.
+The two color tables declare 1,536 bits and replace 96 pressed/analog cache
+bits, a net increase of **1,440 declared cache bits**. This is not a fitted
+FPGA-register/resource result.
 
 It loads metadata words 0–29 instead of 0–24. The testbench measures **233
 preparation clocks** for the pair of ports, within the existing 300-clock
 blanking budget. The five added words per port account for 30 extra clocks
-(0.6 μs at the 50 MHz test clock). Pixel request-to-RGB latency remains one
-clock. Synthesis fit, routing and timing still need qualification on the final
-combined candidate.
+(0.6 μs at the 50 MHz test clock). Color resolution reuses the existing
+24-control pass and adds no preparation states. Pixel request-to-RGB latency
+remains one clock, with unchanged text/raster/sync alignment.
+
+The complete build of `1369827e4da73959dff4f0b618a9ba73661ca06d`
+([run 48204574922](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48204574922))
+recovered the screen-buffer RAM inference and passed the Fitter. Its setup
+margin was -0.076 ns on the atlas-ROM-to-color path, so it did not qualify an
+RBF. Resolving colors during preparation addresses that path; synthesis fit,
+routing and all five timing categories still require a new complete build.
 
 ## Validation completed for the artwork change
 
