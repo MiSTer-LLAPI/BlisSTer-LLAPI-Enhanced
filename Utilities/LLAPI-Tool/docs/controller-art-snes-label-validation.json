@@ -1,0 +1,95 @@
+{
+  "status": "PASS: only 37 static SNES casing texels changed; all other art and controls preserved",
+  "base_commit": "031d9164ab9039e8d046e4a8c9c8622855c85d63",
+  "art_id": 3,
+  "label": "SNES",
+  "label_bounds_inclusive": [
+    72,
+    22,
+    86,
+    26
+  ],
+  "changed_static_texels": 37,
+  "all_changed_texels": "palette 2 (casing) to palette 1 (dark ink)",
+  "changed_art_ids": [
+    3
+  ],
+  "all_83_other_atlas_slots_byte_identical": true,
+  "all_catalog_records_palettes_roles_axes_idle_selectors_identical": true,
+  "all_snes_control_zone_masks_byte_identical": true,
+  "dimensions": [
+    160,
+    64
+  ],
+  "pixel_bits": 5,
+  "pixel_words": 860160,
+  "metadata_words": 2688,
+  "mif_independently_decoded_equals_mem": "PASS build.validate_controller_art",
+  "unchanged_files": [
+    "rtl/controller_art_metadata.hex",
+    "rtl/llapi_controller_art_catalog.svh",
+    "profiles.json",
+    "controller_maps.json",
+    "LLAPITest.sv",
+    "rtl/llapi_controller_art.sv",
+    "rtl/llapi_controller_art_select.sv",
+    "rtl/llapi_controller_map.sv",
+    "rtl/llapi_diagram_state.sv",
+    "rtl/llapi_snac_map.sv",
+    "build.py"
+  ],
+  "new_fpga_qualification": "not run or dispatched for this change",
+  "physical_hardware_validation": "not performed",
+  "previews_are": "indexed ROM renders at integer nearest-neighbour zoom; not hardware captures",
+  "before_snes_texture_sha256": "0e348f1999a24d8feb170ba6ee42f041929cafb6bad3f326fc3126e08478eea8",
+  "after_snes_texture_sha256": "25be8dc015180816a7980c9d6fc18db268e8b97d081c2e87e91a90c00d399e90",
+  "non_snes_texture_sha256": "908587675bec2bfe55ebd0167b51aba14e516e2f1fec0a4572f06e045d886c52",
+  "generated_files": {
+    "rtl/controller_art_pixels.mem": {
+      "sha256": "0d04662e4b5af2da127f3da89837b7d954262871fd0e40919a5ee6445c3fa21e",
+      "words": 860160,
+      "word_bits": 5
+    },
+    "rtl/controller_art_pixels.mif": {
+      "sha256": "bc3e6e6aa794cfc9c48650b320e9a5bb2b3a947fe69cdf080828e92867179ff3",
+      "words": 860160,
+      "word_bits": 5
+    },
+    "rtl/controller_art_metadata.hex": {
+      "sha256": "eee78707295b037da1df24eb4f39caf55f30d6fa336119e3f876dcc54daec4be",
+      "words": 2688,
+      "word_bits": 16
+    },
+    "rtl/llapi_controller_art_catalog.svh": {
+      "sha256": "ae50403b9307ed28ae3545927c41c3f587d5c89c8127c6d403b8e4a505ec7cb1"
+    }
+  },
+  "preview_sha256": {
+    "snes-label-before-after.png": "ae733600cceec5349f66ac9d391824df67a7c845ee1070add902035df7e404e5",
+    "snes-label-pressed.png": "43f9858f529b905fbf87fddccb712b2b74c14bd750791e31282ab4a55212808f",
+    "snes-label-released-pressed.png": "26ae2f2558a7be324a8144cd2be00203492328c5b9d48e3948d2ff7bd0a73246",
+    "snes-label-released.png": "e4c057b33cbb0bdb5456ceefad46c94c1871c3a78a0295e0ed3e2a400e0a1b17"
+  },
+  "checks": {
+    "baseline_regeneration": "PASS generate_controller_art.py --check --review-board at 031d916",
+    "changed_regeneration": "PASS generate_controller_art.py --check --review-board",
+    "independent_rom_format_gate": "PASS build.validate_controller_art: hashes, MEM/MIF equality, schema and widths",
+    "existing_art_build_tests": {
+      "command": "python3 -m unittest test_build_gates.ControllerArtBuildGate",
+      "tests": 5,
+      "result": "PASS"
+    },
+    "git_diff_check": "PASS",
+    "hdl_simulation": "not run locally; iverilog is not installed",
+    "visual_review": "before/after and released/pressed native-ROM previews inspected; label clear of all controls"
+  },
+  "changed_files": [
+    "Utilities/LLAPI-Tool/controller_art.json",
+    "Utilities/LLAPI-Tool/docs/controller-art-gallery.png",
+    "Utilities/LLAPI-Tool/docs/controller-art-visual-draft-pressed.png",
+    "Utilities/LLAPI-Tool/docs/controller-art-visual-draft.png",
+    "Utilities/LLAPI-Tool/rtl/controller_art_pixels.mem",
+    "Utilities/LLAPI-Tool/rtl/controller_art_pixels.mif",
+    "Utilities/LLAPI-Tool/tools/generate_controller_art.py"
+  ]
+}

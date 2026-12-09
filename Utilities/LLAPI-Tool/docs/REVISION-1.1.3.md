@@ -78,6 +78,22 @@ The original illustration uses the classic layout shown in Nintendo's
 as visual references. No reference-image pixels or vendor logos are embedded;
 the modern replica's extra controls are not part of this classic N64 diagram.
 
+## SNES casing label
+
+The standard SNES illustration now carries a small **SNES** inscription on its
+casing, above Select/Start. It uses the existing pixel lettering and dark static
+ink, clear of the live button indicators. The label remains visible while buttons
+are pressed. SNES NTT and the other controller drawings are unchanged.
+
+![SNES casing label before and after](controller-art-snes-label-before-after.png)
+
+The [artwork check record](controller-art-snes-label-validation.json) compares
+the change against source `031d9164ab9039e8d046e4a8c9c8622855c85d63`: only 37
+static pixels in SNES art ID 3 changed. Control zones, mappings, dimensions,
+formats, metadata and the other 83 atlas slots remain byte-identical. These
+images are ROM renderings, not physical hardware captures. This art revision
+requires its own complete build qualification before distribution.
+
 ## Scope and qualification
 
 The Saturn refinements from 1.1.2 are retained byte for byte.

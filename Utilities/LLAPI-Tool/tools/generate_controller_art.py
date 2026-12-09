@@ -513,6 +513,8 @@ def snes(a, ntt=False):
         a.dpad(39,34,10); a.faces(123,32,10,5)
         a.pill(63,35,13,5,10); a.pill(82,35,13,5,11)
         a.shoulders(28,114,8)
+        # Static casing legend above Select/Start, clear of every live zone.
+        a.text(72,22,'SNES',1)
 
 
 def megadrive(a, six=False):

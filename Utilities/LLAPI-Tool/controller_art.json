@@ -6558,12 +6558,12 @@
   ],
   "generated_files": {
     "rtl/controller_art_pixels.mem": {
-      "sha256": "951b3cc8af18cdd46a49d45781dd99b9cab0def01044c7bd2a74a2e3155a06ee",
+      "sha256": "0d04662e4b5af2da127f3da89837b7d954262871fd0e40919a5ee6445c3fa21e",
       "words": 860160,
       "word_bits": 5
     },
     "rtl/controller_art_pixels.mif": {
-      "sha256": "c39a116204cf1eb08a6d97fedf88968baa744955998115e9f29d5479e63a048b",
+      "sha256": "bc3e6e6aa794cfc9c48650b320e9a5bb2b3a947fe69cdf080828e92867179ff3",
       "words": 860160,
       "word_bits": 5
     },
