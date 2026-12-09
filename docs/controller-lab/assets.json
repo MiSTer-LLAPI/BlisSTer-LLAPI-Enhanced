@@ -1,0 +1,98 @@
+{
+  "menu": {
+    "path": "assets/menu.png",
+    "sha256": "c67f1966dec11005e8570bd822b873b963aa57885bf3f43b17771c79d1bada7d",
+    "git_blob": "3dc1d1642680f2295e132d5e37badb1d0c044098",
+    "source": "osd-main.png",
+    "source_commit": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+    "source_url": "https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/blob/28bf50853a9aae0611c938edeebf9d6e17409bf6/Utilities/LLAPI-Tool/docs/osd-main.png",
+    "width": 1280,
+    "height": 960
+  },
+  "dashboard": {
+    "path": "assets/dashboard.png",
+    "sha256": "57caead1c8c17f95fd7dfa02a332a0dc0d989c0cbee50570e3f991e87e04d00e",
+    "git_blob": "4eba90594444779767fa14bb06d69ba61112e261",
+    "source": "controller-lab-1.1.3-reconnected.png",
+    "source_commit": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+    "source_url": "https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/blob/28bf50853a9aae0611c938edeebf9d6e17409bf6/Utilities/LLAPI-Tool/docs/controller-lab-1.1.3-reconnected.png",
+    "width": 640,
+    "height": 480
+  },
+  "unplug": {
+    "path": "assets/unplug.png",
+    "sha256": "b8a675c99f4b5c69fa03f1e2a7f581b894503d0a8194408fe97a08ddcdfb699c",
+    "git_blob": "d790dcc96c602b750eb8c16b8e0e880517fe29b8",
+    "source": "controller-lab-1.1.3-insert-controller.png",
+    "source_commit": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+    "source_url": "https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/blob/28bf50853a9aae0611c938edeebf9d6e17409bf6/Utilities/LLAPI-Tool/docs/controller-lab-1.1.3-insert-controller.png",
+    "width": 640,
+    "height": 480
+  },
+  "n64": {
+    "path": "assets/n64.png",
+    "sha256": "c5c4fd6dc8bbdd6dcebba86e3aafa0a8a107de4713b99a71c6c60181c04111dd",
+    "git_blob": "0a338a9c89eedb28594ff26b8069f0da89aed837",
+    "source": "controller-art-n64.png",
+    "source_commit": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+    "source_url": "https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/blob/28bf50853a9aae0611c938edeebf9d6e17409bf6/Utilities/LLAPI-Tool/docs/controller-art-n64.png",
+    "width": 1016,
+    "height": 312
+  },
+  "connections-en": {
+    "path": "assets/connections-en.png",
+    "sha256": "04aec8b5c0d15d6ec8d7bfe1525bf884937a0fdea3d3416da284b9856e277cae",
+    "source": "original logical diagram from verified core documentation",
+    "source_commit": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+    "width": 1600,
+    "height": 900
+  },
+  "connections-pt": {
+    "path": "assets/connections-pt.png",
+    "sha256": "14a45316553c77931e9fb1874f5fc84dcbcc02e283d2fbf3836a4101ea7f5213",
+    "source": "original logical diagram from verified core documentation",
+    "source_commit": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+    "width": 1600,
+    "height": 900
+  },
+  "connections-es": {
+    "path": "assets/connections-es.png",
+    "sha256": "e48ff520021ffc5c227c74dd791afcc94f988576909a5270838ef80f2a4ef809",
+    "source": "original logical diagram from verified core documentation",
+    "source_commit": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+    "width": 1600,
+    "height": 900
+  },
+  "connections-fr": {
+    "path": "assets/connections-fr.png",
+    "sha256": "74952d7819faa301b26ea6718ef137cbf9ed0f9214fd19caa1843a0f5622dde5",
+    "source": "original logical diagram from verified core documentation",
+    "source_commit": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+    "width": 1600,
+    "height": 900
+  },
+  "connections-de": {
+    "path": "assets/connections-de.png",
+    "sha256": "120d6c2b6f557746b689b64e7b1eb5bcd56fd2293582ee330e2e7c6c39f0f0fc",
+    "source": "original logical diagram from verified core documentation",
+    "source_commit": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+    "width": 1600,
+    "height": 900
+  },
+  "connections-it": {
+    "path": "assets/connections-it.png",
+    "sha256": "3f8e91c8a66824a66490f468f66d76c8e9de10e4a33bf49e1d5db668f4bd9082",
+    "source": "original logical diagram from verified core documentation",
+    "source_commit": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+    "width": 1600,
+    "height": 900
+  },
+  "connections-ja": {
+    "path": "assets/connections-ja.png",
+    "sha256": "a54401d4814bcaec4feb502a15018be481e6f31f3dcd997ef43e2b977917d100",
+    "source": "original logical diagram from verified core documentation",
+    "source_commit": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+    "width": 1600,
+    "height": 900
+  }
+}

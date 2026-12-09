@@ -1,0 +1,2504 @@
+{
+  "artifact": "Controller Lab localized connection overviews",
+  "kind": "exact logical diagram, not generated imagery or hardware pinout",
+  "source_revision": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+  "sources": [
+    "https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/blob/28bf50853a9aae0611c938edeebf9d6e17409bf6/Utilities/LLAPI-Tool/README.md",
+    "https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/blob/28bf50853a9aae0611c938edeebf9d6e17409bf6/Utilities/LLAPI-Tool/docs/ADAPTERS.md",
+    "https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/blob/28bf50853a9aae0611c938edeebf9d6e17409bf6/Utilities/LLAPI-Tool/docs/SNAC.md"
+  ],
+  "fonts": {
+    "latin": "Noto Sans Regular/Bold",
+    "japanese": "Noto Sans CJK JP Regular/Bold, TTC index 0"
+  },
+  "routing_contract": {
+    "usb": "USB controller or USB adapter to normal MiSTer USB port/hub; independent per player",
+    "blisster": "Controller(s) to BlisSTer to shared MiSTer USER I/O; two native LLAPI players",
+    "gpa": "Controller to GPA Advanced to required LLAPI level shifter to shared USER I/O; one native player",
+    "snac": "Controller to compatible SNAC adapter to shared USER I/O; native capacity depends on protocol and adapter",
+    "native_exclusivity": "LLAPI and SNAC are alternative USER I/O owners; never simultaneously active",
+    "p2": "Native availability depends on hardware; P2 can independently use MiSTer USB",
+    "not_asserted": [
+      "automatic physical cable detection",
+      "ordinary USB protocol on USER I/O",
+      "power wiring",
+      "pin numbers",
+      "all adapters compatible",
+      "physical hardware qualification"
+    ]
+  },
+  "validation": {
+    "locales": [
+      "en",
+      "pt",
+      "es",
+      "fr",
+      "de",
+      "it",
+      "ja"
+    ],
+    "text_fits_all_bounds": true,
+    "explicit_native_alternatives": true,
+    "separate_usb_endpoint": true,
+    "no_physical_pinout_or_power_claims": true
+  },
+  "assets": [
+    {
+      "locale": "en",
+      "png": "connections-en.png",
+      "svg": "connections-en.svg",
+      "width": 1600,
+      "height": 900,
+      "alt": "Controller Lab connection overview. USB controllers or USB adapters use a normal MiSTer USB port or hub. For the shared USER I/O interface, choose either BlisSTer with two native LLAPI players, GPA Advanced with a required LLAPI level shifter and one native player, or a compatible SNAC adapter. LLAPI and SNAC are alternatives. USB remains independent for P1 and P2; a native P2 that is unavailable can instead use USB.",
+      "caption": "Logical connection overview: USB uses MiSTer USB; LLAPI or SNAC uses the shared USER I/O interface. Follow the hardware guide for the exact adapter, cables and power connections.",
+      "png_sha256": "04aec8b5c0d15d6ec8d7bfe1525bf884937a0fdea3d3416da284b9856e277cae",
+      "png_bytes": 240538,
+      "svg_sha256": "8130b238a2de2bfeeee2813cd83aaef82542ce9aee03fa3e6e569ae42c449742",
+      "minimum_font_size": 19,
+      "text_layout": [
+        {
+          "text": "Controller Lab · Connection overview",
+          "bounds": [
+            56,
+            29,
+            1488,
+            57
+          ],
+          "font_size": 42,
+          "lines": 1,
+          "max_width": 772.23
+        },
+        {
+          "text": "Follow the route for your controller and adapter.",
+          "bounds": [
+            58,
+            91,
+            1480,
+            39
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 564.3
+        },
+        {
+          "text": "USB",
+          "bounds": [
+            89,
+            194,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 43.54
+        },
+        {
+          "text": "USB controller\nor USB adapter",
+          "bounds": [
+            239,
+            183,
+            412,
+            58
+          ],
+          "font_size": 21,
+          "lines": 2,
+          "max_width": 158.04
+        },
+        {
+          "text": "MiSTer USB",
+          "bounds": [
+            1264,
+            165,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 139.8
+        },
+        {
+          "text": "Normal USB port or hub",
+          "bounds": [
+            1262,
+            200,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 238.66
+        },
+        {
+          "text": "Shared USER I/O — choose one native setup",
+          "bounds": [
+            80,
+            309,
+            1043,
+            40
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 543.77
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            382,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 62.41
+        },
+        {
+          "text": "Controller(s)",
+          "bounds": [
+            239,
+            369,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 155.75
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            488,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 62.41
+        },
+        {
+          "text": "Controller",
+          "bounds": [
+            239,
+            475,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 126.38
+        },
+        {
+          "text": "SNAC",
+          "bounds": [
+            89,
+            594,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 58.77
+        },
+        {
+          "text": "Controller",
+          "bounds": [
+            239,
+            581,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 126.38
+        },
+        {
+          "text": "BlisSTer",
+          "bounds": [
+            494,
+            369,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 97.09
+        },
+        {
+          "text": "2 native players",
+          "bounds": [
+            492,
+            404,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 154.62
+        },
+        {
+          "text": "GPA Advanced",
+          "bounds": [
+            494,
+            475,
+            214,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 178.59
+        },
+        {
+          "text": "1 native player",
+          "bounds": [
+            492,
+            510,
+            218,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 144.55
+        },
+        {
+          "text": "LLAPI level shifter\n(required)",
+          "bounds": [
+            794,
+            475,
+            272,
+            62
+          ],
+          "font_size": 23,
+          "lines": 2,
+          "max_width": 207.52
+        },
+        {
+          "text": "Compatible SNAC adapter",
+          "bounds": [
+            494,
+            581,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 322.19
+        },
+        {
+          "text": "Native player count depends on the adapter",
+          "bounds": [
+            492,
+            616,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 434.71
+        },
+        {
+          "text": "MiSTer USER I/O",
+          "bounds": [
+            1264,
+            459,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 199.95
+        },
+        {
+          "text": "LLAPI or SNAC",
+          "bounds": [
+            1262,
+            494,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 141.32
+        },
+        {
+          "text": "USB is independent",
+          "bounds": [
+            77,
+            725,
+            642,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 232.41
+        },
+        {
+          "text": "Choose USB for P1, P2, or both.",
+          "bounds": [
+            77,
+            764,
+            642,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 338.77
+        },
+        {
+          "text": "Native P2 depends on hardware",
+          "bounds": [
+            785,
+            725,
+            738,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 381.16
+        },
+        {
+          "text": "If unavailable, P2 can still use USB (MiSTer).",
+          "bounds": [
+            785,
+            764,
+            738,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 465.45
+        },
+        {
+          "text": "Logical connections only — not a wiring or pinout guide.",
+          "bounds": [
+            58,
+            838,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 502.33
+        },
+        {
+          "text": "USER I/O is a dedicated native interface, not a normal USB port.",
+          "bounds": [
+            58,
+            865,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 565.55
+        }
+      ]
+    },
+    {
+      "locale": "pt",
+      "png": "connections-pt.png",
+      "svg": "connections-pt.svg",
+      "width": 1600,
+      "height": 900,
+      "alt": "Diagrama de ligações do Controller Lab. Comandos ou adaptadores USB ligam-se a uma porta USB normal ou hub do MiSTer. Na interface USER I/O partilhada, escolhe BlisSTer com dois jogadores LLAPI nativos, GPA Advanced com um level shifter LLAPI obrigatório e um jogador nativo, ou um adaptador SNAC compatível. LLAPI e SNAC são alternativas. USB mantém-se independente para P1 e P2; se P2 nativo não estiver disponível, pode usar USB.",
+      "caption": "Esquema lógico das ligações: USB usa as portas USB do MiSTer; LLAPI ou SNAC usa a interface USER I/O partilhada. Segue o guia do hardware para o adaptador, os cabos e as ligações de alimentação exatos.",
+      "png_sha256": "14a45316553c77931e9fb1874f5fc84dcbcc02e283d2fbf3836a4101ea7f5213",
+      "png_bytes": 254964,
+      "svg_sha256": "bd08fa9bd4dc34f0e8374c5e05422c19ba862a335c7e85d4e533e6841ef93b73",
+      "minimum_font_size": 19,
+      "text_layout": [
+        {
+          "text": "Controller Lab · Ligações",
+          "bounds": [
+            56,
+            29,
+            1488,
+            57
+          ],
+          "font_size": 42,
+          "lines": 1,
+          "max_width": 514.51
+        },
+        {
+          "text": "Segue o percurso correspondente ao teu comando e adaptador.",
+          "bounds": [
+            58,
+            91,
+            1480,
+            39
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 749.12
+        },
+        {
+          "text": "USB",
+          "bounds": [
+            89,
+            194,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 43.54
+        },
+        {
+          "text": "Comando USB\nou adaptador USB",
+          "bounds": [
+            239,
+            183,
+            412,
+            58
+          ],
+          "font_size": 21,
+          "lines": 2,
+          "max_width": 188.88
+        },
+        {
+          "text": "MiSTer USB",
+          "bounds": [
+            1264,
+            165,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 139.8
+        },
+        {
+          "text": "Porta USB normal ou hub",
+          "bounds": [
+            1262,
+            200,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 251.55
+        },
+        {
+          "text": "USER I/O partilhado — escolhe uma configuração nativa",
+          "bounds": [
+            80,
+            309,
+            1043,
+            40
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 698.26
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            382,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 62.41
+        },
+        {
+          "text": "Comando(s)",
+          "bounds": [
+            239,
+            369,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 148.15
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            488,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 62.41
+        },
+        {
+          "text": "Comando",
+          "bounds": [
+            239,
+            475,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 118.77
+        },
+        {
+          "text": "SNAC",
+          "bounds": [
+            89,
+            594,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 58.77
+        },
+        {
+          "text": "Comando",
+          "bounds": [
+            239,
+            581,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 118.77
+        },
+        {
+          "text": "BlisSTer",
+          "bounds": [
+            494,
+            369,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 97.09
+        },
+        {
+          "text": "2 jogadores nativos",
+          "bounds": [
+            492,
+            404,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 192.73
+        },
+        {
+          "text": "GPA Advanced",
+          "bounds": [
+            494,
+            475,
+            214,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 178.59
+        },
+        {
+          "text": "1 jogador nativo",
+          "bounds": [
+            492,
+            510,
+            218,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 161.18
+        },
+        {
+          "text": "Level shifter LLAPI\n(obrigatório)",
+          "bounds": [
+            794,
+            475,
+            272,
+            62
+          ],
+          "font_size": 23,
+          "lines": 2,
+          "max_width": 213.49
+        },
+        {
+          "text": "Adaptador SNAC compatível",
+          "bounds": [
+            494,
+            581,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 351.3
+        },
+        {
+          "text": "O número de jogadores nativos depende do adaptador",
+          "bounds": [
+            492,
+            616,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 543.46
+        },
+        {
+          "text": "MiSTer USER I/O",
+          "bounds": [
+            1264,
+            459,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 199.95
+        },
+        {
+          "text": "LLAPI ou SNAC",
+          "bounds": [
+            1262,
+            494,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 145.62
+        },
+        {
+          "text": "USB é independente",
+          "bounds": [
+            77,
+            725,
+            642,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 241.53
+        },
+        {
+          "text": "Escolhe USB para P1, P2 ou ambos.",
+          "bounds": [
+            77,
+            764,
+            642,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 379.21
+        },
+        {
+          "text": "P2 nativo depende do hardware",
+          "bounds": [
+            785,
+            725,
+            738,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 379.77
+        },
+        {
+          "text": "Se não estiver disponível, P2 pode usar USB (MiSTer).",
+          "bounds": [
+            785,
+            764,
+            738,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 570.2
+        },
+        {
+          "text": "Apenas ligações lógicas — não é um guia de cablagem ou pinagem.",
+          "bounds": [
+            58,
+            838,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 603.96
+        },
+        {
+          "text": "USER I/O é uma interface nativa dedicada, não uma porta USB normal.",
+          "bounds": [
+            58,
+            865,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 628.76
+        }
+      ]
+    },
+    {
+      "locale": "es",
+      "png": "connections-es.png",
+      "svg": "connections-es.svg",
+      "width": 1600,
+      "height": 900,
+      "alt": "Diagrama de conexiones de Controller Lab. Los mandos o adaptadores USB utilizan un puerto USB normal o hub de MiSTer. Para la interfaz USER I/O compartida, elige BlisSTer con dos jugadores LLAPI nativos, GPA Advanced con un conversor de nivel LLAPI obligatorio y un jugador nativo, o un adaptador SNAC compatible. LLAPI y SNAC son alternativas. USB sigue siendo independiente para P1 y P2; si P2 nativo no está disponible, puede utilizar USB.",
+      "caption": "Esquema lógico de conexiones: USB utiliza los puertos USB de MiSTer; LLAPI o SNAC utiliza la interfaz USER I/O compartida. Sigue la guía del hardware para el adaptador, los cables y las conexiones de alimentación concretos.",
+      "png_sha256": "e48ff520021ffc5c227c74dd791afcc94f988576909a5270838ef80f2a4ef809",
+      "png_bytes": 250930,
+      "svg_sha256": "7f630e03bc0c9fc5c70ea6e56f96b16e2ce2fe3a05073fa12f747fbc153cdcb9",
+      "minimum_font_size": 19,
+      "text_layout": [
+        {
+          "text": "Controller Lab · Conexiones",
+          "bounds": [
+            56,
+            29,
+            1488,
+            57
+          ],
+          "font_size": 42,
+          "lines": 1,
+          "max_width": 573.44
+        },
+        {
+          "text": "Sigue la ruta correspondiente a tu mando y adaptador.",
+          "bounds": [
+            58,
+            91,
+            1480,
+            39
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 640.21
+        },
+        {
+          "text": "USB",
+          "bounds": [
+            89,
+            194,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 43.54
+        },
+        {
+          "text": "Mando USB\no adaptador USB",
+          "bounds": [
+            239,
+            183,
+            412,
+            58
+          ],
+          "font_size": 21,
+          "lines": 2,
+          "max_width": 175.08
+        },
+        {
+          "text": "MiSTer USB",
+          "bounds": [
+            1264,
+            165,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 139.8
+        },
+        {
+          "text": "Puerto USB normal o hub",
+          "bounds": [
+            1262,
+            200,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 251.61
+        },
+        {
+          "text": "USER I/O compartido — elige una configuración nativa",
+          "bounds": [
+            80,
+            309,
+            1043,
+            40
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 679.09
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            382,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 62.41
+        },
+        {
+          "text": "Mando(s)",
+          "bounds": [
+            239,
+            369,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 115.78
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            488,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 62.41
+        },
+        {
+          "text": "Mando",
+          "bounds": [
+            239,
+            475,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 86.41
+        },
+        {
+          "text": "SNAC",
+          "bounds": [
+            89,
+            594,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 58.77
+        },
+        {
+          "text": "Mando",
+          "bounds": [
+            239,
+            581,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 86.41
+        },
+        {
+          "text": "BlisSTer",
+          "bounds": [
+            494,
+            369,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 97.09
+        },
+        {
+          "text": "2 jugadores nativos",
+          "bounds": [
+            492,
+            404,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 193.0
+        },
+        {
+          "text": "GPA Advanced",
+          "bounds": [
+            494,
+            475,
+            214,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 178.59
+        },
+        {
+          "text": "1 jugador nativo",
+          "bounds": [
+            492,
+            510,
+            218,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 161.45
+        },
+        {
+          "text": "Conversor de nivel\nLLAPI (necesario)",
+          "bounds": [
+            794,
+            475,
+            272,
+            62
+          ],
+          "font_size": 23,
+          "lines": 2,
+          "max_width": 213.16
+        },
+        {
+          "text": "Adaptador SNAC compatible",
+          "bounds": [
+            494,
+            581,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 352.9
+        },
+        {
+          "text": "El número de jugadores nativos depende del adaptador",
+          "bounds": [
+            492,
+            616,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 549.0
+        },
+        {
+          "text": "MiSTer USER I/O",
+          "bounds": [
+            1264,
+            459,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 199.95
+        },
+        {
+          "text": "LLAPI o SNAC",
+          "bounds": [
+            1262,
+            494,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 132.65
+        },
+        {
+          "text": "USB es independiente",
+          "bounds": [
+            77,
+            725,
+            642,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 260.78
+        },
+        {
+          "text": "Elige USB para P1, P2 o ambos.",
+          "bounds": [
+            77,
+            764,
+            642,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 334.91
+        },
+        {
+          "text": "P2 nativo depende del hardware",
+          "bounds": [
+            785,
+            725,
+            738,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 386.41
+        },
+        {
+          "text": "Si no está disponible, P2 puede usar USB (MiSTer).",
+          "bounds": [
+            785,
+            764,
+            738,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 538.8
+        },
+        {
+          "text": "Solo conexiones lógicas: no es una guía de cableado ni de pines.",
+          "bounds": [
+            58,
+            838,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 572.05
+        },
+        {
+          "text": "USER I/O es una interfaz nativa dedicada, no un puerto USB normal.",
+          "bounds": [
+            58,
+            865,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 605.4
+        }
+      ]
+    },
+    {
+      "locale": "fr",
+      "png": "connections-fr.png",
+      "svg": "connections-fr.svg",
+      "width": 1600,
+      "height": 900,
+      "alt": "Schéma des connexions de Controller Lab. Les manettes ou adaptateurs USB utilisent un port USB standard ou un hub MiSTer. Pour l’interface USER I/O partagée, choisissez BlisSTer avec deux joueurs LLAPI natifs, GPA Advanced avec le convertisseur de niveaux LLAPI obligatoire et un joueur natif, ou un adaptateur SNAC compatible. LLAPI et SNAC sont des alternatives. USB reste indépendant pour P1 et P2 ; un P2 natif indisponible peut utiliser USB.",
+      "caption": "Vue logique des connexions : USB utilise les ports USB MiSTer ; LLAPI ou SNAC utilise l’interface USER I/O partagée. Suivez le guide matériel pour l’adaptateur, les câbles et les connexions d’alimentation exacts.",
+      "png_sha256": "74952d7819faa301b26ea6718ef137cbf9ed0f9214fd19caa1843a0f5622dde5",
+      "png_bytes": 260292,
+      "svg_sha256": "a424ce21515fa98b6d3d0bee74a53a40d108593c2e43669702cd22c8c3141bfc",
+      "minimum_font_size": 19,
+      "text_layout": [
+        {
+          "text": "Controller Lab · Vue des connexions",
+          "bounds": [
+            56,
+            29,
+            1488,
+            57
+          ],
+          "font_size": 42,
+          "lines": 1,
+          "max_width": 744.45
+        },
+        {
+          "text": "Suivez le parcours correspondant à votre manette et à votre adaptateur.",
+          "bounds": [
+            58,
+            91,
+            1480,
+            39
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 842.08
+        },
+        {
+          "text": "USB",
+          "bounds": [
+            89,
+            194,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 43.54
+        },
+        {
+          "text": "Manette USB\nou adaptateur USB",
+          "bounds": [
+            239,
+            183,
+            412,
+            58
+          ],
+          "font_size": 21,
+          "lines": 2,
+          "max_width": 197.91
+        },
+        {
+          "text": "MiSTer USB",
+          "bounds": [
+            1264,
+            165,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 139.8
+        },
+        {
+          "text": "Port USB standard ou hub",
+          "bounds": [
+            1262,
+            200,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 256.84
+        },
+        {
+          "text": "USER I/O partagé — choisissez une configuration native",
+          "bounds": [
+            80,
+            309,
+            1043,
+            40
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 693.7
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            382,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 62.41
+        },
+        {
+          "text": "Manette(s)",
+          "bounds": [
+            239,
+            369,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 135.73
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            488,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 62.41
+        },
+        {
+          "text": "Manette",
+          "bounds": [
+            239,
+            475,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 106.35
+        },
+        {
+          "text": "SNAC",
+          "bounds": [
+            89,
+            594,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 58.77
+        },
+        {
+          "text": "Manette",
+          "bounds": [
+            239,
+            581,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 106.35
+        },
+        {
+          "text": "BlisSTer",
+          "bounds": [
+            494,
+            369,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 97.09
+        },
+        {
+          "text": "2 joueurs natifs",
+          "bounds": [
+            492,
+            404,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 152.64
+        },
+        {
+          "text": "GPA Advanced",
+          "bounds": [
+            494,
+            475,
+            214,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 178.59
+        },
+        {
+          "text": "1 joueur natif",
+          "bounds": [
+            492,
+            510,
+            218,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 132.52
+        },
+        {
+          "text": "Convertisseur de niveaux\nLLAPI (obligatoire)",
+          "bounds": [
+            794,
+            475,
+            272,
+            62
+          ],
+          "font_size": 21,
+          "lines": 2,
+          "max_width": 266.02
+        },
+        {
+          "text": "Adaptateur SNAC compatible",
+          "bounds": [
+            494,
+            581,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 363.64
+        },
+        {
+          "text": "Le nombre de joueurs natifs dépend de l’adaptateur",
+          "bounds": [
+            492,
+            616,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 512.09
+        },
+        {
+          "text": "MiSTer USER I/O",
+          "bounds": [
+            1264,
+            459,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 199.95
+        },
+        {
+          "text": "LLAPI ou SNAC",
+          "bounds": [
+            1262,
+            494,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 145.62
+        },
+        {
+          "text": "USB reste indépendant",
+          "bounds": [
+            77,
+            725,
+            642,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 274.6
+        },
+        {
+          "text": "Choisissez USB pour P1, P2 ou les deux.",
+          "bounds": [
+            77,
+            764,
+            642,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 427.15
+        },
+        {
+          "text": "P2 natif dépend du matériel",
+          "bounds": [
+            785,
+            725,
+            738,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 334.12
+        },
+        {
+          "text": "S’il est indisponible, P2 peut utiliser USB (MiSTer).",
+          "bounds": [
+            785,
+            764,
+            738,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 529.27
+        },
+        {
+          "text": "Connexions logiques uniquement ; ce n’est pas un guide de câblage ou de brochage.",
+          "bounds": [
+            58,
+            838,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 752.78
+        },
+        {
+          "text": "USER I/O est une interface native dédiée, pas un port USB standard.",
+          "bounds": [
+            58,
+            865,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 603.81
+        }
+      ]
+    },
+    {
+      "locale": "de",
+      "png": "connections-de.png",
+      "svg": "connections-de.svg",
+      "width": 1600,
+      "height": 900,
+      "alt": "Anschlussübersicht für Controller Lab. USB-Controller oder USB-Adapter verwenden einen normalen MiSTer-USB-Port oder Hub. Für das gemeinsame USER I/O wählst du BlisSTer mit zwei nativen LLAPI-Spielern, GPA Advanced mit dem erforderlichen LLAPI-Pegelwandler und einem nativen Spieler oder einen kompatiblen SNAC-Adapter. LLAPI und SNAC sind Alternativen. USB bleibt für P1 und P2 unabhängig; ein nicht verfügbarer nativer P2 kann stattdessen USB nutzen.",
+      "caption": "Logische Anschlussübersicht: USB verwendet MiSTer USB; LLAPI oder SNAC verwendet das gemeinsame USER I/O. Beachte die Hardware-Anleitung für den genauen Adapter sowie die Kabel- und Stromanschlüsse.",
+      "png_sha256": "120d6c2b6f557746b689b64e7b1eb5bcd56fd2293582ee330e2e7c6c39f0f0fc",
+      "png_bytes": 261810,
+      "svg_sha256": "a31fd55daa4573349e16673a1b8a979a2ef5ca9a4c8a8b02e881b25f882a90a2",
+      "minimum_font_size": 19,
+      "text_layout": [
+        {
+          "text": "Controller Lab · Anschlussübersicht",
+          "bounds": [
+            56,
+            29,
+            1488,
+            57
+          ],
+          "font_size": 42,
+          "lines": 1,
+          "max_width": 740.68
+        },
+        {
+          "text": "Folge dem Anschlussweg für deinen Controller und Adapter.",
+          "bounds": [
+            58,
+            91,
+            1480,
+            39
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 704.42
+        },
+        {
+          "text": "USB",
+          "bounds": [
+            89,
+            194,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 43.54
+        },
+        {
+          "text": "USB-Controller\noder USB-Adapter",
+          "bounds": [
+            239,
+            183,
+            412,
+            58
+          ],
+          "font_size": 21,
+          "lines": 2,
+          "max_width": 186.86
+        },
+        {
+          "text": "MiSTer USB",
+          "bounds": [
+            1264,
+            165,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 139.8
+        },
+        {
+          "text": "Normaler USB-Port oder Hub",
+          "bounds": [
+            1262,
+            200,
+            270,
+            61
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 260.2
+        },
+        {
+          "text": "Gemeinsames USER I/O — eine native Konfiguration wählen",
+          "bounds": [
+            80,
+            309,
+            1043,
+            40
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 747.84
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            382,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 62.41
+        },
+        {
+          "text": "Controller",
+          "bounds": [
+            239,
+            369,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 126.38
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            488,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 62.41
+        },
+        {
+          "text": "Controller",
+          "bounds": [
+            239,
+            475,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 126.38
+        },
+        {
+          "text": "SNAC",
+          "bounds": [
+            89,
+            594,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 58.77
+        },
+        {
+          "text": "Controller",
+          "bounds": [
+            239,
+            581,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 126.38
+        },
+        {
+          "text": "BlisSTer",
+          "bounds": [
+            494,
+            369,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 97.09
+        },
+        {
+          "text": "2 native Spieler",
+          "bounds": [
+            492,
+            404,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 150.86
+        },
+        {
+          "text": "GPA Advanced",
+          "bounds": [
+            494,
+            475,
+            214,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 178.59
+        },
+        {
+          "text": "1 nativer Spieler",
+          "bounds": [
+            492,
+            510,
+            218,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 159.53
+        },
+        {
+          "text": "LLAPI-Pegelwandler\n(erforderlich)",
+          "bounds": [
+            794,
+            475,
+            272,
+            62
+          ],
+          "font_size": 23,
+          "lines": 2,
+          "max_width": 230.16
+        },
+        {
+          "text": "Kompatibler SNAC-Adapter",
+          "bounds": [
+            494,
+            581,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 337.91
+        },
+        {
+          "text": "Native Spielerzahl abhängig vom Adapter",
+          "bounds": [
+            492,
+            616,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 408.61
+        },
+        {
+          "text": "MiSTer USER I/O",
+          "bounds": [
+            1264,
+            459,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 199.95
+        },
+        {
+          "text": "LLAPI oder SNAC",
+          "bounds": [
+            1262,
+            494,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 166.08
+        },
+        {
+          "text": "USB bleibt unabhängig",
+          "bounds": [
+            77,
+            725,
+            642,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 274.56
+        },
+        {
+          "text": "Wähle USB für P1, P2 oder beide.",
+          "bounds": [
+            77,
+            764,
+            642,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 356.0
+        },
+        {
+          "text": "Nativer P2 hängt von der Hardware ab",
+          "bounds": [
+            785,
+            725,
+            738,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 460.73
+        },
+        {
+          "text": "Ist er nicht verfügbar, kann P2 USB (MiSTer) nutzen.",
+          "bounds": [
+            785,
+            764,
+            738,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 553.39
+        },
+        {
+          "text": "Nur logische Verbindungen — keine Verdrahtungs- oder Pinbelegungsanleitung.",
+          "bounds": [
+            58,
+            838,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 718.59
+        },
+        {
+          "text": "USER I/O ist eine eigene native Schnittstelle, kein normaler USB-Port.",
+          "bounds": [
+            58,
+            865,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 613.41
+        }
+      ]
+    },
+    {
+      "locale": "it",
+      "png": "connections-it.png",
+      "svg": "connections-it.svg",
+      "width": 1600,
+      "height": 900,
+      "alt": "Schema dei collegamenti di Controller Lab. I controller o adattatori USB utilizzano una normale porta USB o un hub MiSTer. Per l’interfaccia USER I/O condivisa, scegli BlisSTer con due giocatori LLAPI nativi, GPA Advanced con il convertitore di livello LLAPI obbligatorio e un giocatore nativo oppure un adattatore SNAC compatibile. LLAPI e SNAC sono alternative. USB resta indipendente per P1 e P2; se P2 nativo non è disponibile, può usare USB.",
+      "caption": "Schema logico dei collegamenti: USB usa le porte USB di MiSTer; LLAPI o SNAC usa l’interfaccia USER I/O condivisa. Segui la guida hardware per l’adattatore, i cavi e i collegamenti di alimentazione specifici.",
+      "png_sha256": "3f8e91c8a66824a66490f468f66d76c8e9de10e4a33bf49e1d5db668f4bd9082",
+      "png_bytes": 253527,
+      "svg_sha256": "fa1c63d0f9dfddaaf722b08b713b5db7287854e7510477d70723ee42bf943f93",
+      "minimum_font_size": 19,
+      "text_layout": [
+        {
+          "text": "Controller Lab · Collegamenti",
+          "bounds": [
+            56,
+            29,
+            1488,
+            57
+          ],
+          "font_size": 42,
+          "lines": 1,
+          "max_width": 612.59
+        },
+        {
+          "text": "Segui il percorso adatto al tuo controller e adattatore.",
+          "bounds": [
+            58,
+            91,
+            1480,
+            39
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 628.81
+        },
+        {
+          "text": "USB",
+          "bounds": [
+            89,
+            194,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 43.54
+        },
+        {
+          "text": "Controller USB\no adattatore USB",
+          "bounds": [
+            239,
+            183,
+            412,
+            58
+          ],
+          "font_size": 21,
+          "lines": 2,
+          "max_width": 178.71
+        },
+        {
+          "text": "MiSTer USB",
+          "bounds": [
+            1264,
+            165,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 139.8
+        },
+        {
+          "text": "Porta USB normale o hub",
+          "bounds": [
+            1262,
+            200,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 250.41
+        },
+        {
+          "text": "USER I/O condiviso — scegli una configurazione nativa",
+          "bounds": [
+            80,
+            309,
+            1043,
+            40
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 676.73
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            382,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 62.41
+        },
+        {
+          "text": "Controller",
+          "bounds": [
+            239,
+            369,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 126.38
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            488,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 62.41
+        },
+        {
+          "text": "Controller",
+          "bounds": [
+            239,
+            475,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 126.38
+        },
+        {
+          "text": "SNAC",
+          "bounds": [
+            89,
+            594,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 58.77
+        },
+        {
+          "text": "Controller",
+          "bounds": [
+            239,
+            581,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 126.38
+        },
+        {
+          "text": "BlisSTer",
+          "bounds": [
+            494,
+            369,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 97.09
+        },
+        {
+          "text": "2 giocatori nativi",
+          "bounds": [
+            492,
+            404,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 164.06
+        },
+        {
+          "text": "GPA Advanced",
+          "bounds": [
+            494,
+            475,
+            214,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 178.59
+        },
+        {
+          "text": "1 giocatore nativo",
+          "bounds": [
+            492,
+            510,
+            218,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 177.34
+        },
+        {
+          "text": "Convertitore di livello\nLLAPI (necessario)",
+          "bounds": [
+            794,
+            475,
+            272,
+            62
+          ],
+          "font_size": 23,
+          "lines": 2,
+          "max_width": 248.42
+        },
+        {
+          "text": "Adattatore SNAC compatibile",
+          "bounds": [
+            494,
+            581,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 364.84
+        },
+        {
+          "text": "Il numero di giocatori nativi dipende dall’adattatore",
+          "bounds": [
+            492,
+            616,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 506.13
+        },
+        {
+          "text": "MiSTer USER I/O",
+          "bounds": [
+            1264,
+            459,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 199.95
+        },
+        {
+          "text": "LLAPI o SNAC",
+          "bounds": [
+            1262,
+            494,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 132.65
+        },
+        {
+          "text": "USB resta indipendente",
+          "bounds": [
+            77,
+            725,
+            642,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 281.92
+        },
+        {
+          "text": "Scegli USB per P1, P2 o entrambi.",
+          "bounds": [
+            77,
+            764,
+            642,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 358.93
+        },
+        {
+          "text": "P2 nativo dipende dall’hardware",
+          "bounds": [
+            785,
+            725,
+            738,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 386.14
+        },
+        {
+          "text": "Se non è disponibile, P2 può usare USB (MiSTer).",
+          "bounds": [
+            785,
+            764,
+            738,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 520.09
+        },
+        {
+          "text": "Solo collegamenti logici: non è una guida al cablaggio o alla piedinatura.",
+          "bounds": [
+            58,
+            838,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 643.71
+        },
+        {
+          "text": "USER I/O è un’interfaccia nativa dedicata, non una normale porta USB.",
+          "bounds": [
+            58,
+            865,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 625.0
+        }
+      ]
+    },
+    {
+      "locale": "ja",
+      "png": "connections-ja.png",
+      "svg": "connections-ja.svg",
+      "width": 1600,
+      "height": 900,
+      "alt": "Controller Labの接続概要。USBコントローラーやUSBアダプターはMiSTerの通常のUSBポートまたはハブに接続します。共有USER I/Oでは、2人分のネイティブLLAPI入力に対応するBlisSTer、必須のLLAPIレベルシフターを使う1人用GPA Advanced、または対応するSNACアダプターのいずれかを選びます。LLAPIとSNACは同時に使えません。USBはP1とP2で独立して選択でき、ネイティブP2が利用できなくてもP2にUSBを使用できます。",
+      "caption": "論理的な接続概要：USBはMiSTerのUSB端子を、LLAPIまたはSNACは共有USER I/Oを使用します。具体的なアダプター、ケーブル、電源の接続についてはハードウェアのガイドを確認してください。",
+      "png_sha256": "a54401d4814bcaec4feb502a15018be481e6f31f3dcd997ef43e2b977917d100",
+      "png_bytes": 324766,
+      "svg_sha256": "4f45f608dcbc9eec6d81d3e594ee587be814c669ec0741771ee0134dc02a1ecf",
+      "minimum_font_size": 19,
+      "text_layout": [
+        {
+          "text": "Controller Lab · 接続の全体像",
+          "bounds": [
+            56,
+            29,
+            1488,
+            57
+          ],
+          "font_size": 42,
+          "lines": 1,
+          "max_width": 593.3
+        },
+        {
+          "text": "コントローラーとアダプターに合った接続経路を選びます。",
+          "bounds": [
+            58,
+            91,
+            1480,
+            39
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 672.5
+        },
+        {
+          "text": "USB",
+          "bounds": [
+            89,
+            194,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 44.9
+        },
+        {
+          "text": "USBコントローラー\nまたはUSBアダプター",
+          "bounds": [
+            239,
+            183,
+            412,
+            58
+          ],
+          "font_size": 21,
+          "lines": 2,
+          "max_width": 210.87
+        },
+        {
+          "text": "MiSTer USB",
+          "bounds": [
+            1264,
+            165,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 139.62
+        },
+        {
+          "text": "通常のUSBポート／ハブ",
+          "bounds": [
+            1262,
+            200,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 230.22
+        },
+        {
+          "text": "共有USER I/O — ネイティブ接続は以下のいずれか1つ",
+          "bounds": [
+            80,
+            309,
+            1043,
+            40
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 605.77
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            382,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 61.36
+        },
+        {
+          "text": "コントローラー",
+          "bounds": [
+            239,
+            369,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 175.0
+        },
+        {
+          "text": "LLAPI",
+          "bounds": [
+            89,
+            488,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 61.36
+        },
+        {
+          "text": "コントローラー",
+          "bounds": [
+            239,
+            475,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 175.0
+        },
+        {
+          "text": "SNAC",
+          "bounds": [
+            89,
+            594,
+            96,
+            34
+          ],
+          "font_size": 22,
+          "lines": 1,
+          "max_width": 58.47
+        },
+        {
+          "text": "コントローラー",
+          "bounds": [
+            239,
+            581,
+            177,
+            62
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 175.0
+        },
+        {
+          "text": "BlisSTer",
+          "bounds": [
+            494,
+            369,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 98.87
+        },
+        {
+          "text": "ネイティブ入力：2人",
+          "bounds": [
+            492,
+            404,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 198.98
+        },
+        {
+          "text": "GPA Advanced",
+          "bounds": [
+            494,
+            475,
+            214,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 174.68
+        },
+        {
+          "text": "ネイティブ入力：1人",
+          "bounds": [
+            492,
+            510,
+            218,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 198.98
+        },
+        {
+          "text": "LLAPIレベルシフター\n（必須）",
+          "bounds": [
+            794,
+            475,
+            272,
+            62
+          ],
+          "font_size": 23,
+          "lines": 2,
+          "max_width": 225.16
+        },
+        {
+          "text": "対応するSNACアダプター",
+          "bounds": [
+            494,
+            581,
+            572,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 291.45
+        },
+        {
+          "text": "ネイティブ入力の人数はアダプターによって異なります",
+          "bounds": [
+            492,
+            616,
+            576,
+            29
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 521.64
+        },
+        {
+          "text": "MiSTer USER I/O",
+          "bounds": [
+            1264,
+            459,
+            266,
+            34
+          ],
+          "font_size": 25,
+          "lines": 1,
+          "max_width": 197.57
+        },
+        {
+          "text": "LLAPI または SNAC",
+          "bounds": [
+            1262,
+            494,
+            270,
+            61
+          ],
+          "font_size": 21,
+          "lines": 1,
+          "max_width": 181.12
+        },
+        {
+          "text": "USBは独立して選択可能",
+          "bounds": [
+            77,
+            725,
+            642,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 264.27
+        },
+        {
+          "text": "P1、P2、または両方にUSBを選択できます。",
+          "bounds": [
+            77,
+            764,
+            642,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 465.52
+        },
+        {
+          "text": "ネイティブP2の有無はハードウェア次第",
+          "bounds": [
+            785,
+            725,
+            738,
+            32
+          ],
+          "font_size": 24,
+          "lines": 1,
+          "max_width": 436.25
+        },
+        {
+          "text": "利用できない場合も、P2はUSB (MiSTer)を選択できます。",
+          "bounds": [
+            785,
+            764,
+            738,
+            37
+          ],
+          "font_size": 23,
+          "lines": 1,
+          "max_width": 599.14
+        },
+        {
+          "text": "論理的な接続の概要です。配線図やピン配置図ではありません。",
+          "bounds": [
+            58,
+            838,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 548.53
+        },
+        {
+          "text": "USER I/Oは専用のネイティブ入力端子で、通常のUSBポートではありません。",
+          "bounds": [
+            58,
+            865,
+            1480,
+            25
+          ],
+          "font_size": 19,
+          "lines": 1,
+          "max_width": 664.66
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" role="img" aria-labelledby="title desc" xml:lang="de">
+<title id="title">Controller Lab · Anschlussübersicht</title>
+<desc id="desc">Anschlussübersicht für Controller Lab. USB-Controller oder USB-Adapter verwenden einen normalen MiSTer-USB-Port oder Hub. Für das gemeinsame USER I/O wählst du BlisSTer mit zwei nativen LLAPI-Spielern, GPA Advanced mit dem erforderlichen LLAPI-Pegelwandler und einem nativen Spieler oder einen kompatiblen SNAC-Adapter. LLAPI und SNAC sind Alternativen. USB bleibt für P1 und P2 unabhängig; ein nicht verfügbarer nativer P2 kann stattdessen USB nutzen.</desc>
+<rect width="1600" height="900" fill="#FFFFFF"/>
+<text x="56.00" y="73.25" font-family="Noto Sans, sans-serif" font-size="42" font-weight="700" fill="#20242E">Controller Lab · Anschlussübersicht</text>
+<text x="58.00" y="119.88" font-family="Noto Sans, sans-serif" font-size="25" font-weight="400" fill="#515967">Folge dem Anschlussweg für deinen Controller und Adapter.</text>
+<rect x="56" y="158" width="1090" height="108" rx="15" fill="#EDF6FC" stroke="none" stroke-width="2"/>
+<rect x="81" y="193" width="112" height="37" rx="18" fill="#FFFFFF" stroke="#155F8B" stroke-width="2"/>
+<text x="115.23" y="219.25" font-family="Noto Sans, sans-serif" font-size="22" font-weight="700" fill="#155F8B">USB</text>
+<rect x="225" y="176" width="440" height="72" rx="10" fill="#FFFFFF" stroke="#155F8B" stroke-width="2"/>
+<text x="367.76" y="205.70" font-family="Noto Sans, sans-serif" font-size="21" font-weight="700" fill="#20242E">USB-Controller</text>
+<text x="351.57" y="234.05" font-family="Noto Sans, sans-serif" font-size="21" font-weight="700" fill="#20242E">oder USB-Adapter</text>
+<polyline points="665,212 1250,212" fill="none" stroke="#155F8B" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1250.00,212.00 1239.00,206.50 1239.00,217.50" fill="#155F8B"/>
+<rect x="1250" y="158" width="294" height="108" rx="10" fill="#EDF6FC" stroke="#155F8B" stroke-width="2"/>
+<text x="1327.10" y="191.38" font-family="Noto Sans, sans-serif" font-size="25" font-weight="700" fill="#20242E">MiSTer USB</text>
+<text x="1266.90" y="237.62" font-family="Noto Sans, sans-serif" font-size="19" font-weight="400" fill="#515967">Normaler USB-Port oder Hub</text>
+<rect x="56" y="296" width="1090" height="382" rx="15" fill="#F8F9FB" stroke="#CDD2D9" stroke-width="2"/>
+<text x="80.00" y="338.38" font-family="Noto Sans, sans-serif" font-size="25" font-weight="700" fill="#20242E">Gemeinsames USER I/O — eine native Konfiguration wählen</text>
+<rect x="81" y="381" width="112" height="37" rx="18" fill="#FFF3F8" stroke="#A41D59" stroke-width="2"/>
+<text x="105.80" y="407.25" font-family="Noto Sans, sans-serif" font-size="22" font-weight="700" fill="#A41D59">LLAPI</text>
+<rect x="225" y="362" width="205" height="76" rx="10" fill="#FFFFFF" stroke="#CDD2D9" stroke-width="2"/>
+<text x="264.31" y="409.38" font-family="Noto Sans, sans-serif" font-size="25" font-weight="700" fill="#20242E">Controller</text>
+<polyline points="430,400 480,400" fill="none" stroke="#5A6574" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="480.00,400.00 469.00,394.50 469.00,405.50" fill="#5A6574"/>
+<rect x="81" y="487" width="112" height="37" rx="18" fill="#FFF3F8" stroke="#A41D59" stroke-width="2"/>
+<text x="105.80" y="513.25" font-family="Noto Sans, sans-serif" font-size="22" font-weight="700" fill="#A41D59">LLAPI</text>
+<rect x="225" y="468" width="205" height="76" rx="10" fill="#FFFFFF" stroke="#CDD2D9" stroke-width="2"/>
+<text x="264.31" y="515.38" font-family="Noto Sans, sans-serif" font-size="25" font-weight="700" fill="#20242E">Controller</text>
+<polyline points="430,506 480,506" fill="none" stroke="#5A6574" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="480.00,506.00 469.00,500.50 469.00,511.50" fill="#5A6574"/>
+<rect x="81" y="593" width="112" height="37" rx="18" fill="#FFF6E7" stroke="#815311" stroke-width="2"/>
+<text x="107.62" y="619.25" font-family="Noto Sans, sans-serif" font-size="22" font-weight="700" fill="#815311">SNAC</text>
+<rect x="225" y="574" width="205" height="76" rx="10" fill="#FFFFFF" stroke="#CDD2D9" stroke-width="2"/>
+<text x="264.31" y="621.38" font-family="Noto Sans, sans-serif" font-size="25" font-weight="700" fill="#20242E">Controller</text>
+<polyline points="430,612 480,612" fill="none" stroke="#5A6574" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="480.00,612.00 469.00,606.50 469.00,617.50" fill="#5A6574"/>
+<rect x="480" y="362" width="600" height="76" rx="10" fill="#FFFFFF" stroke="#A41D59" stroke-width="2"/>
+<text x="731.45" y="395.38" font-family="Noto Sans, sans-serif" font-size="25" font-weight="700" fill="#20242E">BlisSTer</text>
+<text x="704.57" y="426.38" font-family="Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#515967">2 native Spieler</text>
+<rect x="480" y="468" width="242" height="76" rx="10" fill="#FFFFFF" stroke="#A41D59" stroke-width="2"/>
+<text x="511.71" y="501.38" font-family="Noto Sans, sans-serif" font-size="25" font-weight="700" fill="#20242E">GPA Advanced</text>
+<text x="521.23" y="532.38" font-family="Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#515967">1 nativer Spieler</text>
+<polyline points="722,506 780,506" fill="none" stroke="#5A6574" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="780.00,506.00 769.00,500.50 769.00,511.50" fill="#5A6574"/>
+<rect x="780" y="468" width="300" height="76" rx="10" fill="#FFFFFF" stroke="#A41D59" stroke-width="2"/>
+<text x="814.92" y="499.10" font-family="Noto Sans, sans-serif" font-size="23" font-weight="700" fill="#20242E">LLAPI-Pegelwandler</text>
+<text x="853.84" y="530.15" font-family="Noto Sans, sans-serif" font-size="23" font-weight="700" fill="#20242E">(erforderlich)</text>
+<rect x="480" y="574" width="600" height="76" rx="10" fill="#FFFFFF" stroke="#815311" stroke-width="2"/>
+<text x="611.04" y="607.38" font-family="Noto Sans, sans-serif" font-size="25" font-weight="700" fill="#20242E">Kompatibler SNAC-Adapter</text>
+<text x="575.70" y="638.38" font-family="Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#515967">Native Spielerzahl abhängig vom Adapter</text>
+<polyline points="1080,400 1192,400" fill="none" stroke="#5A6574" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1080,506 1192,506" fill="none" stroke="#5A6574" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1080,612 1192,612" fill="none" stroke="#5A6574" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1192,400 1192,612" fill="none" stroke="#5A6574" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1192,506 1250,506" fill="none" stroke="#5A6574" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1250.00,506.00 1239.00,500.50 1239.00,511.50" fill="#5A6574"/>
+<rect x="1250" y="452" width="294" height="108" rx="10" fill="#FFF3F8" stroke="#A41D59" stroke-width="2"/>
+<text x="1297.02" y="485.38" font-family="Noto Sans, sans-serif" font-size="25" font-weight="700" fill="#20242E">MiSTer USER I/O</text>
+<text x="1313.96" y="532.38" font-family="Noto Sans, sans-serif" font-size="21" font-weight="400" fill="#515967">LLAPI oder SNAC</text>
+<rect x="56" y="714" width="684" height="104" rx="12" fill="#EDF6FC" stroke="none" stroke-width="2"/>
+<text x="77.00" y="750.00" font-family="Noto Sans, sans-serif" font-size="24" font-weight="700" fill="#155F8B">USB bleibt unabhängig</text>
+<text x="77.00" y="791.12" font-family="Noto Sans, sans-serif" font-size="23" font-weight="400" fill="#20242E">Wähle USB für P1, P2 oder beide.</text>
+<rect x="764" y="714" width="780" height="104" rx="12" fill="#FFF3F8" stroke="none" stroke-width="2"/>
+<text x="785.00" y="750.00" font-family="Noto Sans, sans-serif" font-size="24" font-weight="700" fill="#A41D59">Nativer P2 hängt von der Hardware ab</text>
+<text x="785.00" y="791.12" font-family="Noto Sans, sans-serif" font-size="23" font-weight="400" fill="#20242E">Ist er nicht verfügbar, kann P2 USB (MiSTer) nutzen.</text>
+<text x="58.00" y="857.62" font-family="Noto Sans, sans-serif" font-size="19" font-weight="400" fill="#515967">Nur logische Verbindungen — keine Verdrahtungs- oder Pinbelegungsanleitung.</text>
+<text x="58.00" y="884.62" font-family="Noto Sans, sans-serif" font-size="19" font-weight="400" fill="#515967">USER I/O ist eine eigene native Schnittstelle, kein normaler USB-Port.</text>
+</svg>

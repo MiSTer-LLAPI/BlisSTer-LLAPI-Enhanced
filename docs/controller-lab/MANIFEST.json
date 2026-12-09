@@ -1,0 +1,209 @@
+{
+  "format": "controller-lab-documentation-export-v1",
+  "source_revision": "28bf50853a9aae0611c938edeebf9d6e17409bf6",
+  "public_installation_package": "1.1.2",
+  "languages": [
+    "en",
+    "pt",
+    "es",
+    "fr",
+    "de",
+    "it",
+    "ja"
+  ],
+  "locale_fields": 73,
+  "files": {
+    ".gitignore": {
+      "bytes": 72,
+      "sha256": "4d41abd2abb2d2fdae42a0ddb90c14ab84251d78b2c1391a447f79bb91f9e6d0"
+    },
+    "README.md": {
+      "bytes": 8655,
+      "sha256": "00f3f97fbccf83cbc58cc8248bd3a48d23408c6146f2107f12f67fee938b19cb"
+    },
+    "Tutorial-de.md": {
+      "bytes": 27019,
+      "sha256": "0325e5eb5234b8b0f0cd2a9e33686bbba4eb012fa3670d0086d4525e70915dcb"
+    },
+    "Tutorial-en.md": {
+      "bytes": 23425,
+      "sha256": "6888e5b59502ca4aa8c3b7f2b7a4f0996451b9c7376f6e9e24888a7a76faaa5b"
+    },
+    "Tutorial-es.md": {
+      "bytes": 26633,
+      "sha256": "eaff1282430ea2a1a61029564f66da59a9919b3ca7ae327bdadb100426290c9a"
+    },
+    "Tutorial-fr.md": {
+      "bytes": 27378,
+      "sha256": "60146c2c8792a0b5e591c84f8f4e8f48b0088eba68780801fe2a9bb37fb3037a"
+    },
+    "Tutorial-it.md": {
+      "bytes": 26284,
+      "sha256": "3db6899dc939e5b879bba39841e44661ca2859a4e2e8a3d6245764c78c5a28cb"
+    },
+    "Tutorial-ja.md": {
+      "bytes": 31614,
+      "sha256": "d057f3827e603fb9d079c1aabc2efd9419d50a5b5a9bbe1a98556d5ba72f9379"
+    },
+    "Tutorial-pt.md": {
+      "bytes": 26033,
+      "sha256": "228ef77d32b4dc1ea88e9a48b10d40249cd86d6daa58298cc5a4fa8c122072ff"
+    },
+    "assets.json": {
+      "bytes": 4366,
+      "sha256": "e4ab16ae45c16fd137073677d35f8a58fb47ca8a22d370d32808c53be8e17e81"
+    },
+    "assets/connections-de.png": {
+      "bytes": 261810,
+      "sha256": "120d6c2b6f557746b689b64e7b1eb5bcd56fd2293582ee330e2e7c6c39f0f0fc"
+    },
+    "assets/connections-de.svg": {
+      "bytes": 8744,
+      "sha256": "a31fd55daa4573349e16673a1b8a979a2ef5ca9a4c8a8b02e881b25f882a90a2"
+    },
+    "assets/connections-en.png": {
+      "bytes": 240538,
+      "sha256": "04aec8b5c0d15d6ec8d7bfe1525bf884937a0fdea3d3416da284b9856e277cae"
+    },
+    "assets/connections-en.svg": {
+      "bytes": 8625,
+      "sha256": "8130b238a2de2bfeeee2813cd83aaef82542ce9aee03fa3e6e569ae42c449742"
+    },
+    "assets/connections-es.png": {
+      "bytes": 250930,
+      "sha256": "e48ff520021ffc5c227c74dd791afcc94f988576909a5270838ef80f2a4ef809"
+    },
+    "assets/connections-es.svg": {
+      "bytes": 8667,
+      "sha256": "7f630e03bc0c9fc5c70ea6e56f96b16e2ce2fe3a05073fa12f747fbc153cdcb9"
+    },
+    "assets/connections-fr.png": {
+      "bytes": 260292,
+      "sha256": "74952d7819faa301b26ea6718ef137cbf9ed0f9214fd19caa1843a0f5622dde5"
+    },
+    "assets/connections-fr.svg": {
+      "bytes": 8764,
+      "sha256": "a424ce21515fa98b6d3d0bee74a53a40d108593c2e43669702cd22c8c3141bfc"
+    },
+    "assets/connections-it.png": {
+      "bytes": 253527,
+      "sha256": "3f8e91c8a66824a66490f468f66d76c8e9de10e4a33bf49e1d5db668f4bd9082"
+    },
+    "assets/connections-it.svg": {
+      "bytes": 8732,
+      "sha256": "fa1c63d0f9dfddaaf722b08b713b5db7287854e7510477d70723ee42bf943f93"
+    },
+    "assets/connections-ja.png": {
+      "bytes": 324766,
+      "sha256": "a54401d4814bcaec4feb502a15018be481e6f31f3dcd997ef43e2b977917d100"
+    },
+    "assets/connections-ja.svg": {
+      "bytes": 9292,
+      "sha256": "4f45f608dcbc9eec6d81d3e594ee587be814c669ec0741771ee0134dc02a1ecf"
+    },
+    "assets/connections-manifest.json": {
+      "bytes": 58721,
+      "sha256": "5d81efa40c4efe60f57dd468bf06a8d7c540499d050a49d429c26e496605b633"
+    },
+    "assets/connections-pt.png": {
+      "bytes": 254964,
+      "sha256": "14a45316553c77931e9fb1874f5fc84dcbcc02e283d2fbf3836a4101ea7f5213"
+    },
+    "assets/connections-pt.svg": {
+      "bytes": 8691,
+      "sha256": "bd08fa9bd4dc34f0e8374c5e05422c19ba862a335c7e85d4e533e6841ef93b73"
+    },
+    "assets/dashboard.png": {
+      "bytes": 16730,
+      "sha256": "57caead1c8c17f95fd7dfa02a332a0dc0d989c0cbee50570e3f991e87e04d00e"
+    },
+    "assets/menu.png": {
+      "bytes": 39552,
+      "sha256": "c67f1966dec11005e8570bd822b873b963aa57885bf3f43b17771c79d1bada7d"
+    },
+    "assets/n64.png": {
+      "bytes": 6155,
+      "sha256": "c5c4fd6dc8bbdd6dcebba86e3aafa0a8a107de4713b99a71c6c60181c04111dd"
+    },
+    "assets/unplug.png": {
+      "bytes": 17548,
+      "sha256": "b8a675c99f4b5c69fa03f1e2a7f581b894503d0a8194408fe97a08ddcdfb699c"
+    },
+    "build.py": {
+      "bytes": 7305,
+      "sha256": "123f32a23573e0ad98b3ef1aa717bf069db3206875d1f0cca2ea661cbaf33611"
+    },
+    "de.json": {
+      "bytes": 27785,
+      "sha256": "f43b05498689c28e9bf95774b01dd697dc68bf51f99f65aee22d77bc96c16444"
+    },
+    "en.json": {
+      "bytes": 24180,
+      "sha256": "c3931eff5d607c3403846242a9356007a66ad49d00c9df68ae2fca0ddbbf6ab2"
+    },
+    "es.json": {
+      "bytes": 27400,
+      "sha256": "c2aa8270ce50c8d23a45e4fcaa99acdfdc8fce1e8ce7d00822d8cb2078ebeec8"
+    },
+    "export_github.py": {
+      "bytes": 23116,
+      "sha256": "db4c3f93614f7d8e07786783422553adc77657d88c66524208494810dee62558"
+    },
+    "fr.json": {
+      "bytes": 28138,
+      "sha256": "88661c2aa7df340c1fcbf4b82f0088d56c59eedf3e418fc6d7298b1eccb51baa"
+    },
+    "generate_connections.py": {
+      "bytes": 25550,
+      "sha256": "e118c4c7571e41f5ba45353ee0b0cab962c8cba09739e03e41aea8e44a606712"
+    },
+    "guide.css": {
+      "bytes": 9045,
+      "sha256": "6f4713c4438ff4ec52f8594908f192d02d4ab9582b080668a944e0a908d0a9c6"
+    },
+    "guide.js": {
+      "bytes": 2927,
+      "sha256": "8b73065cdd6618ca3255efb44b0fb6cc3fe33e1f93e19e790e5fd893b6b4e4f0"
+    },
+    "it.json": {
+      "bytes": 27050,
+      "sha256": "af05a32a86f226c99a3ea32fa3f0273d409b18a8cc133e44e3b93db46f90db6d"
+    },
+    "ja.json": {
+      "bytes": 32324,
+      "sha256": "03e80c897d23bcc29969e7eba938b9b17cf2ee093c4465c732ece521ba1d9a9c"
+    },
+    "manuals.json": {
+      "bytes": 308,
+      "sha256": "4d81403a8144f497834d52aebca0bbde7bcc65c8509ea0a80362e5d8c0cd3555"
+    },
+    "manuals/Controller-Lab-Manual-ja.md": {
+      "bytes": 26782,
+      "sha256": "86e23878c0f9e492017320d0845d4fcd7775471abd4af62d920fde0698661c04"
+    },
+    "manuals/Controller-Lab-Manual-ja.pdf": {
+      "bytes": 1634960,
+      "sha256": "f33f0a583b5412fac55d2224cf1c0577427a967ffcc3e4bc8368bf3ebf1780f1"
+    },
+    "manuals/Controller-Lab-Quick-Start-ja.md": {
+      "bytes": 5469,
+      "sha256": "c8897e4f81d50bd3fec534eefe144bb59048e2f8df4ebf26a850d32695a2035c"
+    },
+    "manuals/Controller-Lab-Quick-Start-ja.pdf": {
+      "bytes": 1217058,
+      "sha256": "f34abc2367c1d9a60ed11fd569d4f397e6d3c83723b6c8dd9686075496eabf83"
+    },
+    "manuals/build_japanese_manuals.py": {
+      "bytes": 23008,
+      "sha256": "c7ff80452a7b950118087c9a387d2aa79bc4940b6165a3f595ee6b4b188a6244"
+    },
+    "media.json": {
+      "bytes": 1232,
+      "sha256": "e6c5b2a1efc2e1560aeb99b3a5606d58e56d57c999239d87ba2d438b92edd1d9"
+    },
+    "pt.json": {
+      "bytes": 26789,
+      "sha256": "2d90717f8db9624cc2028a7f8624afb9cf3e5dec6c8c97812bb12ba2f5564fbe"
+    }
+  }
+}
