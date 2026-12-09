@@ -32,7 +32,8 @@ cards and diagnostic readings retain their existing positions below it.
 
 Source, simulations, visual previews, the complete cable/profile coverage matrix
 and the reproducible Quartus build are in `Utilities/LLAPI-Tool/`. The utility's
-distribution target is `_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_20261208.rbf`.
+distribution target is `_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_YYYYMMDD.rbf`.
+`YYYYMMDD` is the date of the qualified distribution package.
 Only the latest Controller Lab binary is distributed in the active catalogue. The released 1.2
 and Legacy drivers remain unchanged. The integrated BlisSTer firmware helper
 uses the official Main and defaults to package checks only. Hardware validation
