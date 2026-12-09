@@ -19,12 +19,15 @@ Na instalação manual, coloca o conteúdo do pacote na raiz do cartão da MiSTe
 As fontes, licenças e resultados da compilação acompanham o pacote. O estado
 experimental e os testes físicos pendentes estão registados por build.
 
-![Ecrã simulado do Controller Lab 1.1.1 com as ilustrações por perfil](docs/controller-lab-1.1.1-simulation.png)
+![Ecrã simulado do Controller Lab com os desenhos nativos arredondados](docs/controller-lab-rounded-simulation.png)
 
-Esta imagem é uma captura da simulação real do renderer com o atlas e dados
-de exemplo. Não é uma fotografia de hardware nem uma medição de latência.
-A compilação FPGA e os ensaios físicos têm evidências separadas. As alterações
-estão descritas nas [notas da revisão 1.1.1](docs/REVISION-1.1.1.md).
+Esta imagem é uma captura da simulação real do renderer com o atlas revisto e
+dados de teste. Os desenhos arredondados passaram a validação local e aguardam
+uma nova compilação FPGA. A base `43baf2c` já qualificou com margem de setup de
++0,202 ns; esse resultado pertence aos desenhos anteriores. A
+[revisão dos desenhos](docs/CONTROLLER_ART_ROUNDED.md) distingue as capturas, os
+testes e a compilação. As restantes alterações estão nas
+[notas da revisão 1.1.1](docs/REVISION-1.1.1.md).
 
 O cabeçalho apresenta **Controller Lab** uma única vez, num título grande e
 inclinado de inspiração demoscene, com acabamento cromado estático em ciano e
@@ -41,6 +44,14 @@ um guia manual escolhe a ilustração correspondente. Um mapa desconhecido ou
 ambíguo conserva a imagem do perfil e mostra as entradas na grelha RAW.
 A [galeria do atlas](docs/controller-art-gallery.png) reúne as 83 ilustrações;
 existe ainda uma entrada RAW sem imagem de modelo.
+
+A revisão visual mais recente usa carcaças arredondadas, superfícies simples e
+contornos discretos. O quadro principal reúne SNES, Mega Drive de seis botões,
+PSX/DualShock, Saturn, Nintendo 64 e GameCube. Mantém os **84 slots, 83
+ilustrações, 160 × 64 píxeis e cinco bits por píxel**. As máscaras das zonas
+ativas, a ordem e associação dos controlos, os descritores dos eixos e o RGB dos
+controlos em repouso são exatamente iguais aos da base `43baf2c`. Vê o
+[quadro e as capturas da simulação](docs/CONTROLLER_ART_ROUNDED.md).
 
 Só os botões com associações documentadas acendem nos controlos correspondentes.
 Os 32 indicadores RAW continuam sempre disponíveis, incluindo entradas sem nome
@@ -245,6 +256,16 @@ com a interface oficial MiSTer. O pacote só aceita um RBF após compilação e
 aprovação de setup, hold, recovery, removal e minimum pulse width em todos os
 corners exigidos. Cada pacote conserva o SHA da fonte e as evidências originais.
 
+A base
+[`43baf2cf76aec7044f2bab724d018a70b2ee937f`](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/commit/43baf2cf76aec7044f2bab724d018a70b2ee937f)
+passou a qualificação FPGA no [run 48241414154](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48241414154),
+com todas as categorias de timing aprovadas e margem mínima de setup de
+**+0,202 ns**. A revisão arredondada passou os testes locais de geração, seleção,
+paleta, eixos, desenhos SNAC, renderer, vídeo completo, adaptadores e preparação
+real do projeto, detalhados na [revisão visual](docs/CONTROLLER_ART_ROUNDED.md#validation).
+A nova compilação FPGA e a qualificação da distribuição continuam pendentes
+para estes desenhos.
+
 **Os ensaios físicos continuam pendentes**, incluindo a gravação de firmware.
 As ferramentas de pressão adicional, cartões de memória, EEPROM e configuração
 USB do DeviceBuddy não fazem parte deste core. A leitura SNAC limita-se à
@@ -269,9 +290,9 @@ todos os endereços e valores entre MIF e MEM; rejeita lacunas, sobreposições,
 larguras erradas e dados incompletos, mesmo com hashes atualizados. Ambos os
 ficheiros seguem no arquivo das fontes. Os metadados continuam a usar palavras
 hexadecimais de 16 bits: o esquema 2 ocupa bits anteriormente reservados para
-as cores dos botões em repouso. As 83 ilustrações têm agora corpos preenchidos,
-sombra e contornos mais claros, mantendo as posições e os mapeamentos dos
-controlos que respondem à entrada.
+as cores dos botões em repouso. As 83 ilustrações conservam essa capacidade;
+as curvas das carcaças e os contornos discretos ficam gravados na ROM, mantendo
+as posições, os mapeamentos e as cores dos controlos que respondem à entrada.
 
 Consulta também o [manual técnico](README.md), as [imagens do OSD](docs/OSD_PREVIEWS.md)
 e os [créditos e licenças](NOTICE.md).

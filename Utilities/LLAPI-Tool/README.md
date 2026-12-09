@@ -15,11 +15,13 @@ This describes the test interface and documented mappings. It does not certify
 that every physical cable, firmware, accessory or third-party controller has
 passed a hardware test. See the [coverage matrix](docs/CABLE_PROFILE_COVERAGE.md).
 
-![Actual simulated Controller Lab 1.1.1 dashboard](docs/controller-lab-1.1.1-simulation.png)
+![Actual simulated Controller Lab dashboard with rounded native artwork](docs/controller-lab-rounded-simulation.png)
 
-*This is the actual RTL testbench raster with the profile atlas and synthetic
-controller data. It is not a hardware photograph or a latency measurement.
-FPGA compilation and physical hardware checks have separate evidence.*
+*This is the actual RTL testbench raster with the revised native atlas and
+synthetic controller data. The rounded artwork is locally validated and awaits
+a new FPGA build. The `43baf2c` baseline already qualified with +0.202 ns setup
+margin; that result belongs to the earlier artwork. See the
+[rounded-artwork review](docs/CONTROLLER_ART_ROUNDED.md) for evidence and scope.*
 
 [Guia rápido em português](README.pt.md) · [Revision 1.1.1 changes](docs/REVISION-1.1.1.md) · [Cobertura de cabos e perfis](docs/CABLE_PROFILE_COVERAGE.md)
 
@@ -39,10 +41,14 @@ generic pad. USB always uses the same generic MiSTer logical-input drawing.
 The [artwork gallery](docs/controller-art-gallery.png) shows all 83 illustrations;
 the atlas also includes one empty RAW entry.
 
-Every illustrated family now has a filled shell, static light/shadow and clearer
-control rims. Resting button colors distinguish the major controller families;
-pressed controls keep the diagnostic cyan highlight. The original live-zone
-positions and input bindings are preserved. See the [artwork implementation](docs/CONTROLLER_ART_VISUAL_DEVELOPMENT.md).
+The latest artwork pass uses rounded casings, simpler surfaces and discreet
+contours. Its six principal review models are SNES, Mega Drive 6-button,
+PSX/DualShock, Saturn, Nintendo 64 and GameCube. The atlas retains all 83
+illustrations plus the empty RAW slot, each at 160 × 64 and five bits per texel.
+Every live-zone mask, ordered control binding, axis descriptor and resting
+control RGB value is exactly preserved against `43baf2c`; pressed controls keep
+the diagnostic cyan highlight. See the [visual review and captures](docs/CONTROLLER_ART_ROUNDED.md)
+and the [artwork implementation](docs/CONTROLLER_ART_VISUAL_DEVELOPMENT.md).
 
 Mapped inputs illuminate their corresponding controls only where their assignments
 are documented. All 32 raw input indicators remain visible, including inputs with
@@ -336,6 +342,16 @@ automatically. Use a keyboard or independently connected USB pad.
 Physical flashing and cable/controller compatibility remain unvalidated.
 
 ## Build and verification
+
+The source baseline
+[`43baf2cf76aec7044f2bab724d018a70b2ee937f`](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/commit/43baf2cf76aec7044f2bab724d018a70b2ee937f)
+passed FPGA qualification in [run 48241414154](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48241414154),
+including all required timing categories and a worst setup margin of
+**+0.202 ns**. The rounded artwork has passed the local generator, selection,
+palette, axis, SNAC-art, renderer, full-video, adapter-port and real-staging
+checks listed in [its review](docs/CONTROLLER_ART_ROUNDED.md#validation).
+It still needs a new complete FPGA build and distribution qualification;
+unchanged ROM capacity does not establish a new fitted resource or timing result.
 
 The build pins the official MiSTer template and leaves its system video path,
 HDMI support and constraints in place. A 50-to-50 MHz PLL supplies the clock
