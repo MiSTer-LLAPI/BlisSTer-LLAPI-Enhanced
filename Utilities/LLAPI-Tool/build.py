@@ -279,6 +279,9 @@ def stage(template: Path, destination: Path, allow_dirty: bool) -> dict:
     qsf = qsf.replace("TIMEQUEST_MULTICORNER_ANALYSIS OFF", "TIMEQUEST_MULTICORNER_ANALYSIS ON")
     if "TIMEQUEST_MULTICORNER_ANALYSIS ON" not in qsf:
         raise ValueError("Missing multicorner setting in pinned project")
+    # Let the fitter evaluate actual memory use instead of rejecting valid
+    # RAM inference early; keep the normal minimum-size rules unchanged.
+    qsf += "\nset_global_assignment -name SYNTH_RESOURCE_AWARE_INFERENCE_FOR_BLOCK_RAM OFF\n"
     (destination / "LLAPITest.qsf").write_text(qsf)
     (destination / "LLAPITest.qpf").write_text('QUARTUS_VERSION = "20.1"\nPROJECT_REVISION = "LLAPITest"\n')
     # Omit the template's unused 20 MHz game PLL. The diagnostic RTL supplies

@@ -395,7 +395,8 @@ and FPGA jobs must pass for a qualified candidate. Build success is still
 separate from physical BlisSTer/gamepad validation.
 
 The installation target for a qualified experimental RBF is
-`_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_20261208.rbf`.
+`_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_YYYYMMDD.rbf`.
+`YYYYMMDD` is the date of the qualified distribution package.
 Launch it directly from **SNAC+LLAPI Enhanced → Utilities → Controller Lab**.
 For manual installation, extract the package at the root of the MiSTer SD card.
 The Update All distribution uses the same binary and keeps its source and build

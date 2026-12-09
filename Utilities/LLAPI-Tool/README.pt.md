@@ -8,7 +8,9 @@ experimental** para as portas nativas. Não precisa de ROM nem de SDRAM.
 
 O pacote destina-se a:
 
-`_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_20261208.rbf`
+`_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_YYYYMMDD.rbf`
+
+`YYYYMMDD` corresponde à data do pacote de distribuição qualificado.
 
 Depois de instalado, abre **SNAC+LLAPI Enhanced → Utilities → Controller Lab**.
 O catálogo distribui apenas a revisão mais recente do Controller Lab.
