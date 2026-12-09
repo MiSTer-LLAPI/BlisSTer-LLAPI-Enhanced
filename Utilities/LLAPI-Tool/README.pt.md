@@ -1,4 +1,4 @@
-# Controller Lab 1.1.1 — laboratório de comandos para MiSTer
+# Controller Lab 1.1.2 — laboratório de comandos para MiSTer
 
 O Controller Lab é um core independente de diagnóstico. Apresenta **P1 e P2 no mesmo
 ecrã**, com botões, analógicos, identificação disponível, estatísticas, autofire
@@ -21,13 +21,11 @@ experimental e os testes físicos pendentes estão registados por build.
 
 ![Ecrã simulado do Controller Lab com os desenhos nativos arredondados](docs/controller-lab-rounded-simulation.png)
 
-Esta imagem é uma captura da simulação real do renderer com o atlas revisto e
-dados de teste. Os desenhos arredondados passaram a validação local e aguardam
-uma nova compilação FPGA. A base `43baf2c` já qualificou com margem de setup de
-+0,202 ns; esse resultado pertence aos desenhos anteriores. A
-[revisão dos desenhos](docs/CONTROLLER_ART_ROUNDED.md) distingue as capturas, os
-testes e a compilação. As restantes alterações estão nas
-[notas da revisão 1.1.1](docs/REVISION-1.1.1.md).
+Esta imagem histórica da 1.1.1 é uma captura da simulação real do renderer com
+dados de teste. A revisão 1.1.2 reorganiza o OSD e melhora as duas carcaças do
+Saturn. Vê o [novo menu principal](docs/osd-main.png), os
+[desenhos Saturn](docs/controller-art-saturn.png) e as
+[notas da revisão 1.1.2](docs/REVISION-1.1.2.md).
 
 O cabeçalho apresenta **Controller Lab** uma única vez, num título grande e
 inclinado de inspiração demoscene, com acabamento cromado estático em ciano e
@@ -35,7 +33,7 @@ magenta. Ao lado fica a assinatura pequena **ULTIMATEMISTER**. Os cartões dos
 comandos e as leituras de diagnóstico conservam as suas posições abaixo do
 cabeçalho.
 
-## Desenhos por perfil na revisão 1.1.1
+## Desenhos por perfil
 
 O ecrã usa um atlas original de ilustrações de comandos. O tipo recebido por
 LLAPI e a escolha do guia determinam o desenho, independentemente do mapa de
@@ -53,6 +51,12 @@ ativas, a ordem e associação dos controlos, os descritores dos eixos e o RGB d
 controlos em repouso são exatamente iguais aos da base `43baf2c`. Vê o
 [quadro e as capturas da simulação](docs/CONTROLLER_ART_ROUNDED.md).
 
+A revisão 1.1.2 afina o Saturn Digital e o Saturn 3D. O digital tem uma carcaça
+mais compacta e uma curva inferior suave; o 3D ganha um corpo arredondado mais
+cheio e um aro estático mais claro no analógico. As zonas ativas, as associações
+dos botões, os descritores dos eixos e as cores dos controlos em repouso mantêm
+os valores anteriores. Vê a [comparação Saturn](docs/controller-art-saturn-before-after.png).
+
 Só os botões com associações documentadas acendem nos controlos correspondentes.
 Os 32 indicadores RAW continuam sempre disponíveis, incluindo entradas sem nome
 físico confirmado. USB conserva um desenho genérico, sem atribuir marca ou
@@ -65,7 +69,7 @@ da seleção de firmware LLAPI.
 
 ### Adaptador e disponibilidade de P2
 
-Em LLAPI, **LLAPI adapter** distingue **BlisSTer 2P** de **GPA Advanced 1P**.
+Em **Connections**, o modo LLAPI distingue **BlisSTer 2P** de **GPA Adv. 1P**.
 O GPA com level shifter usa apenas P1 e, nos drivers Enhanced, força o ACK
 Extended. A escolha do adaptador é independente da versão do driver.
 
@@ -112,16 +116,16 @@ físicos ligados nestas imagens.
 Uma revisão futura deverá permitir escolher **Português de Portugal** ou
 **English** para o ecrã, OSD, avisos e instruções, guardando a última escolha.
 Os nomes dos modelos, protocolos e códigos técnicos conservam a grafia original.
-A opção de idioma ainda não está implementada na 1.1.1 e não tem data definida.
+A opção de idioma ainda não está implementada na 1.1.2 e não tem data definida.
 
 ## Começar a testar
 
 1. Abre o OSD com **F12 num teclado USB**.
-2. Em **Port 1 controls** ou **Port 2 controls**, escolhe a origem do respetivo
-   comando: entrada nativa ou `MiSTer USB`. Para uma entrada nativa, seleciona
-   globalmente LLAPI ou SNAC e, neste último caso, o protocolo/adaptador correto.
-3. Para LLAPI, escolhe **Enhanced** ou **Legacy + Josh rumble**. Em Enhanced,
-   escolhe **Enhanced version: 1.2 / 1.3 EXP**. Podes usar versões diferentes em
+2. Em **Connections**, escolhe LLAPI ou SNAC e o adaptador correspondente.
+   No modo SNAC, escolhe também o protocolo e a cablagem corretos.
+3. Em **Controllers**, usa **Edit port** para escolher P1 ou P2 e **Source**
+   para selecionar entrada nativa ou USB. Para LLAPI, escolhe **Enhanced** ou
+   **Legacy + Josh** e **Version: 1.2 / 1.3 EXP**. Podes usar versões diferentes em
    P1 e P2. Enhanced permite polling Immediate/Frame e ACK Extended/Standard.
    O valor inicial continua a ser **1.2/Immediate/Extended**. As configurações
    guardadas anteriormente mantêm os mesmos significados.
@@ -134,6 +138,16 @@ A opção de idioma ainda não está implementada na 1.1.1 e não tem data defin
    genérico; as escolhas de guia e mapa LLAPI ficam desativadas nessa porta.
 6. Fecha o OSD e observa os dois comandos no ecrã principal. Os testes e dados
    mantêm-se no mesmo dashboard; os submenus servem para configurar as opções.
+
+O menu principal tem sete páginas: **Connections**, **Controllers**, **Autofire**,
+**Analog**, **Rumble**, **Options** e **Firmware**, separadas em configuração,
+testes e sistema. **Options** reúne Inputs, comportamento das portas nativas
+com o OSD aberto, sincronização LLAPI, limpeza de estatísticas e reset.
+**Edit port** escolhe apenas os campos apresentados: não troca a origem, não
+transfere configurações nem liga/desliga o outro porto. P2 mantém a escolha de
+USB mesmo quando um adaptador de um jogador torna a sua entrada nativa
+indisponível. **Button map** é o nome curto da referência existente de mapa de
+botões 3.x/4.x/Unknown; a atualização real continua na página **Firmware**.
 
 ## Cabos, perfis e identificação
 
@@ -226,13 +240,13 @@ BlisSTer nem uma promessa de menor latência física.
 
 ## Atualizar o firmware da BlisSTer
 
-O submenu **Firmware update** usa o updater já preparado, através de um pequeno
+O submenu **Firmware** usa o updater já preparado, através de um pequeno
 serviço no Linux/ARM da MiSTer. O Main oficial é mantido. A comunicação com o
 core usa o UART interno; a gravação continua a ser feita por USB.
 
 1. Extrai o pacote completo na raiz do cartão e executa uma vez
    **Scripts → llapi_tool_firmware_install**.
-2. No core, entra em **Firmware update** e ativa o modo de atualização.
+2. No core, entra em **Firmware** e ativa o modo de atualização.
 3. O core para os testes e o rumble, liberta as portas LLAPI e mostra o estado
    do updater no rodapé, mantendo os dois painéis de comandos visíveis.
 4. **Check firmware package** verifica o pacote sem gravar. O serviço começa
@@ -256,15 +270,14 @@ com a interface oficial MiSTer. O pacote só aceita um RBF após compilação e
 aprovação de setup, hold, recovery, removal e minimum pulse width em todos os
 corners exigidos. Cada pacote conserva o SHA da fonte e as evidências originais.
 
-A base
-[`43baf2cf76aec7044f2bab724d018a70b2ee937f`](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/commit/43baf2cf76aec7044f2bab724d018a70b2ee937f)
-passou a qualificação FPGA no [run 48241414154](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48241414154),
+A versão 1.1.1 publicada, com desenhos arredondados, corresponde à fonte
+[`41089ed65db38fa9b6977198ce5862eeb06f6c1d`](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/commit/41089ed65db38fa9b6977198ce5862eeb06f6c1d)
+e passou a qualificação FPGA no [run 48258382272](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48258382272),
 com todas as categorias de timing aprovadas e margem mínima de setup de
-**+0,202 ns**. A revisão arredondada passou os testes locais de geração, seleção,
-paleta, eixos, desenhos SNAC, renderer, vídeo completo, adaptadores e preparação
-real do projeto, detalhados na [revisão visual](docs/CONTROLLER_ART_ROUNDED.md#validation).
-A nova compilação FPGA e a qualificação da distribuição continuam pendentes
-para estes desenhos.
+**+0,202 ns**. Esses resultados pertencem à 1.1.1. Cada pacote 1.1.2 tem de passar
+uma nova compilação completa e os mesmos testes de timing para a sua fonte
+exata. O recibo do pacote e os artefactos CI correspondentes conservam a
+identidade da fonte, os relatórios originais e o hash do binário.
 
 **Os ensaios físicos continuam pendentes**, incluindo a gravação de firmware.
 As ferramentas de pressão adicional, cartões de memória, EEPROM e configuração

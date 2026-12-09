@@ -1,4 +1,4 @@
-# Controller Lab 1.1.1 — standalone MiSTer controller laboratory
+# Controller Lab 1.1.2 — standalone MiSTer controller laboratory
 
 This experimental core puts **two controller slots on one 640×480 dashboard**.
 Each slot selects a native input or the corresponding **USB/HPS input slot
@@ -17,20 +17,20 @@ passed a hardware test. See the [coverage matrix](docs/CABLE_PROFILE_COVERAGE.md
 
 ![Actual simulated Controller Lab dashboard with rounded native artwork](docs/controller-lab-rounded-simulation.png)
 
-*This is the actual RTL testbench raster with the revised native atlas and
-synthetic controller data. The rounded artwork is locally validated and awaits
-a new FPGA build. The `43baf2c` baseline already qualified with +0.202 ns setup
-margin; that result belongs to the earlier artwork. See the
-[rounded-artwork review](docs/CONTROLLER_ART_ROUNDED.md) for evidence and scope.*
+*This historical 1.1.1 image is an actual RTL testbench raster with synthetic
+controller data. Revision 1.1.2 changes the OSD organization and the two Saturn
+casings. See the [new main menu](docs/osd-main.png),
+[Saturn artwork](docs/controller-art-saturn.png) and
+[revision notes](docs/REVISION-1.1.2.md) for the current changes.*
 
-[Guia rápido em português](README.pt.md) · [Revision 1.1.1 changes](docs/REVISION-1.1.1.md) · [Cobertura de cabos e perfis](docs/CABLE_PROFILE_COVERAGE.md)
+[Guia rápido em português](README.pt.md) · [Revision 1.1.2 changes](docs/REVISION-1.1.2.md) · [Cobertura de cabos e perfis](docs/CABLE_PROFILE_COVERAGE.md)
 
 The main header shows **Controller Lab** once, as a large slanted demoscene-style
 wordmark with a static cyan/magenta chrome finish. A small **ULTIMATEMISTER**
 signature sits alongside it. The controller cards and diagnostic readings
 retain their positions below the header.
 
-## Profile artwork in revision 1.1.1
+## Profile artwork
 
 The dashboard uses an original, generated atlas of controller illustrations.
 LLAPI identity and the selected guide choose the image independently of the
@@ -50,6 +50,12 @@ control RGB value is exactly preserved against `43baf2c`; pressed controls keep
 the diagnostic cyan highlight. See the [visual review and captures](docs/CONTROLLER_ART_ROUNDED.md)
 and the [artwork implementation](docs/CONTROLLER_ART_VISUAL_DEVELOPMENT.md).
 
+Revision 1.1.2 further refines Saturn Digital and Saturn 3D. Digital has a
+more compact casing and a gentler lower curve; 3D uses a fuller rounded body
+and a clearer static stick rim. The two profiles keep their original active
+zones, control bindings, analog descriptors and resting colors. See the
+[Saturn comparison](docs/controller-art-saturn-before-after.png).
+
 Mapped inputs illuminate their corresponding controls only where their assignments
 are documented. All 32 raw input indicators remain visible, including inputs with
 no verified physical label, and invalid input clears live highlights. An image is
@@ -60,12 +66,12 @@ mapping is separate from the LLAPI firmware-map selector.
 
 ## Adapter and port availability
 
-In LLAPI mode, **LLAPI adapter** selects **BlisSTer 2P** or **GPA Advanced 1P**.
+In **Connections**, LLAPI mode offers **BlisSTer 2P** or **GPA Adv. 1P**.
 The GPA level-shifter connection uses P1 and forces Extended ACK for Enhanced;
 the driver revision remains a separate choice. See the [adapter/port table](docs/ADAPTERS.md).
 
 For a classic SNAC adapter with one physical port, choose **Classic 1P** in
-SNAC controls. This also distinguishes single-port NES/SNES wiring from a
+Connections. This also distinguishes single-port NES/SNES wiring from a
 compatible dual adapter. It limits native polling to P1 and shades P2; the
 absence of a pad in a dual adapter does not change its port capacity.
 
@@ -160,13 +166,15 @@ PSX/N64 detection test can create one fresh request after a qualified session.
 
 ## OSD controls
 
-Open the MiSTer OSD with **F12 on a normal USB keyboard**. The first menu contains
-global Inputs On/Off, the OSD live/suspend policy, the test sync, clear statistics,
-the configuration groups below and reset. LLAPI starts **On** on both ports,
+Open the MiSTer OSD with **F12 on a normal USB keyboard**. The main menu contains
+seven pages, with separators for Tests and System. Global options and reset
+are in **Options**. LLAPI starts **On** on both ports,
 using Enhanced 1.2, immediate polling, extended ACK and Auto guides.
 
 View the configuration-derived previews: [main menu](docs/osd-main.png),
-[Port 1](docs/osd-port1.png), [Port 2](docs/osd-port2.png),
+[Connections](docs/osd-connections.png),
+[Controllers P1](docs/osd-controllers-p1.png),
+[Controllers P2](docs/osd-controllers-p2.png), [Options](docs/osd-options.png),
 [Autofire](docs/osd-autofire.png), [Analog](docs/osd-analog.png) and
 [Rumble](docs/osd-rumble.png). These use the actual menu strings and official
 Main font over the simulated dashboard; they are not hardware captures.
@@ -175,15 +183,24 @@ settings and reproduction instructions.
 
 | Group | Options |
 | --- | --- |
-| Port 1 / Port 2 | Enable, input source, driver family, Enhanced revision 1.2/1.3 EXP, polling, ACK, guide, ID interpretation, firmware 3.x/4.x or Unknown map |
+| Connections | USER I/O LLAPI/SNAC owner, LLAPI adapter, native SNAC protocol, adapter wiring and N64 physical-port bank |
+| Controllers | Edit port P1/P2; enable, input source, guide, driver family, Enhanced revision 1.2/1.3 EXP, polling, ACK, ID interpretation and button map |
 | Autofire | Off/Hold, any of the 32 raw button bits, 5/10/15/20/30 Hz, independently per port |
-| Analog controls | Raw/calibrated view, explicit center capture, deadzones 0/2/4/8/16, X/Y inversion, swap sticks, independently per port |
+| Analog | Raw/calibrated view, explicit center capture, deadzones 0/2/4/8/16, X/Y inversion, swap sticks, independently per port |
 | Rumble | Automatic PSX/N64 detection test On/Off, raw duration/level presets, explicit P1/P2 test actions and Stop Both; USB selects Both/Large/Small motors through the standard Main request |
-| Firmware update | Enter/leave update mode; P1/P2/both; package check, prepare, confirm RESET step and cancel; requires the installed ARM helper |
-| SNAC | USER I/O owner, explicit native protocol, adapter wiring and N64 physical-port bank |
+| Options | Inputs, native-port behavior while OSD is open, LLAPI test synchronization, clear statistics and reset laboratory |
+| Firmware | Enter/leave update mode; P1/P2/both; package check, prepare, confirm RESET step and cancel; requires the installed ARM helper |
 
-Opening the OSD defaults to **Continue tests** so measurements remain active.
-The optional Suspend ports policy quiesces the ports first. `USER_OUT[2]` stays
+**Edit port** chooses which controller's settings are displayed. It does not
+switch an input source, transfer settings or enable/disable either port.
+P2 Source remains editable when a GPA or one-port SNAC adapter makes native
+P2 unavailable, allowing an independent USB input. Existing option bits retain
+their meanings; the new port-editor selection occupies a previously unused bit.
+**Button map** is the shorter name for the existing firmware 3.x/4.x/Unknown
+button-layout reference, not a firmware update action.
+
+Opening the OSD defaults to continuing native tests so measurements remain active.
+The optional suspend policy quiesces the ports first. `USER_OUT[2]` stays
 in LLAPI mode while either port is enabled. Data/latch use USER pins 1/0 for P1
 and 5/4 for P2; unrelated USER pins remain released. Native SNAC has a separate
 global owner and protocol-specific pin routing. USB observation is paused while the OSD is open because Main
@@ -318,7 +335,7 @@ It is not a new LLAPI firmware-write opcode.
 
 ## Integrated BlisSTer firmware update
 
-The **Firmware update** OSD page and five dashboard footer rows expose the
+The **Firmware** OSD page and five dashboard footer rows expose the
 prepared updater inside Controller Lab. It uses the official Main and internal
 FPGA/HPS UART; the Linux companion performs USB programming. The controller
 panels remain visible. Tests and rumble are suspended and all USER pins are
@@ -343,15 +360,15 @@ Physical flashing and cable/controller compatibility remain unvalidated.
 
 ## Build and verification
 
-The source baseline
-[`43baf2cf76aec7044f2bab724d018a70b2ee937f`](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/commit/43baf2cf76aec7044f2bab724d018a70b2ee937f)
-passed FPGA qualification in [run 48241414154](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48241414154),
+The published 1.1.1 rounded-artwork predecessor
+[`41089ed65db38fa9b6977198ce5862eeb06f6c1d`](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/commit/41089ed65db38fa9b6977198ce5862eeb06f6c1d)
+passed FPGA qualification in [run 48258382272](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48258382272),
 including all required timing categories and a worst setup margin of
-**+0.202 ns**. The rounded artwork has passed the local generator, selection,
-palette, axis, SNAC-art, renderer, full-video, adapter-port and real-staging
-checks listed in [its review](docs/CONTROLLER_ART_ROUNDED.md#validation).
-It still needs a new complete FPGA build and distribution qualification;
-unchanged ROM capacity does not establish a new fitted resource or timing result.
+**+0.202 ns**. Those results belong to 1.1.1. Every 1.1.2 release must pass the
+same complete compilation and timing gates for its own exact source commit.
+Its source identity, original timing reports and binary hash are retained in
+the corresponding CI artifacts and distribution receipt. Unchanged ROM capacity
+does not establish a new fitted resource or timing result.
 
 The build pins the official MiSTer template and leaves its system video path,
 HDMI support and constraints in place. A 50-to-50 MHz PLL supplies the clock

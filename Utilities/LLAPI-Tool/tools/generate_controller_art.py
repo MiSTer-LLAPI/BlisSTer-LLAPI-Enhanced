@@ -538,23 +538,46 @@ def megadrive(a, six=False):
 def saturn(a, analog=False):
     a.theme('black'); a.cable(80,12)
     if analog:
-        a.path([('M',45,8),('C',59,8,68,15,80,15),
-                ('C',93,15,99,8,113,9),('C',133,10,148,25,148,40),
-                ('C',148,51,139,60,128,61),('C',117,62,106,54,96,54),
-                ('L',67,55),('C',58,55,51,61,41,60),
-                ('C',26,58,13,47,13,32),('C',13,18,27,8,45,8),('Z',)])
+        # A fuller, rounded housing distinguishes the 3D family from the
+        # compact digital pad. All input anchors and zone masks stay fixed.
+        a.path([('M',42,5),('C',60,3,69,10,81,10),
+                ('C',94,10,106,5,121,7),('C',137,9,147,21,148,35),
+                ('C',150,49,138,61,122,62),('C',109,63,101,58,92,58),
+                ('C',85,58,79,58,73,60),('C',65,62,56,63,47,62),
+                ('C',29,62,14,52,12,37),('C',10,22,22,7,42,5),('Z',)])
+        # These concentric static surfaces clarify the large thumb control;
+        # its live marker remains at (40,27), radius 10, axes 0/1, no click.
+        a.ellipse((24,11,56,43),3,1)
+        a.ellipse((26,13,54,41),2,3)
         a.axis(40,27,10,0,1); a.dpad(61,46,7,2)
         a.six(101,43,15,-3)
         a.pill(76,29,13,6,11)
+        a.static_stroke('arc',(24,11,56,43),190,305,fill=4)
+        a.static_stroke('arc',(28,15,52,39),200,300,fill=4)
+        a.text(75,18,'3D',4)
     else:
-        a.path([('M',40,10),('C',56,6,64,13,80,13),
-                ('C',96,13,104,7,120,11),('C',138,15,148,24,150,39),
-                ('C',152,51,145,59,135,59),('C',121,59,110,48,97,44),
-                ('C',88,41,72,41,63,44),('C',50,48,39,59,25,59),
-                ('C',13,59,7,51,10,39),('C',12,24,22,14,40,10),('Z',)])
-        a.ellipse((21,18,56,49),3,3); a.disc(38,34,10)
+        # Shorter end lobes and a shallow lower curve form one compact body
+        # instead of the long, separated grips of the Mega Drive silhouette.
+        a.path([('M',43,9),('C',56,8,66,12,80,12),
+                ('C',94,12,105,8,118,10),('C',134,12,145,24,146,38),
+                ('C',147,49,139,57,128,57),('C',116,57,106,52,96,50),
+                ('C',86,48,74,48,64,50),('C',52,53,43,58,31,57),
+                ('C',20,57,13,49,14,38),('C',15,24,27,11,43,9),('Z',)])
+        a.ellipse((21,17,55,51),3,3)
+        a.ellipse((23,19,53,49),2,3)
+        a.disc(38,34,10)
         a.six(96,42,16,-3)
         a.pill(72,31,14,5,11)
+        a.static_stroke('arc',(21,17,55,51),190,300,fill=4)
+        a.text(66,20,'SATURN',4)
+    # Keep the existing 5/4-pixel face-button radii and printed legends. A
+    # light upper lip separates each cap without repainting a live texel.
+    x,y,dx=(101,43,15) if analog else (96,42,16)
+    for row,radius in ((0,6),(-15,5)):
+        for column in range(3):
+            bx,by=x+dx*column,y-3*column+row
+            a.static_stroke('arc',(bx-radius,by-radius,bx+radius,by+radius),
+                            200,290,fill=4)
     a.shoulders(27,116,7)
 
 
@@ -1493,7 +1516,7 @@ def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--check',action='store_true',help='Regenerate in memory and verify committed outputs without writing')
     parser.add_argument('--no-gallery',action='store_true',help='Skip the optional documentation gallery (for staged builds)')
-    parser.add_argument('--review-board',action='store_true',help='Render six native artwork cells for visual development review')
+    parser.add_argument('--review-board',action='store_true',help='Render native artwork boards for visual development review')
     args=parser.parse_args(argv)
     if PILLOW_VERSION != REQUIRED_PILLOW:
         print(f'Controller art requires Pillow {REQUIRED_PILLOW}; found {PILLOW_VERSION}.\n'
@@ -1511,6 +1534,8 @@ def main(argv=None):
         more=(2,7,13,29,16,14,24,26)
         files['docs/controller-art-visual-draft-more.png']=png_bytes(review_board(catalog,textures,chosen=more))
         files['docs/controller-art-visual-draft-more-pressed.png']=png_bytes(review_board(catalog,textures,True,more))
+        files['docs/controller-art-saturn.png']=png_bytes(review_board(catalog,textures,chosen=(8,9)))
+        files['docs/controller-art-saturn-pressed.png']=png_bytes(review_board(catalog,textures,True,(8,9)))
     mismatches=[]
     for name,data in files.items():
         path=ROOT/name

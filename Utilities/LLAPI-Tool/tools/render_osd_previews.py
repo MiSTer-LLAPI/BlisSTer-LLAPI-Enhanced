@@ -17,6 +17,8 @@ from pathlib import Path
 from PIL import Image, PngImagePlugin
 
 CORE = Path(__file__).resolve().parents[1]
+CONTENT_COLUMNS = 28
+CONTENT_ROWS = 15
 
 
 def read_constant(source, name, constants):
@@ -81,6 +83,7 @@ def menu_pages(conf, status, disabled_mask=0):
         columns = entry.split(",")
         opcode = columns[0]
         kind = opcode[:1]
+        label_truncated = False
         if kind == "O":
             bits = re.fullmatch(r"O\[(\d+)(?::(\d+))?\]", opcode)
             if not bits:
@@ -89,6 +92,7 @@ def menu_pages(conf, status, disabled_mask=0):
             index = (status >> low) & ((1 << (high - low + 1)) - 1)
             choices = columns[2:]
             selected = choices[index] if index < len(choices) else choices[0]
+            label_truncated = len(columns[1].rstrip()) + len(selected) + 2 > CONTENT_COLUMNS
             label = (" " + columns[1].rstrip())[:27 - len(selected)] + ":"
             text = label.ljust(28 - len(selected)) + selected
         elif kind in ("T", "R", "-"):
@@ -97,13 +101,32 @@ def menu_pages(conf, status, disabled_mask=0):
             continue  # v and V are metadata, not visible core menu rows.
         pages[page]["rows"].append({"text": text, "selectable": kind != "-" and not disabled,
                                     "disabled": disabled,
+                                    "label_truncated": label_truncated,
                                     "source": original_entry})
     for number, page in pages.items():
-        while len(page["rows"]) < 15:
+        while len(page["rows"]) < CONTENT_ROWS:
             page["rows"].append({"text": "", "selectable": False, "source": "padding"})
         page["rows"].append({"text": "            back" if number else "            exit",
                               "selectable": True, "source": "Main footer"})
     return pages
+
+
+def validate_layout(pages):
+    """Reject scrolling or clipped content before publishing a preview.
+
+    Main shortens an option's label to make room for its selected value.
+    Merely checking the final 28-character text would miss that loss.
+    """
+    for number, page in pages.items():
+        if not 0 <= number <= 9:
+            raise ValueError(f"Main supports only pages 0..9: P{number}")
+        content = [row for row in page["rows"]
+                   if row["source"] not in ("padding", "Main footer")]
+        if len(content) > CONTENT_ROWS:
+            raise ValueError(f"P{number} needs {len(content)} content rows; limit is {CONTENT_ROWS}")
+        for row in content:
+            if len(row["text"]) > CONTENT_COLUMNS or row.get("label_truncated"):
+                raise ValueError(f"P{number} clips {row['source']!r}")
 
 
 def sample_disabled_mask(status, firmware_wait_reset=False):
@@ -139,7 +162,8 @@ def sample_disabled_mask(status, firmware_wait_reset=False):
     return (firmware | ((usb | snac | unavailable) << 4)
             | (int(not native_mode) << 6) | ((snac | unavailable) << 7)
             | (int(native_mode) << 9) | (unavailable << 10)
-            | (int(gpa_ack) << 12) | (int(hold) << 14))
+            | (int(gpa_ack) << 12) | (int(hold) << 14)
+            | (((status >> 99) & 1) << 15))
 
 
 def rotated_title(title, font):
@@ -217,7 +241,8 @@ def composite(background, bitmap, color=4):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--background", type=Path,
-                        default=CORE / "docs/controller-lab-1.1.1-simulation.png")
+                        default=CORE / "docs/controller-lab-rounded-simulation.png")
+    parser.add_argument("--background-version", help="Version of the separate video fixture, if known")
     parser.add_argument("--output", type=Path, default=CORE / "docs")
     parser.add_argument("--defaults", action="store_true", help="Use power-on status instead of video_tb sample")
     parser.add_argument("--llapi-second", action="store_true", help="Use the two-LLAPI example instead of mixed USB")
@@ -226,6 +251,11 @@ def main():
     parser.add_argument("--snac", action="store_true", help="Show a SNES/classic native selection on Port 1 and generic USB on Port 2")
     parser.add_argument("--snac-single", action="store_true", help="Show SNES with the explicit Classic 1P adapter and unavailable physical P2")
     parser.add_argument("--gpa", action="store_true", help="Select GPA Advanced 1P; combine with --llapi-second to show unavailable P2")
+    parser.add_argument("--views", nargs="+", choices=("main", "connections", "controllers-p1", "controllers-p2",
+                                                     "options", "autofire", "analog", "rumble", "firmware"),
+                        help="Render only these named views")
+    parser.add_argument("--prefix", default="", help="Filename prefix for a scenario, e.g. gpa-")
+    parser.add_argument("--manifest-name", help="Override the scenario manifest filename")
     args = parser.parse_args()
     source_path = CORE / "LLAPITest.sv"
     source = source_path.read_text()
@@ -258,31 +288,63 @@ def main():
         status &= ~(1 << 73)
     disabled_mask = sample_disabled_mask(status, args.firmware)
     pages = menu_pages(conf, status, disabled_mask)
+    validate_layout(pages)
     background = Image.open(args.background).convert("RGB")
     if background.size != (640, 480):
         raise ValueError("Background must be a native 640x480 RTL simulation frame")
     args.output.mkdir(parents=True, exist_ok=True)
-    manifest = {"description": "Configuration-derived OSD preview over RTL simulation; not hardware capture",
+    manifest = {"description": "CONF_STR and official Main font reconstruction over a prior RTL simulation raster; not hardware capture",
+                "version": re.search(r";V,Controller Lab ([^ ;]+)", conf).group(1),
                 "source": "LLAPITest.sv (relative to this core directory)",
                 "source_sha256": hashlib.sha256(source.encode()).hexdigest(),
+                "configuration_sha256": hashlib.sha256(conf.encode()).hexdigest(),
+                "background": args.background.name,
+                "background_version": args.background_version,
+                "background_sha256": hashlib.sha256(args.background.read_bytes()).hexdigest(),
+                "background_scope": "Previously captured RTL video fixture; the reconstructed OSD is derived from the current CONF_STR",
                 "status_hex": hex(status), "disabled_mask": disabled_mask,
                 "font_source": reference["source"],
-                "osd_color": 4, "pages": pages}
-    # Prioritize the two requested review images, then the remaining controls.
-    for name, page, selected in (("main", 0, 10), ("rumble", 5, 0),
-                                ("port1", 1, 1), ("port2", 2, 1),
-                                ("autofire", 3, 0), ("analog", 4, 1),
-                                ("firmware", 6, 4), ("snac", 7, 0)):
-        bitmap = osd_bitmap(pages[page], selected, font, main=page == 0)
+                "osd_color": 4, "pages": pages, "views": {}}
+    # Controllers is one page; these two views differ only in editor bit 99.
+    for name, page, selected, edit_port in (("main", 0, 1, 0),
+                                           ("connections", 7, 0, 0),
+                                           ("controllers-p1", 1, 0, 0),
+                                           ("controllers-p2", 1, 0, 1),
+                                           ("options", 2, 1, 0),
+                                           ("autofire", 3, 1, 0),
+                                           ("analog", 4, 2, 0),
+                                           ("rumble", 5, 0, 0),
+                                           ("firmware", 6, 4, 0)):
+        if args.views and name not in args.views:
+            continue
+        view_status = (status & ~(1 << 99)) | (edit_port << 99)
+        view_mask = sample_disabled_mask(view_status, args.firmware)
+        view_pages = menu_pages(conf, view_status, view_mask)
+        validate_layout(view_pages)
+        bitmap = osd_bitmap(view_pages[page], selected, font, main=page == 0)
         rendered = composite(background, bitmap)
         metadata = PngImagePlugin.PngInfo()
         metadata.add_text("Description", manifest["description"])
         metadata.add_text("Source-SHA256", manifest["source_sha256"])
-        rendered.save(args.output / f"osd-{name}-native.png", pnginfo=metadata)
+        metadata.add_text("Version", manifest["version"])
+        metadata.add_text("Background", args.background.name)
+        if args.background_version:
+            metadata.add_text("Background-Version", args.background_version)
+        native_path = args.output / f"osd-{args.prefix}{name}-native.png"
+        display_path = args.output / f"osd-{args.prefix}{name}.png"
+        rendered.save(native_path, pnginfo=metadata)
         rendered.resize((1280, 960), Image.Resampling.NEAREST).save(
-            args.output / f"osd-{name}.png", pnginfo=metadata)
-        print(args.output / f"osd-{name}.png")
-    (args.output / "osd-preview-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+            display_path, pnginfo=metadata)
+        manifest["views"][name] = {"page": page, "status_hex": hex(view_status),
+                                    "disabled_mask": view_mask, "selected_row": selected,
+                                    "content": view_pages[page],
+                                    "native_image": native_path.name,
+                                    "native_sha256": hashlib.sha256(native_path.read_bytes()).hexdigest(),
+                                    "image": display_path.name,
+                                    "image_sha256": hashlib.sha256(display_path.read_bytes()).hexdigest()}
+        print(display_path)
+    (args.output / (args.manifest_name or f"osd-{args.prefix}preview-manifest.json")).write_text(
+        json.dumps(manifest, indent=2) + "\n")
 
 
 if __name__ == "__main__":

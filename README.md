@@ -4,7 +4,7 @@ A compact, robust LLAPI driver for MiSTer, with coherent controller readings, bo
 
 ## Standalone Controller Lab core
 
-The experimental [Controller Lab 1.1.1 core](Utilities/LLAPI-Tool/README.md) provides one
+The experimental [Controller Lab 1.1.2 core](Utilities/LLAPI-Tool/README.md) provides one
 640×480 dashboard for two controller slots with BlisSTer/LLAPI, MiSTer USB and
 experimental native SNAC inputs. LLAPI offers Legacy + Josh rumble, Enhanced 1.2 and a separate experimental 1.3. The interface includes
 56 LLAPI/raw manual guides plus Auto, a generic USB diagram, firmware-specific button labels where documented,
@@ -12,7 +12,13 @@ raw inputs, calibration, autofire, link/state-change statistics and explicit
 rumble tests, including separate USB motors. USB model and presence information
 are not exposed by the standard Main interface; USB remains explicitly generic.
 
-Revision 1.1.1 adds an [atlas of 83 original controller illustrations](Utilities/LLAPI-Tool/docs/controller-art-gallery.png).
+Revision 1.1.2 organizes the OSD into seven pages: Connections, Controllers,
+Autofire, Analog, Rumble, Options and Firmware. Controllers uses one P1/P2 editor
+while preserving each port's independent settings. The Saturn Digital and Saturn
+3D casings are refined within the existing native artwork atlas. See the
+[revision notes](Utilities/LLAPI-Tool/docs/REVISION-1.1.2.md).
+
+The [atlas contains 83 original controller illustrations](Utilities/LLAPI-Tool/docs/controller-art-gallery.png).
 The LLAPI identity or manual guide chooses the picture independently of the
 firmware button map. Unknown mappings keep the selected body and expose inputs
 through the full 32-bit display; documented controls light at their corresponding

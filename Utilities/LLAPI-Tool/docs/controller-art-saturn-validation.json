@@ -1,0 +1,421 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-09T10:03:01+00:00",
+  "status": "PASS: Saturn artwork contract and selected HDL fixtures; new FPGA qualification pending",
+  "source": {
+    "local_base_commit": "6727124a17e531557532b51f1dcb68b8b9313933",
+    "source_dirty_during_validation": true,
+    "target_version": "1.1.2",
+    "published_artwork_baseline": "41089ed65db38fa9b6977198ce5862eeb06f6c1d",
+    "baseline_equivalence": "Generator and all five generated contract files are byte-identical between the local base and the published source.",
+    "hardware_capture": false,
+    "new_rbf": "pending"
+  },
+  "scope": {
+    "changed_art_ids": [
+      8,
+      9
+    ],
+    "unchanged_art_ids": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      10,
+      11,
+      12,
+      13,
+      14,
+      15,
+      16,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83
+    ],
+    "changes": [
+      "Digital casing: compact ends, shallow lower curve, separate D-pad bezel.",
+      "3D casing: fuller rounded body and clearer static analog housing.",
+      "Static cap highlights and unobtrusive family labels; all active control geometry preserved."
+    ],
+    "full_suite_run": false,
+    "full_video_run": false,
+    "staged_build_run": false
+  },
+  "contract": {
+    "art_count": 84,
+    "sprite_dimensions": [
+      160,
+      64
+    ],
+    "pixel_bits": 5,
+    "pixel_words": 860160,
+    "metadata_words": 2688,
+    "changed_texels": 3003,
+    "changed_static_texels_by_art": {
+      "8": 1553,
+      "9": 1450
+    },
+    "functional_mask_differences": 0,
+    "functional_zone_texels": 43079,
+    "functional_masks_sha256_before": "92f97d4a5a58f238c123ffb9f4ab3539c8a1e7f1c59708ab45135eb4c7650927",
+    "functional_masks_sha256_after": "92f97d4a5a58f238c123ffb9f4ab3539c8a1e7f1c59708ab45135eb4c7650927",
+    "all_84_art_records_identical": true,
+    "all_non_saturn_texture_bytes_identical": true,
+    "unchanged_non_saturn_texels": 839680,
+    "metadata_hex_identical": true,
+    "catalog_header_identical": true,
+    "catalog_change": "Only the generated MEM and MIF digests changed.",
+    "saturn_digital": {
+      "art_id": 8,
+      "auto_ids": [
+        3
+      ],
+      "manual_profiles": [
+        8
+      ],
+      "controls": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        16,
+        6,
+        7,
+        17,
+        11,
+        8,
+        9,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "axes": [],
+      "palette": [
+        "000000",
+        "20252D",
+        "454B56",
+        "343A45",
+        "687281",
+        "E9ECEF",
+        "C96365",
+        "17222C"
+      ],
+      "zone_idle_palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ]
+    },
+    "saturn_3d": {
+      "art_id": 9,
+      "auto_ids": [
+        8
+      ],
+      "manual_profiles": [
+        9
+      ],
+      "controls": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        16,
+        6,
+        7,
+        17,
+        11,
+        8,
+        9,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "axes": [
+        {
+          "x": 40,
+          "y": 27,
+          "radius": 10,
+          "x_axis": 0,
+          "y_axis": 1,
+          "click": null
+        }
+      ],
+      "palette": [
+        "000000",
+        "20252D",
+        "454B56",
+        "343A45",
+        "687281",
+        "E9ECEF",
+        "C96365",
+        "17222C"
+      ],
+      "zone_idle_palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ]
+    }
+  },
+  "validation": {
+    "python_pillow_version": "13.0.0",
+    "icarus_version": "12.0",
+    "unchanged_test_sources": true,
+    "compile_warnings": 0,
+    "pass_lines": {
+      "generator-maps": [
+        "PASS controller map generation"
+      ],
+      "generator-art": [
+        "PASS controller art --check: 84 slots, 83 original illustrations, 55 manual profiles, 80 illustrated Auto IDs; ID45 explicitly RAW; max 24/24 zones; 860160 pixel words, 2688 metadata words."
+      ],
+      "art_select_tb": [
+        "PASS art select: 2328 checks, 256 IDs x two namespaces, all manual guides, generic USB, raw-map independence and live PSX/N64/manual transitions"
+      ],
+      "art_render_tb": [
+        "PASS art renderer: distinct bodies, unknown map, control press/release, validity, frame identity, shared ROM port alignment"
+      ],
+      "art_palette_tb": [
+        "PASS art palettes: 2686 RGB checks, 83 illustrations, schema2 colors, eight physical color families, all24 indices, legacy fallback, frame stability, pixel latency; prep 233 clocks"
+      ],
+      "art_axes_tb": [
+        "PASS art axes: 114 RGB checks, PSX/N64/GC stick movement, frame stability, stick clicks, Wii L-vs-ZL, USB LT-vs-L1, GC/DC FW3 analog triggers and validity/map gates"
+      ],
+      "snac_art_tb": [
+        "PASS SNAC art: 715 checks, 13 selected bodies, all physical buttons press/release, native PSX modes, analog slots and invalidation"
+      ]
+    },
+    "check_counts": {
+      "art_select": 2328,
+      "palette_rgb": 2686,
+      "axes_rgb": 114,
+      "snac_art": 715,
+      "illustrations_sampled_by_palette": 83,
+      "snac_selected_bodies": 13,
+      "metadata_prep_clocks": 233
+    }
+  },
+  "hashes": {
+    "atlas_bytes_before": "741cae2661b5a34c54fae206f4f15115608a74d9bc559356451008ffaaedeb46",
+    "atlas_bytes_after": "e67685b3212ce3fda4fb70aa378845c1f1fa6e35978a79dab3eecafc6d14848f",
+    "baseline_generated_files": {
+      "rtl/controller_art_pixels.mem": "b4758d504d9a9355981e88a330722a261ae6e28b26068b3773c81cf73dad8057",
+      "rtl/controller_art_pixels.mif": "7e259b1889843b3a7ea2519d3f266be8be7f9f159a7d2ba79540e6b2b1fb3ace",
+      "rtl/controller_art_metadata.hex": "80e764e69814e2ff79932d0eeec93db56271544ce225efbb9965d5a736c75a21",
+      "rtl/llapi_controller_art_catalog.svh": "ae50403b9307ed28ae3545927c41c3f587d5c89c8127c6d403b8e4a505ec7cb1",
+      "controller_art.json": "d9d232185db4a63a581e554668218637e1e600a2e5e519b6ff8e9976bddbba72"
+    },
+    "current_relevant_inputs": {
+      "tools/generate_controller_art.py": "dc6c38169ab563aa7934e7fb917a141fd97a4578a7a166b6068afc27ed5d23a6",
+      "profiles.json": "fbe6259792b3c49e7d25362822fbebb5b2eee8c837fef102499ad552b49dca84",
+      "controller_art.json": "958f6c044c35cfdf9e51e112de418fc861b9e819d3cce2240f6f3bdd53bf02cd",
+      "rtl/controller_art_pixels.mem": "4c6a3cc42335ea3e77be96b0d9681036a6a10ea48a57fe5fbafd41e935d10ef4",
+      "rtl/controller_art_pixels.mif": "a1e791e7001c99c6ba494342397c8290669d9695b7285f006c86ed54c7f2b5a2",
+      "rtl/controller_art_metadata.hex": "80e764e69814e2ff79932d0eeec93db56271544ce225efbb9965d5a736c75a21",
+      "rtl/llapi_controller_art_catalog.svh": "ae50403b9307ed28ae3545927c41c3f587d5c89c8127c6d403b8e4a505ec7cb1",
+      "rtl/llapi_controller_art.sv": "8dd69d375cad2041c731b12bd474ced184e9ec7f96bee46acc719274fc5a9dd5",
+      "rtl/llapi_controller_art_select.sv": "178558d5424ea75e7f3c1eebbe71eeb2bab5b0c8716f370c621807b9704699b3",
+      "rtl/llapi_controller_map.sv": "aab8151ec180c57083bffa3a68c8e6a1ff013aa4a7332c390157b1742db0d221",
+      "rtl/llapi_diagram_state.sv": "1941b66e09133005d9dce226b1187c4cba6fd74e5976ab5040768402be8ed406",
+      "rtl/llapi_snac_map.sv": "2c15bebe8ec2d43283e91871cd136428cade1536b1d6ae63d51e965554f1d58b",
+      "tests/art_select_tb.sv": "a5b9a2e8af8f8dc804ca2455885668d5e1c07afca39fe308118333ee92588675",
+      "tests/art_render_tb.sv": "973c68781f9312a23023f1ab6e7f7b6d73f3a935afbe7b8be6ee562c7e732225",
+      "tests/art_palette_tb.sv": "e444f1c79f819197aa9efdb30d90451506317b3ba0d7f8ecdd1d88943870a1d4",
+      "tests/art_axes_tb.sv": "f7269673b74dad089c237470e7a10ec3e77503b1e10d341c0acc52fb9f9cc508",
+      "tests/snac_art_tb.sv": "1bf08db344bdedb96c96e75cb55e2ba6248a3e7cff9e29fe1677cccfa4041db1"
+    }
+  },
+  "previews": [
+    {
+      "path": "docs/controller-art-saturn-before-after.png",
+      "sha256": "7d45ce29497d2cd41be2c31abe245cb47bb004c7a483efd895bc85770f5caee0",
+      "size": [
+        1016,
+        554
+      ],
+      "kind": "Indexed-ROM render at integer nearest-neighbour 3x; not an RTL frame or MiSTer capture",
+      "state": "buttons released"
+    },
+    {
+      "path": "docs/controller-art-saturn.png",
+      "sha256": "d2755cdcb50e6fd81f80d7eb96f754e4acca11547248132ed00daa9b86fcfeac",
+      "size": [
+        1016,
+        312
+      ],
+      "kind": "Indexed-ROM render at integer nearest-neighbour 3x; not an RTL frame or MiSTer capture",
+      "state": "buttons released"
+    },
+    {
+      "path": "docs/controller-art-saturn-pressed.png",
+      "sha256": "2dbfdeded8b44d5c6f2214ba03ea3954b22dee3b6541e63d78b451b0e55cc67c",
+      "size": [
+        1016,
+        312
+      ],
+      "kind": "Indexed-ROM render at integer nearest-neighbour 3x; not an RTL frame or MiSTer capture",
+      "state": "all mapped buttons pressed"
+    }
+  ],
+  "reproduction": {
+    "working_directory": "repository root",
+    "requirements": [
+      "Python 3 with Pillow 13.0.0",
+      "Icarus Verilog 12.0; iverilog and vvp on PATH"
+    ],
+    "generator_commands": [
+      "python3 Utilities/LLAPI-Tool/tools/generate_controller_maps.py --check",
+      "python3 Utilities/LLAPI-Tool/tools/generate_controller_art.py --check --review-board"
+    ],
+    "fixtures": [
+      "art_select_tb",
+      "art_render_tb",
+      "art_palette_tb",
+      "art_axes_tb",
+      "snac_art_tb"
+    ],
+    "compile_per_fixture": "iverilog -g2012 -DLLAPI_TEST_SIMULATION -s \"$fixture\" -o \"$validation_dir/$fixture\" rtl/llapi_enhanced.sv rtl/llapi_enhanced_v13.sv Utilities/LLAPI-Tool/rtl/*.sv \"Utilities/LLAPI-Tool/tests/$fixture.sv\"",
+    "run_per_fixture": "vvp -N \"$validation_dir/$fixture\"",
+    "exact_atlas_comparison": "Read the baseline MEM and catalog from published_artwork_baseline via git show. Parse each five-bit MEM word, split into 84 consecutive 160x64 sprites, compare all texels outside IDs 8/9 exactly, and compare each texel as (value if value >= 8 else 0) across the entire atlas. Compare all catalog art records and all fields except generated_files exactly.",
+    "current_preview_command": "python3 Utilities/LLAPI-Tool/tools/generate_controller_art.py --review-board",
+    "comparison_preview": "Decode baseline and current MEM sprites 8/9 with rgb_art using their corresponding catalog palettes. Place released-state tiles side by side at exact nearest-neighbour 3x with lettering from the generator. Baseline is identified in the image header."
+  },
+  "assumptions_and_limits": [
+    "This report covers the Saturn asset refinement and five existing art fixtures only; it does not claim a complete diagnostic, firmware, menu, video, synthesis, timing or hardware validation.",
+    "No tests or hardcoded RGB expectations were relaxed. The five fixture source hashes remain identical to the published artwork baseline.",
+    "Native previews show exact static ROM materials and mapped idle/pressed zones. They are not photographs, image-generation mockups, RTL dashboard frames or captures from a running MiSTer.",
+    "The same 160x64 layout and fixed input anchors limit physical-proportion fidelity; no specific attached controller revision is inferred.",
+    "The shared worktree also contains menu/version/documentation work. Those changes are outside this artwork report.",
+    "No commit, push, distribution update or new FPGA build was performed by this validation task."
+  ]
+}

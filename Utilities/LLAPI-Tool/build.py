@@ -24,7 +24,7 @@ TEMPLATE_COMMIT = "d6324f239f43d3b357ddcd82326e10533e32af6e"
 DRIVER_SHA256 = "b03acafd0f92f50ce86f5c838a8c5bf5f6a4474bab43e2cb3181b28a9aadaf02"
 LEGACY_SHA256 = "2406eaefbb70e9b03e830ceafca8411b0c466545cce79f5979837eb50865ab10"
 EXPECTED_QUARTUS = "Version 20.1.1 Build 720"
-PROJECT_VERSION = "1.1.1"
+PROJECT_VERSION = "1.1.2"
 REPORT_SUFFIXES = {".rpt", ".summary", ".smsg", ".pin", ".done"}
 ART_GENERATED_FILES = (
     "rtl/controller_art_pixels.mem",

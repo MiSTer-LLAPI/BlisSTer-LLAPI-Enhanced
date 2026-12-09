@@ -1,6 +1,6 @@
 # Controller Lab: adapter selection and available ports
 
-Select **User port mode** first. In LLAPI mode, **LLAPI adapter** selects
+In **Connections**, select **User port** first. In LLAPI mode, **LLAPI adapter** selects
 **BlisSTer 2P** or **GPA Advanced 1P**. This describes the physical connection;
 the independent driver selection still offers Legacy + Josh, Enhanced 1.2 and
 Enhanced 1.3 EXP. The new adapter option uses status bit 98, so older saved

@@ -1042,7 +1042,7 @@ module llapi_test_video (
             endcase
         end
         if (row == 59) begin
-            character=text_char("CONTROLLER LAB 1.1.1 / LEGACY + JOSH / 1.2 / 1.3X EXP / SNAC / USB",66,(hcount>>3)-2);
+            character=text_char("CONTROLLER LAB 1.1.2 / LEGACY + JOSH / 1.2 / 1.3X EXP / SNAC / USB",66,(hcount>>3)-2);
             foreground=C_DIM;
         end
     end
