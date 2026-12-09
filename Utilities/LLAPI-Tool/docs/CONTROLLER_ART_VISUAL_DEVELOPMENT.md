@@ -1,18 +1,28 @@
-# Controller Lab: revised artwork source
+# Controller Lab: native artwork development
 
-This is the development source for the revised controller illustrations. The
-images below are generated from the indexed ROM and its palette contract. They
-are not photographs of a MiSTer, a new RBF, or evidence of FPGA fit. The artwork
-is integrated into the pending Controller Lab 1.1.1 candidate. Publishing its
-RBF still requires the source, full synthesis, timing and distribution gates.
+This document describes the generated controller illustrations and their ROM
+contract. The current source revision uses rounded casings and quieter contours;
+its changes and captures are recorded in [the rounded-artwork review](CONTROLLER_ART_ROUNDED.md).
+The images below come from the indexed ROM or the RTL simulation with synthetic
+inputs. They are separate from FPGA compilation and physical hardware evidence.
+
+The comparison baseline,
+[`43baf2cf76aec7044f2bab724d018a70b2ee937f`](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/commit/43baf2cf76aec7044f2bab724d018a70b2ee937f),
+already qualified in [run 48241414154](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48241414154),
+with a worst setup margin of **+0.202 ns**. The rounded artwork changes its ROM
+contents and still requires a new complete FPGA build and distribution
+qualification. The baseline result does not qualify these new assets.
 
 ## Visual changes
 
-All 83 nonempty family illustrations have filled material planes, stronger
-contrast against the dashboard, a dark contour and static light/shadow along
-their casing and control rims. Rounded shell corners and grip planes are
-generated geometrically. The native artwork remains deliberately simplified at
-160 × 64; the higher-resolution style study is not a pixel-exact specification.
+The 83 nonempty family illustrations use simple filled casings and discreet
+edges. Curved shells and grips are generated directly on the native pixel grid;
+families with rectangular bodies retain their characteristic shape. The six
+principal review models are **SNES, Mega Drive 6-button, PSX/DualShock, Saturn,
+Nintendo 64 and GameCube**. Their outlines follow the approved visual direction
+while retaining every interactive region. The native artwork remains
+deliberately simplified at 160 × 64; the higher-resolution style study is not a
+pixel-exact specification or a promise of vector-quality curves.
 
 SNES, N64, NES, GameCube, Dreamcast, Neo Geo, CD32 and Atari examples use distinct
 resting colors for their existing controls. The PSX family keeps dark face caps
@@ -21,26 +31,30 @@ labels. These are family illustrations, not a claim about a particular
 manufacturer or revision. No vendor logos, traced images or new input mappings
 were introduced.
 
-The ordered 24-slot control bindings, every live-zone pixel and both axis
-descriptors are identical to the previous artwork. Static casing changes do
-not shift the places that light up. Digital activation remains `#59D8DB` and
-supported analog activation remains `#FFC07D`; their validity and verified-map
-gates are unchanged. Static symbols remain visible on activated buttons.
+The ordered 24-slot control bindings, every live-zone pixel, axis descriptors
+and resting RGB values of the controls are exactly identical to the `43baf2c`
+baseline. Static casing changes do not shift the places that light up. Digital
+activation remains `#59D8DB` and supported analog activation remains `#FFC07D`;
+their validity and verified-map gates are unchanged. Static symbols remain
+visible on activated buttons.
 
 ## Native previews
 
-- [Six principal families, released](controller-art-visual-draft.png).
+- [SNES, Mega Drive 6-button, PSX/DualShock, Saturn, N64 and GameCube, released](controller-art-visual-draft.png).
 - [The same six, mapped controls pressed](controller-art-visual-draft-pressed.png).
 - [Eight more families, released](controller-art-visual-draft-more.png).
 - [The same eight, mapped controls pressed](controller-art-visual-draft-more-pressed.png).
 - [Complete gallery of the 83 illustrations plus empty RAW slot](controller-art-gallery.png).
-- [Intermediate 640 × 480 RTL capture: SNAC SNES and generic USB](controller-lab-visual-draft-snac-snes-usb.png).
+- [Rounded artwork in the 640 × 480 dashboard](controller-lab-rounded-simulation.png).
+- [Rounded PlayStation artwork with native SNAC reports](controller-lab-rounded-psx.png).
+- [Classic SNAC 1P with the unavailable P2 panel shaded](controller-lab-rounded-snac1p.png).
 
 Review boards show an integer 3× zoom of fresh 160 × 64 ROM output. The gallery
-uses integer 2× zoom. The captured dashboard is a deterministic RTL simulation;
-its input state is test stimulus. The final combined candidate captures are
-listed in [the revision notes](REVISION-1.1.1.md#visual-evidence), including
-the adapter selector and inactive-port presentation.
+uses integer 2× zoom. The three rounded dashboard captures are deterministic
+RTL simulations with test stimulus. Their provenance and validation scope are
+listed in [the rounded-artwork review](CONTROLLER_ART_ROUNDED.md#rtl-captures).
+The earlier 1.1.1 captures in [the revision notes](REVISION-1.1.1.md#visual-evidence)
+remain evidence of that earlier artwork state and the adapter-selector work.
 
 Run the pinned Pillow generator to reproduce the artwork and boards:
 
@@ -90,8 +104,8 @@ This changes initialization only, preserving the read pipeline and latency.
 
 ## Renderer and timing scope
 
-Shell lighting is baked into ROM texels; there is no runtime lighting or
-gradient calculation. The renderer retains the 72-bit resting-color metadata
+Shell curves and subtle edges are baked into ROM texels; the FPGA performs no
+curve evaluation, lighting or gradient calculation. The renderer retains the 72-bit resting-color metadata
 per port and resolves all 32 texel colors during frame preparation: eight body
 colors and 24 control-zone colors. Pressed cyan has priority over the analog
 highlight, and an invalid or unknown mapping uses the resting color.
@@ -111,37 +125,50 @@ blanking budget. The five added words per port account for 30 extra clocks
 24-control pass and adds no preparation states. Pixel request-to-RGB latency
 remains one clock, with unchanged text/raster/sync alignment.
 
-The complete build of `1369827e4da73959dff4f0b618a9ba73661ca06d`
+The earlier complete build of `1369827e4da73959dff4f0b618a9ba73661ca06d`
 ([run 48204574922](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48204574922))
 recovered the screen-buffer RAM inference and passed the Fitter. Its setup
 margin was -0.076 ns on the atlas-ROM-to-color path, so it did not qualify an
-RBF. Resolving colors during preparation addresses that path; synthesis fit,
-routing and all five timing categories still require a new complete build.
+RBF. Resolving colors during preparation corrected that path in the `43baf2c`
+baseline: run 48241414154 passed compilation and all five timing categories,
+with worst setup **+0.202 ns**, hold **+0.099 ns**, recovery **+3.385 ns**,
+removal **+0.353 ns** and minimum pulse width **+1.122 ns**. The rounded-artwork
+revision keeps that renderer unchanged. Its own synthesis, placement, routing
+and timing results remain pending.
 
-## Validation completed for the artwork change
+## Validation completed for the rounded artwork
 
 The comparison baseline is commit
-`a5554d5e6657b9a5fa4a39dc0ac19e179bbaf3d8`.
+`43baf2cf76aec7044f2bab724d018a70b2ee937f`.
 
 | Check | Result |
 | --- | --- |
 | All 860,160 texels compared against the baseline | Every live-zone mask is exactly unchanged |
 | Catalogue identity and geometry | Art IDs, names, ordered controls, Auto IDs, manual profiles and axis descriptors unchanged for all 84 slots |
 | Original metadata bits 192–399 | Identical canonical controls and axis descriptors for every art |
-| Static artwork coverage | All 83 nonempty illustrations restyled; dimensions and word counts unchanged |
-| `art_palette_tb` | PASS: 2,686 RGB checks; all 83 illustrations; eight independent family-color references; all 24 indices, palette 0, legacy fallback, port isolation, frame stability and one-clock output |
+| Resting RGB of every control slot | Exactly unchanged; static casing colors may differ |
+| Atlas capacity | 84 slots, 83 illustrations, 160 × 64 texels per slot, five bits per texel and 2,688 metadata words retained |
+| `art_select_tb` | PASS: 2,328 checks; both ID namespaces, manual guides, generic USB and live identity transitions |
+| `art_palette_tb` | PASS: 2,686 RGB checks; all 83 illustrations; all 24 indices, legacy fallback, frame stability and one-clock output; 233 preparation clocks |
 | `art_axes_tb` | PASS: 114 RGB checks; sticks, clicks, trigger distinctions, invalid reports and unknown-map gates |
 | `snac_art_tb` | PASS: 715 checks; all 13 protocol selections, PSX mode variants, native press/release and analog/invalidation cases |
 | `art_render_tb` | PASS: bodies, unknown mapping, press/release, validity, frame identity and shared-ROM port alignment |
-| Staging metadata gate | Legacy schema 1 and schema 2 accepted; missing enable and nonzero reserved padding rejected even with a matching file hash |
-| Generator regeneration and whitespace check | PASS |
+| Complete `video_tb` | PASS: raster, 25 MHz pixel enable, blanking, reset, frame snapshots, port isolation and firmware footer |
+| `video_tb +ADAPTER_PORTS` | PASS: raster/pixel enable, frame-coherent BlisSTer → GPA → BlisSTer, shaded RGB, hidden stale state and P1 isolation |
+| Real project staging and staged `art_render_tb` | PASS: generated assets checked and renderer run from the staged project without the repository-only simulation path macro |
+| Artwork and controller-map generator checks | PASS |
 
-The new RGB test observes the renderer's real outputs. Its compatibility cases
+The RGB test observes the renderer's real outputs. Its compatibility cases
 modify ROM stimulus records only; they do not force the renderer's cache,
-state, enable or output. The complete CI suite and physical controller tests
-were not run as part of this isolated artwork task.
+state, enable or output. The
+[validation record](controller-art-rounded-validation.json) covers the listed
+HDL subset plus the complete video and adapter scenarios, not a rerun of the
+entire standalone or Enhanced suites. A new complete CI/Quartus qualification,
+RBF generation and physical controller tests remain pending for the
+rounded-artwork revision.
 
 The [coverage table](CONTROLLER_ART_COVERAGE.md) distinguishes the 83 pictures
 from the implemented native SNAC protocols. No new SNAC protocol is implied by
-this visual revision. Distribution qualification must understand the new
-metadata contract before it can qualify a binary built from these sources.
+this visual revision. The metadata contract is unchanged from the qualified
+`43baf2c` baseline; distribution must still qualify a new binary against its
+exact source revision and build evidence.

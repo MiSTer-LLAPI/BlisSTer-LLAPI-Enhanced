@@ -1,0 +1,233 @@
+{
+  "schema_version": 1,
+  "project": "Controller Lab",
+  "change": "Rounded native artwork; existing atlas dimensions, control semantics and runtime RTL retained.",
+  "source_at_execution": {
+    "base_commit": "43baf2cf76aec7044f2bab724d018a70b2ee937f",
+    "source_dirty": true,
+    "source_branch": "controller-lab-rounded-art",
+    "template_commit": "d6324f239f43d3b357ddcd82326e10533e32af6e",
+    "staging_created_utc": "2026-12-09T08:02:04.749421+00:00",
+    "provenance_note": "The base commit identifies the starting revision. This validation used the modified rounded-artwork working tree, not a clean checkout of that commit. The input hashes below identify the tested bytes.",
+    "captured_inputs_stable_through_validation": true,
+    "test_execution_modified_source": false
+  },
+  "tool_versions": {
+    "iverilog": "12.0",
+    "pillow": "13.0.0"
+  },
+  "scope": {
+    "requested_local_checks_passed": true,
+    "hdl_subset": [
+      "art_select_tb",
+      "art_render_tb",
+      "art_palette_tb",
+      "art_axes_tb",
+      "snac_art_tb",
+      "video_tb"
+    ],
+    "complete_video_regression": true,
+    "complete_adapter_ports_regression": true,
+    "full_standalone_suite_run": false,
+    "enhanced_regression_suites_run": false,
+    "compile_logs_empty": true,
+    "quartus_run": false,
+    "physical_hardware_validated": false,
+    "new_rbf_status": "pending compilation and timing qualification",
+    "published": false
+  },
+  "atlas_checked": {
+    "art_count": 84,
+    "original_illustrations": 83,
+    "manual_profiles": 55,
+    "illustrated_auto_ids": 80,
+    "explicit_raw_auto_id": 45,
+    "sprite_width": 160,
+    "sprite_height": 64,
+    "pixel_bits": 5,
+    "pixel_words": 860160,
+    "pixel_mem_bytes": 5160960,
+    "metadata_words": 2688,
+    "metadata_word_bits": 16,
+    "metadata_words_per_art": 32,
+    "maximum_zones_per_art": 24,
+    "mem_mif_equivalence_validated_by_staging": true,
+    "generated_output_hashes_validated": true
+  },
+  "pass_results": {
+    "generator-maps": "PASS controller map generation",
+    "generator-art": "PASS controller art --check: 84 slots, 83 original illustrations, 55 manual profiles, 80 illustrated Auto IDs; ID45 explicitly RAW; max 24/24 zones; 860160 pixel words, 2688 metadata words.",
+    "art_select_tb": "PASS art select: 2328 checks, 256 IDs x two namespaces, all manual guides, generic USB, raw-map independence and live PSX/N64/manual transitions",
+    "art_render_tb": "PASS art renderer: distinct bodies, unknown map, control press/release, validity, frame identity, shared ROM port alignment",
+    "art_palette_tb": "PASS art palettes: 2686 RGB checks, 83 illustrations, schema2 colors, eight physical color families, all24 indices, legacy fallback, frame stability, pixel latency; prep 233 clocks",
+    "art_axes_tb": "PASS art axes: 114 RGB checks, PSX/N64/GC stick movement, frame stability, stick clicks, Wii L-vs-ZL, USB LT-vs-L1, GC/DC FW3 analog triggers and validity/map gates",
+    "snac_art_tb": "PASS SNAC art: 715 checks, 13 selected bodies, all physical buttons press/release, native PSX modes, analog slots and invalidation",
+    "video_tb": "PASS video: raster,25MHz CE,blanking,reset,frame snapshots,port isolation,firmware footer mode=0",
+    "video_adapters": "PASS video adapters: raster/CE, frame-coherent BlisSTer->GPA->BlisSTer, full shaded RGB, stale buttons/axes/tests hidden, P1 isolation",
+    "generator-staged-art": "PASS controller art --check: 84 slots, 83 original illustrations, 55 manual profiles, 80 illustrated Auto IDs; ID45 explicitly RAW; max 24/24 zones; 860160 pixel words, 2688 metadata words.",
+    "art_render_staged": "PASS art renderer: distinct bodies, unknown map, control press/release, validity, frame identity, shared ROM port alignment"
+  },
+  "coverage_counts": {
+    "art_select_checks": 2328,
+    "palette_rgb_checks": 2686,
+    "palette_illustrations": 83,
+    "metadata_preparation_clocks": 233,
+    "axis_rgb_checks": 114,
+    "snac_art_checks": 715,
+    "snac_selected_bodies": 13
+  },
+  "captures": [
+    {
+      "file": "Utilities/LLAPI-Tool/docs/controller-lab-rounded-simulation.png",
+      "fixture_args": [
+        "+USB_SECOND",
+        "+DIAGRAM_PREVIEW",
+        "+CAPTURE_ONLY"
+      ],
+      "frame": 1,
+      "dimensions": [
+        640,
+        480
+      ],
+      "png_bytes": 20036,
+      "png_sha256": "5358fdbeaa27a92c4ab024c5de2db06786a2a61ce807690c6be7e954abca4e6f",
+      "ppm_sha256": "cba981590a8eca917f0e73d13cbcc60aa06777709925156cab0561ba11ebfa03",
+      "rgb_sha256": "2eb6008191b43d4adccc1b3f741b4121e772f92fc1fbd0af4b400cde1bf2ca67",
+      "png_encoding_rgb_identical": true
+    },
+    {
+      "file": "Utilities/LLAPI-Tool/docs/controller-lab-rounded-psx.png",
+      "fixture_args": [
+        "+SNAC_PSX",
+        "+CAPTURE_ONLY"
+      ],
+      "frame": 1,
+      "dimensions": [
+        640,
+        480
+      ],
+      "png_bytes": 17223,
+      "png_sha256": "b11810999660460a6e24741a661dfd440646c4f5e86628382260367f4a57510f",
+      "ppm_sha256": "ea5b7eafbc97319464c073eb16021db249f0bc0f7d35124ee233499d9227f51e",
+      "rgb_sha256": "4ec42e60fb6751bd778ac43e39394968482a316a02f82881fdc8f1bf9bab6d7c",
+      "png_encoding_rgb_identical": true
+    },
+    {
+      "file": "Utilities/LLAPI-Tool/docs/controller-lab-rounded-snac1p.png",
+      "fixture_args": [
+        "+SNAC_SINGLE",
+        "+CAPTURE_ONLY"
+      ],
+      "frame": 1,
+      "dimensions": [
+        640,
+        480
+      ],
+      "png_bytes": 13875,
+      "png_sha256": "0749a2aed1087e4b8bc1de657190d9929e99be4e2989a3cfad4e5c2c364461cb",
+      "ppm_sha256": "5d2b6ffe059b0ed41fe302cb0b48f2f54cf0a548c04452db83079cfc40152602",
+      "rgb_sha256": "93fdc68fa0151d58e624151a6551f3f32145bdda3dc1fec2fc196db3834a10f9",
+      "png_encoding_rgb_identical": true
+    }
+  ],
+  "p2_unavailable_comparison": {
+    "reference_at_commit": "43baf2cf76aec7044f2bab724d018a70b2ee937f",
+    "reference_file": "Utilities/LLAPI-Tool/docs/controller-lab-1.1.1-snac-classic-1p.png",
+    "bounds_inclusive": [
+      328,
+      40,
+      631,
+      423
+    ],
+    "pixels": 116736,
+    "mismatches": 0,
+    "colors_rgb_hex": [
+      "101820",
+      "24313b",
+      "74818c"
+    ],
+    "rgb_sha256": "56c315640d13b96e35f2f0d67eb13747259742a8b786867caba0eff27876c9b4"
+  },
+  "source_sha256": {
+    "Utilities/LLAPI-Tool/build.py": "cca742618e9d84da1e1c7cc5338b5eb842fe128d2fa233e58d8e78089febe6d8",
+    "Utilities/LLAPI-Tool/capture_png.py": "6da975b34e32bb090d3b0f697c36e79012fa236ae16a830c657eb9b575f3dc1d",
+    "Utilities/LLAPI-Tool/controller_art.json": "d9d232185db4a63a581e554668218637e1e600a2e5e519b6ff8e9976bddbba72",
+    "Utilities/LLAPI-Tool/profiles.json": "fbe6259792b3c49e7d25362822fbebb5b2eee8c837fef102499ad552b49dca84",
+    "Utilities/LLAPI-Tool/requirements-art.txt": "d42e78753225602b339346c99ae464c93a40eb7564bd99bd741cd5284b1df9c0",
+    "Utilities/LLAPI-Tool/rtl/bu_link.sv": "5b297c0bf6ff0e6a9bd886f4b2dbc769d21c64e6ce4d4915fa9c862c16c60a30",
+    "Utilities/LLAPI-Tool/rtl/bu_uart.sv": "603c23f4e32ab9908b3bd6869bdadb4215923be5b3ad399d83142275ac282825",
+    "Utilities/LLAPI-Tool/rtl/controller_art_metadata.hex": "80e764e69814e2ff79932d0eeec93db56271544ce225efbb9965d5a736c75a21",
+    "Utilities/LLAPI-Tool/rtl/controller_art_pixels.mem": "b4758d504d9a9355981e88a330722a261ae6e28b26068b3773c81cf73dad8057",
+    "Utilities/LLAPI-Tool/rtl/controller_art_pixels.mif": "7e259b1889843b3a7ea2519d3f266be8be7f9f159a7d2ba79540e6b2b1fb3ace",
+    "Utilities/LLAPI-Tool/rtl/llapi_auto_rumble.sv": "05f3d5be4260a93cee0313dd124c3dd44e7a8d38a150d59119dd83cd3d97b5dc",
+    "Utilities/LLAPI-Tool/rtl/llapi_autofire_test.sv": "cd242421e72b5460369d50c49889bd03bc3259277e4b0156078400357cabda04",
+    "Utilities/LLAPI-Tool/rtl/llapi_axis_test.sv": "f072c03d2319b55d142a1af0a08bf544fd8fe713220ae362e94b9a00639fbcc1",
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_art.sv": "8dd69d375cad2041c731b12bd474ced184e9ec7f96bee46acc719274fc5a9dd5",
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_art_catalog.svh": "ae50403b9307ed28ae3545927c41c3f587d5c89c8127c6d403b8e4a505ec7cb1",
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_art_select.sv": "178558d5424ea75e7f3c1eebbe71eeb2bab5b0c8716f370c621807b9704699b3",
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_map.sv": "aab8151ec180c57083bffa3a68c8e6a1ff013aa4a7332c390157b1742db0d221",
+    "Utilities/LLAPI-Tool/rtl/llapi_controller_profile.sv": "516310cb5b9ea129b0fbc218b65c2770cd33ad71dd2ea83d11fa1b674171208b",
+    "Utilities/LLAPI-Tool/rtl/llapi_diagram_state.sv": "1941b66e09133005d9dce226b1187c4cba6fd74e5976ab5040768402be8ed406",
+    "Utilities/LLAPI-Tool/rtl/llapi_firmware_update.sv": "afba2d952db3403ab8c290e6984c8cbed517ef3cd71d53996d25d969552bb813",
+    "Utilities/LLAPI-Tool/rtl/llapi_legacy_josh.sv": "2406eaefbb70e9b03e830ceafca8411b0c466545cce79f5979837eb50865ab10",
+    "Utilities/LLAPI-Tool/rtl/llapi_legacy_rumble_test.sv": "fd3394cd8bc73812e1b7253f57249997782032f86deacd9743d8c808e353282e",
+    "Utilities/LLAPI-Tool/rtl/llapi_port_diagnostics.sv": "0c40e2986ee1e5e3637df10aeaf8b05a6327ecb6bcd98d1e5e46d28910da9dde",
+    "Utilities/LLAPI-Tool/rtl/llapi_profile_follow.sv": "1b6c922f0d7310e1ab95ae3bd194bfc735fca1d90853cc181ce3805d7a41bc17",
+    "Utilities/LLAPI-Tool/rtl/llapi_rumble_test.sv": "39de462d8001683fc1a26b254692e4681b67dfe558d0693670c083cb60804bf1",
+    "Utilities/LLAPI-Tool/rtl/llapi_snac_bus.sv": "d2a1ff259991a54e1eb316f51a5add0122c51250df45341a19f415c3c13e2516",
+    "Utilities/LLAPI-Tool/rtl/llapi_snac_classic.sv": "391f0b3da7e02b97bbbf5a85257a23996be6acdbf8b5450ed0e85823cc8c45b7",
+    "Utilities/LLAPI-Tool/rtl/llapi_snac_map.sv": "2c15bebe8ec2d43283e91871cd136428cade1536b1d6ae63d51e965554f1d58b",
+    "Utilities/LLAPI-Tool/rtl/llapi_snac_n64.sv": "bf7d41c2d8678c65baea06cacf698b3b6d7ff6bd0d3ebc5f161d3bda397dab37",
+    "Utilities/LLAPI-Tool/rtl/llapi_snac_psx.sv": "6252d469a925b6d7eb3d70a6f48770a09f4b89591694eb82fe2f94d161ff8880",
+    "Utilities/LLAPI-Tool/rtl/llapi_test_font.sv": "3de5e1383182767f59444f97e753d41b9176f82a4e81caceb9cf73c9ae7384bf",
+    "Utilities/LLAPI-Tool/rtl/llapi_test_pll.sv": "8d6044ca70cd1db859e667cc70cd6f76da00f0fada2af4cb2aa00bec3dabbc19",
+    "Utilities/LLAPI-Tool/rtl/llapi_test_port.sv": "ab99ead80e9538504855896b5034e6f92fa5f6a04d79b8c8037174f5008e314e",
+    "Utilities/LLAPI-Tool/rtl/llapi_test_video.sv": "373cac7328754e4a7492d7bb7a1229ee16472b111367bac7f3099a3bd665b0ae",
+    "Utilities/LLAPI-Tool/rtl/llapi_usb_input.sv": "0a697b94915c5c0b7941241968292452470f3f084ae981a44757cbe073f3529b",
+    "Utilities/LLAPI-Tool/rtl/llapi_usb_rumble_test.sv": "c87757039dbaa68a2682dcda72685e3593f72ec889c3db2a75b3fbd82f81ef1b",
+    "Utilities/LLAPI-Tool/tests/art_axes_tb.sv": "f7269673b74dad089c237470e7a10ec3e77503b1e10d341c0acc52fb9f9cc508",
+    "Utilities/LLAPI-Tool/tests/art_palette_tb.sv": "e444f1c79f819197aa9efdb30d90451506317b3ba0d7f8ecdd1d88943870a1d4",
+    "Utilities/LLAPI-Tool/tests/art_render_tb.sv": "973c68781f9312a23023f1ab6e7f7b6d73f3a935afbe7b8be6ee562c7e732225",
+    "Utilities/LLAPI-Tool/tests/art_select_tb.sv": "a5b9a2e8af8f8dc804ca2455885668d5e1c07afca39fe308118333ee92588675",
+    "Utilities/LLAPI-Tool/tests/snac_art_tb.sv": "1bf08db344bdedb96c96e75cb55e2ba6248a3e7cff9e29fe1677cccfa4041db1",
+    "Utilities/LLAPI-Tool/tests/video_tb.sv": "d294e7de8a6d82d374955eb69073dbee4c3bbeb7a758292169e1f7af48c825f6",
+    "Utilities/LLAPI-Tool/tools/generate_controller_art.py": "96dcafda71d34bc167c94f45192a029ff686b8c8e87a1e6629b80f9ae719ade7",
+    "Utilities/LLAPI-Tool/tools/generate_controller_maps.py": "f5e13a6bc4433d3a9e63f3671089520280fe26947a99f403e72971aea7ffb887",
+    "rtl/llapi_enhanced.sv": "b03acafd0f92f50ce86f5c838a8c5bf5f6a4474bab43e2cb3181b28a9aadaf02",
+    "rtl/llapi_enhanced_v13.sv": "8af6ab093840482d04d18b52168b74e864af65341955ec1148254a666fb48b8b"
+  },
+  "compiled_video_image_sha256": "41e83328b346c2ed3cf6c03f94698d122415631dbedb3dff28e08dffda7ca05a",
+  "reproduction": {
+    "working_directory": "repository root",
+    "requirements": [
+      "Icarus Verilog 12.0 with iverilog and vvp on PATH",
+      "Python 3 with Pillow 13.0.0",
+      "Template_MiSTer checkout at d6324f239f43d3b357ddcd82326e10533e32af6e",
+      "Set validation_dir to an output directory outside the repository and template to the pinned template checkout."
+    ],
+    "generator_checks": [
+      "python3 Utilities/LLAPI-Tool/tools/generate_controller_maps.py --check",
+      "python3 Utilities/LLAPI-Tool/tools/generate_controller_art.py --check --review-board"
+    ],
+    "hdl_compile_per_fixture": "iverilog -g2012 -DLLAPI_TEST_SIMULATION -s \"$fixture\" -o \"$validation_dir/$fixture\" rtl/llapi_enhanced.sv rtl/llapi_enhanced_v13.sv Utilities/LLAPI-Tool/rtl/*.sv \"Utilities/LLAPI-Tool/tests/$fixture.sv\"",
+    "hdl_run_per_fixture": "vvp -N \"$validation_dir/$fixture\"",
+    "complete_video": "vvp -N \"$validation_dir/video_tb\" \"+CAPTURE=$validation_dir/dashboard.ppm\"",
+    "complete_adapter_ports": "vvp -N \"$validation_dir/video_tb\" +ADAPTER_PORTS",
+    "additional_capture": "vvp -N \"$validation_dir/video_tb\" <fixture_args from the capture entry> \"+CAPTURE=$validation_dir/capture.ppm\"",
+    "png_encoding": "python3 Utilities/LLAPI-Tool/capture_png.py \"$validation_dir/capture.ppm\" \"$validation_dir/capture.png\"",
+    "staging": "python3 Utilities/LLAPI-Tool/build.py --template \"$template\" --output \"$validation_dir/staged\" --allow-dirty",
+    "staged_working_directory": "$validation_dir/staged; set repository to the original repository root",
+    "staged_generator_check": "python3 tools/generate_controller_art.py --check --no-gallery",
+    "staged_compile": "iverilog -g2012 -s art_render_tb -o \"$validation_dir/art_render_staged\" rtl/*.sv \"$repository/Utilities/LLAPI-Tool/tests/art_render_tb.sv\"",
+    "staged_run": "vvp -N \"$validation_dir/art_render_staged\""
+  },
+  "assumptions_and_limits": [
+    "Recorded results are from the existing unmodified tests. Hardcoded physical RGB expectations were retained.",
+    "The three versioned images are actual RTL raster output with synthetic fixture inputs, captured at frame 1 with CAPTURE_ONLY. They are not photographs or captures from a running MiSTer.",
+    "CAPTURE_ONLY results are separate from the complete video and ADAPTER_PORTS runs listed above.",
+    "P2 equality compares all 116736 pixels of the unavailable card against the historical classic-1p PNG stored at the base commit. It does not assert equality of the changed active artwork.",
+    "PNG encoding was checked against the original emitted PPM RGB values. The PPM and compiled-binary hashes provide provenance without claiming those transient files are versioned here. PASS lines are embedded instead of linking transient logs.",
+    "The staging run used --allow-dirty for local source validation only; it is not a distributable build receipt.",
+    "No full standalone or Enhanced regression suite, Quartus compilation, timing qualification, RBF generation, physical hardware test or publication was performed. A new RBF remains pending."
+  ]
+}
