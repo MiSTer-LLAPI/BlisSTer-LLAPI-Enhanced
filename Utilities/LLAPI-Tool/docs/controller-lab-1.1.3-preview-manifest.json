@@ -1,55 +1,79 @@
 {
   "description": "Deterministic captures from the real video RTL with synthetic inputs; not hardware captures.",
   "version": "1.1.3",
+  "generated_utc": "2026-12-09T13:01:08.513328+00:00",
+  "started_utc": "2026-12-09T12:57:42.639119+00:00",
   "video_source_sha256": "52f0d7570e870c7ad1b32fa903954cc733d273fddce9c7008cecad2e0e09ca23",
   "testbench_sha256": "25348f49e11f6ebbff9c5bba1c049954ae2b6746c5cdaa14be596d81cdbbf76b",
+  "source_files_sha256": {
+    "rtl/llapi_test_video.sv": "52f0d7570e870c7ad1b32fa903954cc733d273fddce9c7008cecad2e0e09ca23",
+    "tests/video_tb.sv": "25348f49e11f6ebbff9c5bba1c049954ae2b6746c5cdaa14be596d81cdbbf76b",
+    "tools/generate_controller_art.py": "938d531e2cbbf2a32c5516fb73d1f0c8001af38d9bb7c53da2bbc3acf66a565d",
+    "controller_art.json": "b818309c062922b4a47b757c12004c336195b5cad36facca7e6f07408e7fddca",
+    "rtl/llapi_controller_art.sv": "8dd69d375cad2041c731b12bd474ced184e9ec7f96bee46acc719274fc5a9dd5",
+    "rtl/llapi_controller_art_select.sv": "178558d5424ea75e7f3c1eebbe71eeb2bab5b0c8716f370c621807b9704699b3",
+    "rtl/llapi_controller_art_catalog.svh": "ae50403b9307ed28ae3545927c41c3f587d5c89c8127c6d403b8e4a505ec7cb1",
+    "rtl/controller_art_pixels.mem": "951b3cc8af18cdd46a49d45781dd99b9cab0def01044c7bd2a74a2e3155a06ee",
+    "rtl/controller_art_pixels.mif": "c39a116204cf1eb08a6d97fedf88968baa744955998115e9f29d5479e63a048b",
+    "rtl/controller_art_metadata.hex": "eee78707295b037da1df24eb4f39caf55f30d6fa336119e3f876dcc54daec4be"
+  },
+  "art_revision": {
+    "previous_source_commit": "707a59254e12b012b0fbc40bae33a53b29ecfcd9",
+    "previous_pixels_sha256": "4c6a3cc42335ea3e77be96b0d9681036a6a10ea48a57fe5fbafd41e935d10ef4",
+    "generator_sha256": "938d531e2cbbf2a32c5516fb73d1f0c8001af38d9bb7c53da2bbc3acf66a565d",
+    "pixels_mem_sha256": "951b3cc8af18cdd46a49d45781dd99b9cab0def01044c7bd2a74a2e3155a06ee",
+    "pixels_mif_sha256": "c39a116204cf1eb08a6d97fedf88968baa744955998115e9f29d5479e63a048b",
+    "metadata_sha256": "eee78707295b037da1df24eb4f39caf55f30d6fa336119e3f876dcc54daec4be"
+  },
   "captures_and_tests": [
     {
       "name": "firmware",
       "command": [
         "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
         "-N",
-        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/video_tb",
         "+USB_SECOND",
         "+DIAGRAM_PREVIEW",
         "+FIRMWARE_PREVIEW",
         "+CAPTURE_ONLY",
         "+CAPTURE_FRAME=1",
-        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/firmware.ppm"
+        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/firmware.ppm"
       ],
-      "elapsed_seconds": 31.5,
+      "elapsed_seconds": 33.7,
       "stdout": "CAPTURE frame 1 complete: deterministic RTL frame; full regression is a separate run\nUtilities/LLAPI-Tool/tests/video_tb.sv:485: $finish called at 33599991000 (1ps)\n",
       "exit": 0,
       "image": "controller-lab-1.1.3-firmware.png",
       "sha256": "a596422091f46a281bce5b3c30a9fe84497a32e09b2c1f3d04fe5166e32faafb",
-      "frame": 1
+      "frame": 1,
+      "unchanged_from_previous": true
     },
     {
       "name": "gpa",
       "command": [
         "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
         "-N",
-        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/video_tb",
         "+ADAPTER_PORTS",
         "+CAPTURE_FRAME=3",
-        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/gpa.ppm"
+        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/gpa.ppm"
       ],
-      "elapsed_seconds": 94.4,
+      "elapsed_seconds": 97.7,
       "stdout": "PASS video adapters: raster/CE, frame-coherent BlisSTer->GPA->BlisSTer, full shaded RGB, stale buttons/axes/tests hidden, P1 isolation\nUtilities/LLAPI-Tool/tests/video_tb.sv:568: $finish called at 100799991000 (1ps)\n",
       "exit": 0,
       "image": "controller-lab-1.1.3-gpa.png",
       "sha256": "59c14e5e861d2c534cd5acd7d8fcc36de1ec9639d3dc7ab5aad2bd93a7bc806e",
-      "frame": 3
+      "frame": 3,
+      "unchanged_from_previous": true
     },
     {
       "name": "input-banner",
       "command": [
         "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
         "-N",
-        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/video_tb",
         "+INPUT_BANNER"
       ],
-      "elapsed_seconds": 94.8,
+      "elapsed_seconds": 103.9,
       "stdout": "PASS video input banner: native/mixed USB/both USB/SNAC/GPA unavailable, literal RGB glyphs, frame-coherent selection\nUtilities/LLAPI-Tool/tests/video_tb.sv:520: $finish called at 100799991000 (1ps)\n",
       "exit": 0
     },
@@ -58,22 +82,24 @@
       "command": [
         "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
         "-N",
-        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/video_tb",
         "+CONTROLLER_PRESENCE",
-        "+RECONNECT_CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/reconnected.ppm",
+        "+RECONNECT_CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/reconnected.ppm",
         "+CAPTURE_FRAME=2",
-        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/insert-controller.ppm"
+        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/insert-controller.ppm"
       ],
-      "elapsed_seconds": 160.5,
+      "elapsed_seconds": 169.3,
       "stdout": "PASS video controller presence: stale manual/RAW art cleared, literal insert prompt, paused/USB/SNAC preserved, fresh controller redetected, frame coherence\nUtilities/LLAPI-Tool/tests/video_tb.sv:540: $finish called at 167999991000 (1ps)\n",
       "exit": 0,
       "image": "controller-lab-1.1.3-insert-controller.png",
-      "sha256": "2b3f4a8a5976d87960ce0e706d5d72678c689bd0a045598cd65c73171bfd075f",
+      "sha256": "b8a675c99f4b5c69fa03f1e2a7f581b894503d0a8194408fe97a08ddcdfb699c",
       "frame": 2,
+      "unchanged_from_previous": false,
       "reconnected": {
         "image": "controller-lab-1.1.3-reconnected.png",
-        "sha256": "6c594c58a90718464d434885551aa4dff376ebb68ce15ce65d48889585690896",
-        "frame": 9
+        "sha256": "57caead1c8c17f95fd7dfa02a332a0dc0d989c0cbee50570e3f991e87e04d00e",
+        "frame": 9,
+        "unchanged_from_previous": false
       }
     },
     {
@@ -81,54 +107,57 @@
       "command": [
         "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
         "-N",
-        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/video_tb",
         "+USB_SECOND",
         "+DIAGRAM_PREVIEW",
         "+CAPTURE_FRAME=1",
-        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/simulation.ppm"
+        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/simulation.ppm"
       ],
-      "elapsed_seconds": 62.2,
+      "elapsed_seconds": 68.2,
       "stdout": "PASS video: raster,25MHz CE,blanking,reset,frame snapshots,port isolation,firmware footer mode=0\nUtilities/LLAPI-Tool/tests/video_tb.sv:513: $finish called at 67199991000 (1ps)\n",
       "exit": 0,
       "image": "controller-lab-1.1.3-simulation.png",
       "sha256": "343ad993ca14052b071e89c96665c51f52d925fd1d0d985e1c5a632d5ac99e0a",
-      "frame": 1
+      "frame": 1,
+      "unchanged_from_previous": true
     },
     {
       "name": "snac",
       "command": [
         "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
         "-N",
-        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/video_tb",
         "+SNAC_PREVIEW",
         "+CAPTURE_ONLY",
         "+CAPTURE_FRAME=1",
-        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/snac.ppm"
+        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/snac.ppm"
       ],
-      "elapsed_seconds": 30.6,
+      "elapsed_seconds": 33.2,
       "stdout": "CAPTURE frame 1 complete: deterministic RTL frame; full regression is a separate run\nUtilities/LLAPI-Tool/tests/video_tb.sv:485: $finish called at 33599991000 (1ps)\n",
       "exit": 0,
       "image": "controller-lab-1.1.3-snac.png",
       "sha256": "e4414b2d8334042e74662adaf6df1c1698e0be7376f1a783f786347c1027bafb",
-      "frame": 1
+      "frame": 1,
+      "unchanged_from_previous": true
     },
     {
       "name": "snac-classic-1p",
       "command": [
         "/workspace/scratch/3e485ab3c7b7/sim-tools/bin/vvp",
         "-N",
-        "/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/video_tb",
+        "/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/video_tb",
         "+SNAC_SINGLE",
         "+CAPTURE_ONLY",
         "+CAPTURE_FRAME=1",
-        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-menu-clarity-validation/snac-classic-1p.ppm"
+        "+CAPTURE=/workspace/scratch/3e485ab3c7b7/controller-n64-video-refresh/snac-classic-1p.ppm"
       ],
-      "elapsed_seconds": 30.7,
+      "elapsed_seconds": 33.0,
       "stdout": "CAPTURE frame 1 complete: deterministic RTL frame; full regression is a separate run\nUtilities/LLAPI-Tool/tests/video_tb.sv:485: $finish called at 33599991000 (1ps)\n",
       "exit": 0,
       "image": "controller-lab-1.1.3-snac-classic-1p.png",
       "sha256": "50b70fc9d6ef546a7242cbb5e45e41e4514d6f0f6605d110835523cfbc5a6094",
-      "frame": 1
+      "frame": 1,
+      "unchanged_from_previous": true
     }
   ]
 }

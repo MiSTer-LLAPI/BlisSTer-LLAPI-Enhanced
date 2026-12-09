@@ -1028,8 +1028,8 @@
       "axes": [
         {
           "x": 80,
-          "y": 40,
-          "radius": 9,
+          "y": 38,
+          "radius": 6,
           "x_axis": 0,
           "y_axis": 1,
           "click": null
@@ -6558,17 +6558,17 @@
   ],
   "generated_files": {
     "rtl/controller_art_pixels.mem": {
-      "sha256": "4c6a3cc42335ea3e77be96b0d9681036a6a10ea48a57fe5fbafd41e935d10ef4",
+      "sha256": "951b3cc8af18cdd46a49d45781dd99b9cab0def01044c7bd2a74a2e3155a06ee",
       "words": 860160,
       "word_bits": 5
     },
     "rtl/controller_art_pixels.mif": {
-      "sha256": "a1e791e7001c99c6ba494342397c8290669d9695b7285f006c86ed54c7f2b5a2",
+      "sha256": "c39a116204cf1eb08a6d97fedf88968baa744955998115e9f29d5479e63a048b",
       "words": 860160,
       "word_bits": 5
     },
     "rtl/controller_art_metadata.hex": {
-      "sha256": "80e764e69814e2ff79932d0eeec93db56271544ce225efbb9965d5a736c75a21",
+      "sha256": "eee78707295b037da1df24eb4f39caf55f30d6fa336119e3f876dcc54daec4be",
       "words": 2688,
       "word_bits": 16
     },

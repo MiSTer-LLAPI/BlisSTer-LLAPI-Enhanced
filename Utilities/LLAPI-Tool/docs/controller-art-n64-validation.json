@@ -1,0 +1,1214 @@
+{
+  "schema_version": 1,
+  "recorded_at_utc": "2026-12-09T12:59:20.019628+00:00",
+  "status": "PASS: N64 artwork contract, unchanged other 83 sprites and four targeted HDL fixtures; new FPGA qualification pending",
+  "source": {
+    "baseline_commit": "707a59254e12b012b0fbc40bae33a53b29ecfcd9",
+    "published_artwork_baseline": "4a637aa818af22f3b36860ca75af7888395932de",
+    "baseline_generated_files_equal_published": true,
+    "target_version": "1.1.3",
+    "working_tree_during_validation": true,
+    "hardware_capture": false,
+    "new_fpga_qualification": "pending"
+  },
+  "contract": {
+    "art_count": 84,
+    "sprite_dimensions": [
+      160,
+      64
+    ],
+    "pixel_bits": 5,
+    "pixel_words": 860160,
+    "metadata_words": 2688,
+    "changed_art_ids": [
+      12
+    ],
+    "changed_n64_texels": 4837,
+    "mif_independently_decoded_equals_mem": true,
+    "all_83_other_textures_metadata_and_catalog_records_identical": true,
+    "non_n64_texels_compared": 849920,
+    "non_n64_atlas_sha256": "b928122acd3bfabbf33e7ba3ff88360ad9114650f48910a4bed5587af67428dd",
+    "catalog_header_identical": true,
+    "renderer_mapping_and_identity_files_identical": [
+      "profiles.json",
+      "controller_maps.json",
+      "rtl/llapi_controller_art.sv",
+      "rtl/llapi_controller_art_select.sv",
+      "rtl/llapi_controller_map.sv",
+      "rtl/llapi_diagram_state.sv",
+      "rtl/llapi_snac_map.sv"
+    ],
+    "unchanged_sprites": [
+      {
+        "art_id": 0,
+        "name": "RAW / NO ART",
+        "texture_sha256": "84ff92691f909a05b224e1c56abb4864f01b4f8e3c854e4bb4c7baf1d3f6d652",
+        "metadata_text_sha256": "bf2d64e42102a14b059fabeeec517d355a60ed4a30f19f28893e4009b56adc1d"
+      },
+      {
+        "art_id": 1,
+        "name": "USB GENERIC PAD",
+        "texture_sha256": "6cacf2834510dabaf3fa7102d52cf7db080441808ed17b17043458e49bae721d",
+        "metadata_text_sha256": "465d7dab4355eb83a54804a0bf8b2065318eb2382e86c81f722710a521f0b38f"
+      },
+      {
+        "art_id": 2,
+        "name": "NES",
+        "texture_sha256": "9ae8f83356ebff3670e9c6cba14f505db296efc820ddc8a453b573944344c3aa",
+        "metadata_text_sha256": "3bbc116ec439f80e1608e5f0ac2151cd31e41623d9be20d903fbd400d303fe6d"
+      },
+      {
+        "art_id": 3,
+        "name": "SNES",
+        "texture_sha256": "0e348f1999a24d8feb170ba6ee42f041929cafb6bad3f326fc3126e08478eea8",
+        "metadata_text_sha256": "4393b8548b47604d91d7fb80f3c978f75a0d58a07815665ba9c8db62d923be99"
+      },
+      {
+        "art_id": 4,
+        "name": "SNES NTT KEYPAD",
+        "texture_sha256": "a06be548099ad5dabbcf4e17c3f0f3e6a2f6bdbeb431d16a2e926446547dc75c",
+        "metadata_text_sha256": "cd9425be2e18ddbad9d9926831582213c26eda54ccac099eaf012382610e0340"
+      },
+      {
+        "art_id": 5,
+        "name": "MEGA DRIVE 3BTN",
+        "texture_sha256": "ce1c00fd07f128784349e0af64f9f69dd43bfffe6bde9ec064728978e6d7e01c",
+        "metadata_text_sha256": "eb63c1f4ddb88aeac4395f8a24d7f47c72709e023b783b865f8908ef4823b685"
+      },
+      {
+        "art_id": 6,
+        "name": "MEGA DRIVE 6BTN",
+        "texture_sha256": "fdea7e37bd3d4748aa7930ecebdeb92b17ba4b4c5e6d53cdeb1328112e9bf6db",
+        "metadata_text_sha256": "8a5d2a9d00c979d9a70f0c0993d06355d1805fa58d82c0b2d8c392d9b77f3f53"
+      },
+      {
+        "art_id": 7,
+        "name": "MASTER SYSTEM",
+        "texture_sha256": "71be6d86cb6f321df5add7633ada7715f7136b6cc8231bde892237a66aa9c9a1",
+        "metadata_text_sha256": "d0307cddfeacb286d6d539ccb09ee6b7b232aacbc314a63899755845683c6588"
+      },
+      {
+        "art_id": 8,
+        "name": "SATURN DIGITAL",
+        "texture_sha256": "216138d63019a778146e57c0c656408a023972f8f4f534b96ecdd9dd2f376843",
+        "metadata_text_sha256": "ea4f09dbf020b064fb9376113716afebbb831a3329d9dee4d26c79b185c3a13b"
+      },
+      {
+        "art_id": 9,
+        "name": "SATURN ANALOG",
+        "texture_sha256": "a5800724377bb49295e01eb0f9308db6d1f9d17be7c8d720f81fa18d1622e627",
+        "metadata_text_sha256": "5ce235c3c7180f324715dfcf3eadc9614d37ec42135da054d72c6f8ebdd28fc9"
+      },
+      {
+        "art_id": 10,
+        "name": "PSX / DUALSHOCK",
+        "texture_sha256": "31bea5c93bfd9ef85a7e516ca92bca7542282e9e5eac9fedbeab1bf330ccdf9e",
+        "metadata_text_sha256": "e70c425b27e531ab83dc6086819505f7e99fcd6487e43463b5bf34f56d11b538"
+      },
+      {
+        "art_id": 11,
+        "name": "PSX DUALSHOCK 2",
+        "texture_sha256": "31bea5c93bfd9ef85a7e516ca92bca7542282e9e5eac9fedbeab1bf330ccdf9e",
+        "metadata_text_sha256": "5110252ac55aca96a7d135fc4a88acf789ad508571975e7e2b03bf33147141e2"
+      },
+      {
+        "art_id": 13,
+        "name": "GAMECUBE",
+        "texture_sha256": "da07b62859590f1d36eca6d32886c4662885c36e9e60800aad2c8771eaf6b8f3",
+        "metadata_text_sha256": "a99449005691d6774ec7258ea240945a0fef4c89b9affb4e078a7a53ee6a7945"
+      },
+      {
+        "art_id": 14,
+        "name": "PCE / TG16 2BTN",
+        "texture_sha256": "84431e37fc241b9ab4ed6a04cad326c022ebdbf907c84d03c73cf2deb4302fe7",
+        "metadata_text_sha256": "77b7ac1d6e761c81305895b2522f7d030b7f8cf3d98f625901f7b37ad989617c"
+      },
+      {
+        "art_id": 15,
+        "name": "PCE / TG16 6BTN",
+        "texture_sha256": "c6e189cf1a9aa2ff7da7418a8c38951fb89d9cfd6f01b4ca687c8fc4c13b8108",
+        "metadata_text_sha256": "d0d40587a121d019bd8b52d459f1a5df99c1046af0e18b34d71c9bb0d54ff570"
+      },
+      {
+        "art_id": 16,
+        "name": "NEO GEO",
+        "texture_sha256": "d60213108754a6eb97b96bf0b71c36ca96a788782cf2446e9e7a42f13dabad34",
+        "metadata_text_sha256": "8d299a1d0995426ba0ddbd7588178c2ae85126f876f4f986d7135d232a2c1eca"
+      },
+      {
+        "art_id": 17,
+        "name": "JAGUAR",
+        "texture_sha256": "0c53d79000b1533f17d457b4d1c8ea629b197d5e849ec38727b39cffc1f4f5ad",
+        "metadata_text_sha256": "23bbd417188d5f2628fc5d3794966dc1f668d9524fdc95f5ae50ee7ce0b44bcc"
+      },
+      {
+        "art_id": 18,
+        "name": "COLECOVISION",
+        "texture_sha256": "77a7a6fa7bec08bb0928fbfbac6df71e0d860daab0ce33eeb5b83f597105446d",
+        "metadata_text_sha256": "c8832308b7733e91250fb054202dd21cd1966fb3330508c9de520ef2a5fc2b63"
+      },
+      {
+        "art_id": 19,
+        "name": "COLECO SAC",
+        "texture_sha256": "af2b487b8a5f3c8d0b0c1ad365ffb13aa9e58a30f3602c218c86d8aa5f841d71",
+        "metadata_text_sha256": "a691ddd62bc4344af30bb5131b49ac8700705666f3de8e3fde5af8dae45ae236"
+      },
+      {
+        "art_id": 20,
+        "name": "INTELLIVISION",
+        "texture_sha256": "059f159f1922e19847c79d0fb45b649e425730722906521173a7b8474057f183",
+        "metadata_text_sha256": "e73406e4aba4530a067f8dea7d713b88802331923b207f73fee22c4edd786c44"
+      },
+      {
+        "art_id": 21,
+        "name": "ATARI 5200",
+        "texture_sha256": "596c8a961f59c0bb8a43a80b4fc544f758db4f6ff7c53166e9e3cbbc34529d37",
+        "metadata_text_sha256": "caadf4e52f9552ad66dbcea414b969cc1ca026250f5c5af7b2e6a82697a436e4"
+      },
+      {
+        "art_id": 22,
+        "name": "ATARI 7800",
+        "texture_sha256": "3c7bea87e0bdb03365a31ae0ba8c488013647558a84e3c5e38d8926fc92123a4",
+        "metadata_text_sha256": "690fe69f983c4fd60dcf1a3f49ee39029c49d2dbb9b188f00f4f1120707a5616"
+      },
+      {
+        "art_id": 23,
+        "name": "ATARI KEYPAD",
+        "texture_sha256": "0f9009facc14e77b07d402b3443defde3be356aaa944139c1c4ef1a88748fefb",
+        "metadata_text_sha256": "e989d8aa8b0f644a6043b093060aed73173650d45f5bad653194244250e80d24"
+      },
+      {
+        "art_id": 24,
+        "name": "ATARI 2600",
+        "texture_sha256": "3d3f71cbeb989b12ec4db0574ce1edd7ce6688c597e3d21711f9d5293cd0fc5b",
+        "metadata_text_sha256": "8eea3db3126ce63e77a043c4b7bf80c6d3c88738dbf86b854cc8db585e6de3e8"
+      },
+      {
+        "art_id": 25,
+        "name": "GX4000",
+        "texture_sha256": "40c51368eff5b998c10997be0c2612d5c78169744e85ec94a8445551d54e965e",
+        "metadata_text_sha256": "e2aea83ffce777858fb33cfd654d2f03886864ce5ef51af0de70e8d523c4a0c6"
+      },
+      {
+        "art_id": 26,
+        "name": "AMIGA CD32",
+        "texture_sha256": "cda5893a2c3c7be880a0a94aefc504c44689e0ede76ef04bbecae641b46739c4",
+        "metadata_text_sha256": "88e9cde9c6d9015660f5f2378741fd0476beea0022974111272c3b73dce36833"
+      },
+      {
+        "art_id": 27,
+        "name": "3DO",
+        "texture_sha256": "2e3a5a78836ff4a6092dd70dbd97f5bf74a9bab056cb168cfb815b4770bca964",
+        "metadata_text_sha256": "21baf13605ed6f4568c0473591b210feb901ea5902f8631363aab4f01139b422"
+      },
+      {
+        "art_id": 28,
+        "name": "PC-FX",
+        "texture_sha256": "b8e90eb32e0ac88167faac2ac7f9cff80cd60476cddfdd2cceb7bc886e565250",
+        "metadata_text_sha256": "dab04dc2e86217e5fcc8dc18ba22b6c4f7d782fc901915a75b01c4ec1cc5d9e2"
+      },
+      {
+        "art_id": 29,
+        "name": "DREAMCAST",
+        "texture_sha256": "6177d038e478b4fb71c09439c9ff6280f2a43010c5f6a9167bec0772ef271ff2",
+        "metadata_text_sha256": "02feb19a287ac45041b660259654d9bb966b88a69dad805385504e6ce7699e69"
+      },
+      {
+        "art_id": 30,
+        "name": "WII CLASSIC",
+        "texture_sha256": "d01269a37ca65ebb3a593e636f72c904909a66f61b9d956452c2a1937fae1e3a",
+        "metadata_text_sha256": "ca43a76e34a94210ef17a0179252d075366762e426498a14260bb019022b6b53"
+      },
+      {
+        "art_id": 31,
+        "name": "NEGCON",
+        "texture_sha256": "e828aa05f49cb29a3e4f040cada4cf08069a86c39c565ae0cb55306f3faa4b02",
+        "metadata_text_sha256": "d7fdeaa3362d0e076bd7c06e71858892577cdd684a4c24a6202da2b6c0d3043c"
+      },
+      {
+        "art_id": 32,
+        "name": "VIRTUAL BOY",
+        "texture_sha256": "495e0225c3432a16bcef8ddf0f251e2f35159472bd9c8375862158d70c9e8244",
+        "metadata_text_sha256": "680e13b364d3ea8f6087308c2bba3411ec7463bc5ab7043dd3eafe3f732af3e7"
+      },
+      {
+        "art_id": 33,
+        "name": "VECTREX",
+        "texture_sha256": "f95e8f9eaf34c9457f2de8c900f2e5d0ac7c4543f5bc3612cecc50a65065a56b",
+        "metadata_text_sha256": "0b37d54d8874ba839365f6a2ead4c0aa16d17182c84d0370f1607b9256fb47e1"
+      },
+      {
+        "art_id": 34,
+        "name": "PIPPIN ATMARK",
+        "texture_sha256": "8a2b3d6827b9ce8bd7dc96813a0b43b2edd0693520fe9ee72448f866db4e6474",
+        "metadata_text_sha256": "d5c7b8199eda5247f19eefbdf65513713a31f7d59249b8961015b94c9343b6cb"
+      },
+      {
+        "art_id": 35,
+        "name": "PC GAMEPORT",
+        "texture_sha256": "342cb23e796cab13fa1b7423c9fcc53d923c37fd3f6c7d9606d2093fb2204e58",
+        "metadata_text_sha256": "405fea56a72b35244ba3d379596f76f81edda3eabaefee69fb2e7e3eb0652513"
+      },
+      {
+        "art_id": 36,
+        "name": "WII NUNCHUK",
+        "texture_sha256": "86615a288ce3a4f8577cd07110dd5dcb5612bfcfaa30c49c7d52edb40a65a16a",
+        "metadata_text_sha256": "89d4e2017cfe5689e930b95fafec9800a2453c15cc8cd2a53a0710781fc9cabe"
+      },
+      {
+        "art_id": 37,
+        "name": "ATARI PADDLES",
+        "texture_sha256": "d74ae5b8c147e6246e583106910e99976eaf3027c2e572060baf922289cc10e4",
+        "metadata_text_sha256": "ff159da764728530de79a41b3fb383ff02164bf68cd826500d573b3d8bce08eb"
+      },
+      {
+        "art_id": 38,
+        "name": "GEMINI PADDLES",
+        "texture_sha256": "3bab3b0f9ec6158d860022aac4a50fed272219c2325c496199d5a5c12f51b010",
+        "metadata_text_sha256": "78d3cec8402165cac527142af635c51ac6c2a26b8f6f135d882fc4996628d034"
+      },
+      {
+        "art_id": 39,
+        "name": "SMS PADDLE",
+        "texture_sha256": "403f14e1c387895fdbc8ff56ceadc7aa66ee5d0a98431500adaf36b7f5873908",
+        "metadata_text_sha256": "8814ffa65b94b351e4d84b7b41fb880b31a90df21d780c16ba78b545f4431637"
+      },
+      {
+        "art_id": 40,
+        "name": "ARKANOID / VAUS",
+        "texture_sha256": "7e59abdb7ce624d6bafffaeef1a32e70ef06aa7143d84ede4d7cdbfbaf60db30",
+        "metadata_text_sha256": "c821803f28a65d7ae3135b23a99968986de41a069eb482fbdfc92e33d47442fd"
+      },
+      {
+        "art_id": 41,
+        "name": "BALLY ASTROCADE",
+        "texture_sha256": "7a1f66383e4fc54462bdba05fdda901bf4b21fc6a2075044cf230b8d4ab930ee",
+        "metadata_text_sha256": "9293e3aeb5a783456a633d13c8bd7a1c3cc09358d058fbe096aca7f586864526"
+      },
+      {
+        "art_id": 42,
+        "name": "XE-1 AP",
+        "texture_sha256": "31737ba8ea532bb9db24007b27f6f681ddf47a48d31edb1ed06448e118d22ddf",
+        "metadata_text_sha256": "0cec0572ac119cc0a122f5ab7a99c25ec6b7401744ffc346a1c1f415e17d277c"
+      },
+      {
+        "art_id": 43,
+        "name": "FM TOWNS",
+        "texture_sha256": "df682455cbd45796d196224720464366836f1f21e724e53ed903d4af132a96a8",
+        "metadata_text_sha256": "f1be9b23d5f9acb81b563b5ad68e5d5807ef748fe4e8703ec8c0389d45275d9c"
+      },
+      {
+        "art_id": 44,
+        "name": "PHILIPS CD-I",
+        "texture_sha256": "0297e67756b46b50e1363c65682e79ea4f082f7e531ff2b9a0c30c7ea0ae864f",
+        "metadata_text_sha256": "d0307cddfeacb286d6d539ccb09ee6b7b232aacbc314a63899755845683c6588"
+      },
+      {
+        "art_id": 45,
+        "name": "DC MARACAS",
+        "texture_sha256": "dd8f07853fdb963a02d4c6138a2e1325edb4d4d0e366082236c6ce8e11ce2da2",
+        "metadata_text_sha256": "a82ed6c6ebeb07309cbe43d8d5d31adc912380a50371321bade82b4fbfb4804e"
+      },
+      {
+        "art_id": 46,
+        "name": "DC TWIN STICK",
+        "texture_sha256": "1fcff0ef4dbf7b58b237b0ebf1d3edcf869c3f9962928fc29e684e52f0c490bc",
+        "metadata_text_sha256": "589fceb72712794ead910366748bf50cdc54912197cb1670516febc7e53d0c01"
+      },
+      {
+        "art_id": 47,
+        "name": "DC FISHING ROD",
+        "texture_sha256": "0ad6ee3cd2f7ee832abd3f69f8f8ea7b4c1e705e82aa2f39df9d3b5b101c7ca7",
+        "metadata_text_sha256": "f1c8d8b0b29b6f13496a05ff9e49515ace0e7744587baf7501c0dce20ab80a19"
+      },
+      {
+        "art_id": 48,
+        "name": "GAMECUBE WHEEL",
+        "texture_sha256": "e7d730422e39947b21fa9f5aa862366e41398ab37ca6d4f9a916326a072bcf8d",
+        "metadata_text_sha256": "8c5b1685de2e680c9468129d834affc52e9b79e19f1da88e91db010549a8e3a5"
+      },
+      {
+        "art_id": 49,
+        "name": "JOGCON",
+        "texture_sha256": "f54bcb3195072be643c665417370a4357bb5a3ec5858aa7834906de282caf162",
+        "metadata_text_sha256": "a6911f78ecfe997dc4d3cb1809ee24d5248e02ec0a39e20a41220724f32e92e4"
+      },
+      {
+        "art_id": 50,
+        "name": "LIGHT GUN",
+        "texture_sha256": "7fcb549c8404ea91840c0e5ae4974653278cdc068a58ec7ffe2b0b9699c53632",
+        "metadata_text_sha256": "634307fd98f6e222146c1d9a053cc2735ffba15380ac07491659e9f29e7f96c5"
+      },
+      {
+        "art_id": 51,
+        "name": "POWER PAD / FC",
+        "texture_sha256": "5b7bfb41e4f7fe3c7d1a27202b888ce689bd415a45bc6d917780249309f6f51a",
+        "metadata_text_sha256": "dc0b9058831e8f39eea75c62bdc04fd6eca3fcb272bf99619382df8af72e4b6f"
+      },
+      {
+        "art_id": 52,
+        "name": "WII GUITAR",
+        "texture_sha256": "0ef70a6868569ac437cb34983cc2f757ab865ffdfe973239a3beb01c8e07fcd2",
+        "metadata_text_sha256": "b9824acd9c626620bb6ef78bf575c40d48f2eff00545c93a3d9b0652c9167557"
+      },
+      {
+        "art_id": 53,
+        "name": "WII DRUMS",
+        "texture_sha256": "8e16105efa4b4f34a921c6149a4dd3b3f9e35cbbf92d012fbbf271c0c8f598e9",
+        "metadata_text_sha256": "286921c2ceae81f8a08d2fd609537b3754f6d3a7cf1914b1b35dc750cd7999f6"
+      },
+      {
+        "art_id": 54,
+        "name": "DJ HERO",
+        "texture_sha256": "1509241a5d4073d66b705120bd0e9c47d71dbd52ab100d67974c3725ec61a240",
+        "metadata_text_sha256": "30f74de32f4f5bbec6ba70132279bf3369eadb52a6a4dee540f187a661605fe4"
+      },
+      {
+        "art_id": 55,
+        "name": "UDRAW TABLET",
+        "texture_sha256": "90cc0c6789c63d9aa3522a0d2a043d930a53c8dd63eb33e558270969ef4b5b5a",
+        "metadata_text_sha256": "02f3f85eb80c8cea8b8fbd1ca36b0f32679b08b3aa84023e6ac46cc1b7d43507"
+      },
+      {
+        "art_id": 56,
+        "name": "ATARI DRIVING",
+        "texture_sha256": "14a54f5d4fa5358a64735852415266ca2f80875bf280a29ac0696eea7c73736b",
+        "metadata_text_sha256": "3adb8394f84c90e70e366029596dbef71af538aee79f190390616e341c574651"
+      },
+      {
+        "art_id": 57,
+        "name": "PlayStation Digital",
+        "texture_sha256": "b9559d72199223a776204c2ca57d2a6a5011c18a9139a4106b57bf3b6bf1b386",
+        "metadata_text_sha256": "cdb6c29dabdb09d3288244fb6c08df1492d32616d4306ccbca48a2c2aeb1ae64"
+      },
+      {
+        "art_id": 58,
+        "name": "Wii MotionPlus",
+        "texture_sha256": "eb5e1f8b296471789062a758d981f0910e86213d4b2d97f015b778984d8204a8",
+        "metadata_text_sha256": "8343319070e3ed4fdf2cd4b2f2480e8901f4b53bef290d105ff181c85b0a4494"
+      },
+      {
+        "art_id": 59,
+        "name": "3DO Analog Joystick",
+        "texture_sha256": "8e14508d78bfadb4a2310f621fc5a3aaebb9802a1268cb95efc94e32cbbe236c",
+        "metadata_text_sha256": "9f481f810406565edf4bd764cfece8cad8c5fd87be50bc6a40051c18895031e2"
+      },
+      {
+        "art_id": 60,
+        "name": "Gravis Xterminator",
+        "texture_sha256": "6b9ad45f248fa05a57b35c9d89744aa49aa59e49d8b48a05aa03df58005df032",
+        "metadata_text_sha256": "ff5ee6d6d605c7605e78a4857edc14c3865b22f7290100550c0cc079c60b7676"
+      },
+      {
+        "art_id": 61,
+        "name": "Microsoft SideWinder",
+        "texture_sha256": "d6de08f1e83d489412e484cabe28a466d2a02a7147ba692098c260330a0a52b1",
+        "metadata_text_sha256": "29dbba33ff0e79e16639e8bb282ada1a5318fabf3df4f84c9792279608fe7b20"
+      },
+      {
+        "art_id": 62,
+        "name": "Interact Hammerhead FX",
+        "texture_sha256": "a96816a410bb6128eedf718e353d6c1b5f54c089e26a711d0769832479f5e037",
+        "metadata_text_sha256": "0118072d4bdb489f8f0d63b83014d1c4714686f96d9920ff47fa617c0c85c17d"
+      },
+      {
+        "art_id": 63,
+        "name": "ZX Spectrum Joystick",
+        "texture_sha256": "05da90f5b75463100493ee04d0eb2a76135493a50b1b3e05062acbcb0c46622b",
+        "metadata_text_sha256": "c8b2a6a6329c6a884a804dba0b6d4ffa68fe95ad077ae195fd49eeb4f7b937c1"
+      },
+      {
+        "art_id": 64,
+        "name": "ColecoVision Flashback",
+        "texture_sha256": "8cc2fab3b54239196f4148ff4edec22afa032ca5cd95e0c9115c4633887ae736",
+        "metadata_text_sha256": "c8832308b7733e91250fb054202dd21cd1966fb3330508c9de520ef2a5fc2b63"
+      },
+      {
+        "art_id": 65,
+        "name": "Atari 5200 Trak-Ball",
+        "texture_sha256": "f31ee983b162557b69d2fbeb9db35b461a700b0c141fd8271eb9b6d737e67293",
+        "metadata_text_sha256": "a2e7732f82eb41f85c8767f18b1391df777b3d6eebd2e7d4b89edb1a0d8ee543"
+      },
+      {
+        "art_id": 66,
+        "name": "Famicom Controller",
+        "texture_sha256": "42fa81c6f99a806ceba332f010e3ef0e29cb499c941cc37a0e971cd8ea0bba39",
+        "metadata_text_sha256": "fff7669dc5c3a163f940348388cf712b603a727011b83040df08fb8b9d611a99"
+      },
+      {
+        "art_id": 67,
+        "name": "Arcade Stick",
+        "texture_sha256": "e8176ae704cf3aa40567753869c9c9e95a136357e256a69c79df895707e2f6a6",
+        "metadata_text_sha256": "7d033f6e4fee23d444311bbd79fdc2b3c6cb2c39db2bbaef32ff5e3d218f6e5b"
+      },
+      {
+        "art_id": 68,
+        "name": "Dreamcast Wireless Pad",
+        "texture_sha256": "44a3c1ed2f2cddcdd0b3c5f3ba1a152bb33ddedbc5bb9cd8f6c1a8c02875f6b6",
+        "metadata_text_sha256": "02feb19a287ac45041b660259654d9bb966b88a69dad805385504e6ce7699e69"
+      },
+      {
+        "art_id": 69,
+        "name": "Atari Trak-Ball",
+        "texture_sha256": "8395d5d3223f34acbf9b7e861212105123320d6a05f5bd302f616cac6339f15a",
+        "metadata_text_sha256": "ffb7557295d264940a1ccd308de6ff2048691525f622a0f949b2f1b920e45972"
+      },
+      {
+        "art_id": 70,
+        "name": "Famicom NTT Data",
+        "texture_sha256": "390bb9e55315a1879d4ff00197fd5a0d94a4c5a5de85680313f2b96fea2bcbbd",
+        "metadata_text_sha256": "15ca1ac10137277c965e242c5dc5d681015b0ac0bc4e5d7688c6830b35f95314"
+      },
+      {
+        "art_id": 71,
+        "name": "Fairchild Channel F",
+        "texture_sha256": "982f61ea34aec3095807f1d49256548fdbc6caa9bdea392403920fde40453550",
+        "metadata_text_sha256": "e86541fbf2ccd403c140eea3eb6ad37a070c4127f15bb5b36800c9af366a5aa0"
+      },
+      {
+        "art_id": 72,
+        "name": "PlayStation Guitar",
+        "texture_sha256": "0ef70a6868569ac437cb34983cc2f757ab865ffdfe973239a3beb01c8e07fcd2",
+        "metadata_text_sha256": "226a5ac9947640353d54e0121944cf4f81f716594d111d7f8a9b70ac0454d4d6"
+      },
+      {
+        "art_id": 73,
+        "name": "Atari 7800 Flashback",
+        "texture_sha256": "641fdc0df73a172c1f4c5092a0c1e076114b2d45dff919355e59291513807a31",
+        "metadata_text_sha256": "690fe69f983c4fd60dcf1a3f49ee39029c49d2dbb9b188f00f4f1120707a5616"
+      },
+      {
+        "art_id": 74,
+        "name": "ColecoVision Wheel",
+        "texture_sha256": "f8dda60a79a3e2ce2caac84ff43d42a163cd1d14b2f105170af0c85e77ad29c7",
+        "metadata_text_sha256": "e96bf017defe7bd8a2f047cb46ddf762ed755d6bdf295156ab4c5d901963c371"
+      },
+      {
+        "art_id": 75,
+        "name": "PlayStation Flight Stick",
+        "texture_sha256": "9eb427d7b1705c646b5b204e081cdb20b99e66da2fd28972bd936ee861fd0c55",
+        "metadata_text_sha256": "35c757d672ff3348872275932ba076cf60f7d9cc1fa7481669bc88042ce98277"
+      },
+      {
+        "art_id": 76,
+        "name": "Dreamcast ASCII Pad",
+        "texture_sha256": "5e35d15c95e6c42a98fedda26a64093d42db94e859f1f1202d876b4754590c30",
+        "metadata_text_sha256": "72e1b525d82105a6546464ca9ba9d37c4033596e1e6db09df346ecb97ecdff19"
+      },
+      {
+        "art_id": 77,
+        "name": "Famicom Arkanoid",
+        "texture_sha256": "7e59abdb7ce624d6bafffaeef1a32e70ef06aa7143d84ede4d7cdbfbaf60db30",
+        "metadata_text_sha256": "f0c4a9b4bd6c82c4ce5cdb5357dff5cacd00f2e2e022b75beaf6ca8ab032b04b"
+      },
+      {
+        "art_id": 78,
+        "name": "Super Scope",
+        "texture_sha256": "a37deba32817da8c8b56ee08da5c36e3773a1efce192619597d753bd535f4237",
+        "metadata_text_sha256": "5505b50046ade2a1d57a45521ee68ea9f05de80122a322884164b11058d320c9"
+      },
+      {
+        "art_id": 79,
+        "name": "Saturn Virtua Gun",
+        "texture_sha256": "257d91f735360f18775a2e9bb74666453a53fc6babe80589a05e384643d452a5",
+        "metadata_text_sha256": "ecedc2ab1e2183366a1c4d89e63f6b5ed2878210d8a1f5251b107e217598dd96"
+      },
+      {
+        "art_id": 80,
+        "name": "SMS Light Phaser",
+        "texture_sha256": "423092af9f8ce5240d8a2d5af01537162752c0ef157a8adbd61cdce457dcd95b",
+        "metadata_text_sha256": "1e97cfe1682944a5aa1c0a1a491d47a176f83b758f9a0dece7031a4e9977fadb"
+      },
+      {
+        "art_id": 81,
+        "name": "Dreamcast Light Gun",
+        "texture_sha256": "159219f0b08316fe0c4d8f544252f6d6a1816cd658dfd40ec7e91a5af8e72cbc",
+        "metadata_text_sha256": "92cbf7a917402e218e556c40a423202f15e67b037b35509fc310fdaa246d2779"
+      },
+      {
+        "art_id": 82,
+        "name": "Family Trainer",
+        "texture_sha256": "5b7bfb41e4f7fe3c7d1a27202b888ce689bd415a45bc6d917780249309f6f51a",
+        "metadata_text_sha256": "937de2cc7327f1bcec954dfd29c94738e919ae1f0bafaa319beee583bc6b56da"
+      },
+      {
+        "art_id": 83,
+        "name": "PlayStation Alternate Analog",
+        "texture_sha256": "d2687b47ec79c28acc1ecc523ebc0e4b701d28e16384c5bdfcad38fb7cf85221",
+        "metadata_text_sha256": "e70c425b27e531ab83dc6086819505f7e99fcd6487e43463b5bf34f56d11b538"
+      }
+    ]
+  },
+  "n64": {
+    "before_record": {
+      "art_id": 12,
+      "name": "NINTENDO 64",
+      "auto_ids": [
+        19
+      ],
+      "manual_profiles": [
+        12
+      ],
+      "palette": [
+        "F4F2E9",
+        "26323F",
+        "D4D5D6",
+        "A5A9B0",
+        "D65A63",
+        "4BAA78",
+        "497BC4",
+        "E7C35C"
+      ],
+      "controls": [
+        8,
+        9,
+        0,
+        1,
+        2,
+        3,
+        11,
+        4,
+        5,
+        16,
+        6,
+        7,
+        17,
+        14,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "axes": [
+        {
+          "x": 80,
+          "y": 40,
+          "radius": 9,
+          "x_axis": 0,
+          "y_axis": 1,
+          "click": null
+        }
+      ],
+      "zone_idle_palette": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        5,
+        6,
+        7,
+        7,
+        7,
+        7,
+        1,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ]
+    },
+    "after_record": {
+      "art_id": 12,
+      "name": "NINTENDO 64",
+      "auto_ids": [
+        19
+      ],
+      "manual_profiles": [
+        12
+      ],
+      "palette": [
+        "F4F2E9",
+        "26323F",
+        "D4D5D6",
+        "A5A9B0",
+        "D65A63",
+        "4BAA78",
+        "497BC4",
+        "E7C35C"
+      ],
+      "controls": [
+        8,
+        9,
+        0,
+        1,
+        2,
+        3,
+        11,
+        4,
+        5,
+        16,
+        6,
+        7,
+        17,
+        14,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "axes": [
+        {
+          "x": 80,
+          "y": 38,
+          "radius": 6,
+          "x_axis": 0,
+          "y_axis": 1,
+          "click": null
+        }
+      ],
+      "zone_idle_palette": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1,
+        4,
+        5,
+        6,
+        7,
+        7,
+        7,
+        7,
+        1,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ]
+    },
+    "before_texture_sha256": "ddbc0f5f3eebfd68c0d620f50f90682078251feec869855bfafb12680c448c63",
+    "after_texture_sha256": "f22872bb72931fd0f5a9181c4027cc9eeb68c759288fcb356b1a27fb9d7bdef1",
+    "before_zones": {
+      "8": {
+        "role": "L",
+        "zone_slot": 0,
+        "pixel_count": 54,
+        "bounds_xyxy": [
+          25,
+          5,
+          42,
+          7
+        ],
+        "idle_rgb": "26323F"
+      },
+      "9": {
+        "role": "R",
+        "zone_slot": 1,
+        "pixel_count": 54,
+        "bounds_xyxy": [
+          119,
+          5,
+          136,
+          7
+        ],
+        "idle_rgb": "26323F"
+      },
+      "0": {
+        "role": "Right",
+        "zone_slot": 2,
+        "pixel_count": 54,
+        "bounds_xyxy": [
+          38,
+          24,
+          45,
+          30
+        ],
+        "idle_rgb": "26323F"
+      },
+      "1": {
+        "role": "Left",
+        "zone_slot": 3,
+        "pixel_count": 54,
+        "bounds_xyxy": [
+          25,
+          24,
+          32,
+          30
+        ],
+        "idle_rgb": "26323F"
+      },
+      "2": {
+        "role": "Down",
+        "zone_slot": 4,
+        "pixel_count": 56,
+        "bounds_xyxy": [
+          32,
+          30,
+          38,
+          37
+        ],
+        "idle_rgb": "26323F"
+      },
+      "3": {
+        "role": "Up",
+        "zone_slot": 5,
+        "pixel_count": 56,
+        "bounds_xyxy": [
+          32,
+          17,
+          38,
+          24
+        ],
+        "idle_rgb": "26323F"
+      },
+      "11": {
+        "role": "Start",
+        "zone_slot": 6,
+        "pixel_count": 30,
+        "bounds_xyxy": [
+          77,
+          20,
+          83,
+          26
+        ],
+        "idle_rgb": "D65A63"
+      },
+      "4": {
+        "role": "B",
+        "zone_slot": 7,
+        "pixel_count": 27,
+        "bounds_xyxy": [
+          100,
+          24,
+          106,
+          30
+        ],
+        "idle_rgb": "4BAA78"
+      },
+      "5": {
+        "role": "A",
+        "zone_slot": 8,
+        "pixel_count": 87,
+        "bounds_xyxy": [
+          107,
+          34,
+          117,
+          44
+        ],
+        "idle_rgb": "497BC4"
+      },
+      "16": {
+        "role": "C up",
+        "zone_slot": 9,
+        "pixel_count": 21,
+        "bounds_xyxy": [
+          128,
+          19,
+          132,
+          23
+        ],
+        "idle_rgb": "E7C35C"
+      },
+      "6": {
+        "role": "C left",
+        "zone_slot": 10,
+        "pixel_count": 21,
+        "bounds_xyxy": [
+          118,
+          29,
+          122,
+          33
+        ],
+        "idle_rgb": "E7C35C"
+      },
+      "7": {
+        "role": "C down",
+        "zone_slot": 11,
+        "pixel_count": 21,
+        "bounds_xyxy": [
+          128,
+          39,
+          132,
+          43
+        ],
+        "idle_rgb": "E7C35C"
+      },
+      "17": {
+        "role": "C right",
+        "zone_slot": 12,
+        "pixel_count": 21,
+        "bounds_xyxy": [
+          138,
+          29,
+          142,
+          33
+        ],
+        "idle_rgb": "E7C35C"
+      },
+      "14": {
+        "role": "Z",
+        "zone_slot": 13,
+        "pixel_count": 22,
+        "bounds_xyxy": [
+          76,
+          55,
+          83,
+          58
+        ],
+        "idle_rgb": "26323F"
+      }
+    },
+    "after_zones": {
+      "8": {
+        "role": "L",
+        "zone_slot": 0,
+        "pixel_count": 54,
+        "bounds_xyxy": [
+          41,
+          6,
+          58,
+          8
+        ],
+        "idle_rgb": "26323F"
+      },
+      "9": {
+        "role": "R",
+        "zone_slot": 1,
+        "pixel_count": 54,
+        "bounds_xyxy": [
+          101,
+          6,
+          118,
+          8
+        ],
+        "idle_rgb": "26323F"
+      },
+      "0": {
+        "role": "Right",
+        "zone_slot": 2,
+        "pixel_count": 28,
+        "bounds_xyxy": [
+          50,
+          20,
+          55,
+          24
+        ],
+        "idle_rgb": "26323F"
+      },
+      "1": {
+        "role": "Left",
+        "zone_slot": 3,
+        "pixel_count": 28,
+        "bounds_xyxy": [
+          41,
+          20,
+          46,
+          24
+        ],
+        "idle_rgb": "26323F"
+      },
+      "2": {
+        "role": "Down",
+        "zone_slot": 4,
+        "pixel_count": 30,
+        "bounds_xyxy": [
+          46,
+          24,
+          50,
+          29
+        ],
+        "idle_rgb": "26323F"
+      },
+      "3": {
+        "role": "Up",
+        "zone_slot": 5,
+        "pixel_count": 30,
+        "bounds_xyxy": [
+          46,
+          15,
+          50,
+          20
+        ],
+        "idle_rgb": "26323F"
+      },
+      "11": {
+        "role": "Start",
+        "zone_slot": 6,
+        "pixel_count": 14,
+        "bounds_xyxy": [
+          78,
+          19,
+          82,
+          23
+        ],
+        "idle_rgb": "D65A63"
+      },
+      "4": {
+        "role": "B",
+        "zone_slot": 7,
+        "pixel_count": 11,
+        "bounds_xyxy": [
+          96,
+          16,
+          100,
+          20
+        ],
+        "idle_rgb": "4BAA78"
+      },
+      "5": {
+        "role": "A",
+        "zone_slot": 8,
+        "pixel_count": 27,
+        "bounds_xyxy": [
+          101,
+          25,
+          107,
+          31
+        ],
+        "idle_rgb": "497BC4"
+      },
+      "16": {
+        "role": "C up",
+        "zone_slot": 9,
+        "pixel_count": 21,
+        "bounds_xyxy": [
+          116,
+          11,
+          120,
+          15
+        ],
+        "idle_rgb": "E7C35C"
+      },
+      "6": {
+        "role": "C left",
+        "zone_slot": 10,
+        "pixel_count": 21,
+        "bounds_xyxy": [
+          108,
+          19,
+          112,
+          23
+        ],
+        "idle_rgb": "E7C35C"
+      },
+      "7": {
+        "role": "C down",
+        "zone_slot": 11,
+        "pixel_count": 21,
+        "bounds_xyxy": [
+          116,
+          27,
+          120,
+          31
+        ],
+        "idle_rgb": "E7C35C"
+      },
+      "17": {
+        "role": "C right",
+        "zone_slot": 12,
+        "pixel_count": 21,
+        "bounds_xyxy": [
+          124,
+          19,
+          128,
+          23
+        ],
+        "idle_rgb": "E7C35C"
+      },
+      "14": {
+        "role": "Z",
+        "zone_slot": 13,
+        "pixel_count": 22,
+        "bounds_xyxy": [
+          77,
+          54,
+          83,
+          58
+        ],
+        "idle_rgb": "26323F"
+      }
+    },
+    "canonical_control_mask": "0x00034bff",
+    "single_ST_X_ST_Y_stick_no_click": true,
+    "A_B_Start_and_all_four_C_idle_colors_preserved": true,
+    "control_slot_order_palette_and_idle_selectors_unchanged": true,
+    "changed_metadata_word_offsets_in_n64": [
+      21,
+      22
+    ],
+    "metadata_change": "Only the single N64 stick geometry changed: center (80,40) radius 9 to center (80,38) radius 6. Canonical axes remain 0/1; no click or second stick."
+  },
+  "hashes": {
+    "baseline_generated_files": {
+      "controller_art.json": "958f6c044c35cfdf9e51e112de418fc861b9e819d3cce2240f6f3bdd53bf02cd",
+      "rtl/controller_art_pixels.mem": "4c6a3cc42335ea3e77be96b0d9681036a6a10ea48a57fe5fbafd41e935d10ef4",
+      "rtl/controller_art_pixels.mif": "a1e791e7001c99c6ba494342397c8290669d9695b7285f006c86ed54c7f2b5a2",
+      "rtl/controller_art_metadata.hex": "80e764e69814e2ff79932d0eeec93db56271544ce225efbb9965d5a736c75a21",
+      "rtl/llapi_controller_art_catalog.svh": "ae50403b9307ed28ae3545927c41c3f587d5c89c8127c6d403b8e4a505ec7cb1"
+    },
+    "current_generated_files": {
+      "controller_art.json": "b818309c062922b4a47b757c12004c336195b5cad36facca7e6f07408e7fddca",
+      "rtl/controller_art_pixels.mem": "951b3cc8af18cdd46a49d45781dd99b9cab0def01044c7bd2a74a2e3155a06ee",
+      "rtl/controller_art_pixels.mif": "c39a116204cf1eb08a6d97fedf88968baa744955998115e9f29d5479e63a048b",
+      "rtl/controller_art_metadata.hex": "eee78707295b037da1df24eb4f39caf55f30d6fa336119e3f876dcc54daec4be",
+      "rtl/llapi_controller_art_catalog.svh": "ae50403b9307ed28ae3545927c41c3f587d5c89c8127c6d403b8e4a505ec7cb1"
+    },
+    "current_generator_sha256": "938d531e2cbbf2a32c5516fb73d1f0c8001af38d9bb7c53da2bbc3acf66a565d",
+    "test_sources": {
+      "art_render_tb": "973c68781f9312a23023f1ab6e7f7b6d73f3a935afbe7b8be6ee562c7e732225",
+      "art_palette_tb": "e444f1c79f819197aa9efdb30d90451506317b3ba0d7f8ecdd1d88943870a1d4",
+      "art_axes_tb": "f7269673b74dad089c237470e7a10ec3e77503b1e10d341c0acc52fb9f9cc508",
+      "snac_art_tb": "1bf08db344bdedb96c96e75cb55e2ba6248a3e7cff9e29fe1677cccfa4041db1"
+    }
+  },
+  "validation_scope": {
+    "test_edits": false,
+    "full_menu_protocol_or_firmware_suite_run": false,
+    "selected_art_fixtures": [
+      "art_render_tb",
+      "art_palette_tb",
+      "art_axes_tb",
+      "snac_art_tb"
+    ]
+  },
+  "limitations": [
+    "Asset identity and selected artwork fixtures do not qualify FPGA timing or physical controls.",
+    "N64 control geometry may move; canonical roles, actual mappings and all other sprites are preserved.",
+    "No tests or literal color expectations were edited or relaxed. No menu, full video, protocol, firmware, synthesis, timing or physical-hardware suites were run by this artwork validation task.",
+    "The same unpublished 1.1.3 source revision is being superseded; these results do not authorize reuse of the earlier CI binary."
+  ],
+  "validation": {
+    "python_pillow_version": "13.0.0",
+    "icarus_version": "12.0",
+    "generator": {
+      "command": "python3 Utilities/LLAPI-Tool/tools/generate_controller_art.py --check --review-board",
+      "exit_code": 0,
+      "pass_lines": [
+        "PASS controller art --check: 84 slots, 83 original illustrations, 55 manual profiles, 80 illustrated Auto IDs; ID45 explicitly RAW; max 24/24 zones; 860160 pixel words, 2688 metadata words."
+      ]
+    },
+    "unchanged_test_sources": true,
+    "frozen_asset_hashes_before_and_after_tests_identical": true,
+    "compile_warnings": 0,
+    "fixtures": {
+      "art_render_tb": {
+        "compile_exit": 0,
+        "run_exit": 0,
+        "compile_warnings": 0,
+        "pass_lines": [
+          "PASS art renderer: distinct bodies, unknown map, control press/release, validity, frame identity, shared ROM port alignment"
+        ],
+        "run_log_sha256": "6ea49990d81be05b16263ce1bc18ed38bcf35dbffa97e51431c52e77f8131422"
+      },
+      "art_palette_tb": {
+        "compile_exit": 0,
+        "run_exit": 0,
+        "compile_warnings": 0,
+        "pass_lines": [
+          "PASS art palettes: 2686 RGB checks, 83 illustrations, schema2 colors, eight physical color families, all24 indices, legacy fallback, frame stability, pixel latency; prep 233 clocks"
+        ],
+        "run_log_sha256": "819ce44514b45126ac8ebe9002baa675a839e995e9749d6ec187e605c3218baa"
+      },
+      "art_axes_tb": {
+        "compile_exit": 0,
+        "run_exit": 0,
+        "compile_warnings": 0,
+        "pass_lines": [
+          "PASS art axes: 114 RGB checks, PSX/N64/GC stick movement, frame stability, stick clicks, Wii L-vs-ZL, USB LT-vs-L1, GC/DC FW3 analog triggers and validity/map gates"
+        ],
+        "run_log_sha256": "8d1babbb4279767d8a2fa117ca103395fbd1663f132d192bc6386aab22f7bb69"
+      },
+      "snac_art_tb": {
+        "compile_exit": 0,
+        "run_exit": 0,
+        "compile_warnings": 0,
+        "pass_lines": [
+          "PASS SNAC art: 715 checks, 13 selected bodies, all physical buttons press/release, native PSX modes, analog slots and invalidation"
+        ],
+        "run_log_sha256": "ea85cc48b2583b28c916760538b19f445ba1afeaef06b4b7117bf478d3befd77"
+      }
+    },
+    "check_counts": {
+      "palette_rgb": 2686,
+      "axes_rgb": 114,
+      "snac_art": 715,
+      "metadata_prep_clocks": 233
+    }
+  },
+  "previews": [
+    {
+      "path": "docs/controller-art-n64.png",
+      "sha256": "c5c4fd6dc8bbdd6dcebba86e3aafa0a8a107de4713b99a71c6c60181c04111dd",
+      "size": [
+        1016,
+        312
+      ],
+      "state": "released",
+      "kind": "Indexed-ROM render enlarged with nearest-neighbour scaling; not a MiSTer photograph or RTL dashboard capture"
+    },
+    {
+      "path": "docs/controller-art-n64-pressed.png",
+      "sha256": "3d213032506e67b857e0dda9f7ae2f908b9423084bc46fac9a313c5e8f905756",
+      "size": [
+        1016,
+        312
+      ],
+      "state": "all mapped buttons pressed",
+      "kind": "Indexed-ROM render enlarged with nearest-neighbour scaling; not a MiSTer photograph or RTL dashboard capture"
+    },
+    {
+      "path": "docs/controller-art-n64-before-after.png",
+      "sha256": "9ad122e4b190fb7a79146c2ceeb11e7bba4437de3f1adaa9efc6adac129f70fc",
+      "size": [
+        1016,
+        312
+      ],
+      "state": "released, before and after",
+      "kind": "Indexed-ROM render enlarged with nearest-neighbour scaling; not a MiSTer photograph or RTL dashboard capture"
+    }
+  ],
+  "saturn_preview_files_unchanged": {
+    "controller-art-saturn.png": "d2755cdcb50e6fd81f80d7eb96f754e4acca11547248132ed00daa9b86fcfeac",
+    "controller-art-saturn-pressed.png": "2dbfdeded8b44d5c6f2214ba03ea3954b22dee3b6541e63d78b451b0e55cc67c",
+    "controller-art-saturn-before-after.png": "7d45ce29497d2cd41be2c31abe245cb47bb004c7a483efd895bc85770f5caee0"
+  },
+  "reproduction": {
+    "working_directory": "repository root",
+    "requirements": [
+      "Python 3 with Pillow 13.0.0",
+      "Icarus Verilog 12.0 (iverilog and vvp)"
+    ],
+    "baseline": "git show 707a59254e12b012b0fbc40bae33a53b29ecfcd9:Utilities/LLAPI-Tool/<asset path>; each generated file also compared with published 1.1.2 source 4a637aa818af22f3b36860ca75af7888395932de",
+    "texture_hash_unit": "One byte per decoded five-bit MEM texel, 10,240 bytes per sprite. Non-N64 aggregate concatenates art IDs 0..83 in ascending order, excluding ID 12.",
+    "unchanged_sprite_comparison": "Compare all 10,240 decoded MEM texels, all 32 original metadata word lines and every catalog field for each art ID except 12. Compare global catalog fields except arts/generated_files. Compare catalog header, renderer, mapping and identity files byte for byte.",
+    "mif_comparison": "Independently parse HEX addresses/ranges and five-bit binary values. Reject invalid/overlapping ranges and require coverage of all 860,160 addresses; compare each decoded value to MEM.",
+    "canonical_controls": "Require exactly 14 distinct roles and mask 0x00034bff; a visible zone for each; unchanged control order, palette and idle selectors. Require one bounded stick with axes 0/1 and no click. Check B, A, Start and all four C resting colors against literal role colors.",
+    "compile_per_fixture": "iverilog -g2012 -DLLAPI_TEST_SIMULATION -s \"$fixture\" -o \"$validation_dir/$fixture\" rtl/llapi_enhanced.sv rtl/llapi_enhanced_v13.sv Utilities/LLAPI-Tool/rtl/*.sv \"Utilities/LLAPI-Tool/tests/$fixture.sv\"",
+    "run_per_fixture": "vvp -N \"$validation_dir/$fixture\"",
+    "fixtures": [
+      "art_render_tb",
+      "art_palette_tb",
+      "art_axes_tb",
+      "snac_art_tb"
+    ],
+    "asset_audit_script_sha256": "4dc394a3fde1df093ba8fc96691fce9ba69ff018377cad06cc87a5ad5aafec80"
+  }
+}

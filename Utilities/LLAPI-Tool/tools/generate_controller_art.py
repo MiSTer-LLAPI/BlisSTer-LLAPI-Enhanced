@@ -583,26 +583,40 @@ def saturn(a, analog=False):
 
 def n64(a):
     a.theme('grey'); a.cable(80,17)
-    # Three rounded prongs and a raised central shoulder distinguish this
-    # body. The right inner curve stays below the unchanged A-button zone.
-    a.path([('M',35,8),('C',48,8,53,11,59,12),
-            ('C',62,4,70,2,80,2),('C',90,2,98,4,101,12),
-            ('C',107,11,112,8,125,8),('C',142,8,152,17,152,31),
-            ('C',152,39,150,50,146,56),('C',142,63,134,63,130,58),
-            ('C',126,53,124,49,120,46),('C',116,43,109,44,105,47),
-            ('C',99,51,95,58,91,61),('Q',87,64,80,63),
-            ('Q',73,64,69,60),('C',64,52,65,40,57,38),
-            ('C',50,35,44,36,40,42),('C',36,49,34,58,29,60),
-            ('C',25,64,17,62,13,55),('C',10,49,8,39,8,31),
-            ('C',8,17,18,8,35,8),('Z',)])
-    a.shoulders(24,118,4)
-    a.dpad(35,27,10); a.axis(80,40,9,0,1)
-    a.button(80,23,4,11,'S',6)
-    a.button(103,27,4,4,'B'); a.button(112,39,6,5,'A')
-    for x,y,c,label in ((130,21,16,'U'),(120,31,6,'L'),(130,41,7,'D'),(140,31,17,'R')):
+    # Keep the taller three-prong silhouette inside the fixed atlas slot,
+    # instead of stretching it across the full width of a two-grip pad.
+    # The high rounded cutouts leave three separate, tapered handles.
+    a.path([('M',48,7),('C',56,7,60,10,66,10),
+            ('C',70,5,75,3,80,3),('C',85,3,90,5,94,10),
+            ('C',100,10,104,7,112,7),('C',123,7,132,16,132,27),
+            ('C',132,36,128,45,124,49),('C',121,53,116,53,114,49),
+            ('C',111,44,113,39,108,35),('C',104,32,99,32,96,37),
+            ('C',92,43,93,53,89,59),('C',87,63,73,63,71,59),
+            ('C',67,53,68,43,64,37),('C',61,32,56,32,52,35),
+            ('C',47,39,49,44,46,49),('C',44,53,39,53,36,49),
+            ('C',32,45,28,36,28,27),('C',28,16,37,7,48,7),('Z',)])
+    # Quiet shadow planes on the outside of the grips, no runtime shading.
+    a.path([('M',30,27),('C',30,36,34,45,38,49),('Q',40,51,43,49),
+            ('C',38,44,35,35,35,29),('Z',)],fill=3,outline=3)
+    a.path([('M',130,27),('C',130,36,126,45,122,49),('Q',120,51,117,49),
+            ('C',122,44,125,35,125,29),('Z',)],fill=3,outline=3)
+    a.shoulders(40,100,5)
+    a.dpad(48,22,7,2)
+    # A shallow octagonal stick gate and a small grey cap distinguish the
+    # analogue assembly from a large black face button. The live marker
+    # still uses the original ST-X/ST-Y axes, with no invented stick click.
+    a.poly([(76,29),(84,29),(89,34),(89,42),(84,47),(76,47),(71,42),(71,34)],3,1)
+    a.poly([(77,31),(83,31),(87,35),(87,41),(83,45),(77,45),(73,41),(73,35)],1,3)
+    a.ellipse((76,34,84,42),3,1)
+    a.ellipse((77,35,83,41),2,3)
+    a.axis(80,38,6,0,1,ring=False)
+    a.button(80,21,3,11,'S',6)
+    a.button(98,18,3,4,'B'); a.button(104,28,4,5,'A')
+    for x,y,c in ((118,13,16),(110,21,6),(118,29,7),(126,21,17)):
         a.button(x,y,3,c)
-    a.text(127,10,'C',3)
-    a.pill(75,54,10,6,14); a.text(78,55,'Z')
+    # A small Z test indicator represents the rear trigger on the central
+    # grip, as in the other diagnostic family diagrams; no extra face button.
+    a.pill(76,53,9,7,14,'Z')
 
 
 def gamecube(a):
@@ -1536,6 +1550,8 @@ def main(argv=None):
         files['docs/controller-art-visual-draft-more-pressed.png']=png_bytes(review_board(catalog,textures,True,more))
         files['docs/controller-art-saturn.png']=png_bytes(review_board(catalog,textures,chosen=(8,9)))
         files['docs/controller-art-saturn-pressed.png']=png_bytes(review_board(catalog,textures,True,(8,9)))
+        files['docs/controller-art-n64.png']=png_bytes(review_board(catalog,textures,chosen=(12,8)))
+        files['docs/controller-art-n64-pressed.png']=png_bytes(review_board(catalog,textures,True,(12,8)))
     mismatches=[]
     for name,data in files.items():
         path=ROOT/name

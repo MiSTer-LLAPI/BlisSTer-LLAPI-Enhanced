@@ -55,6 +55,12 @@ and a clearer static stick rim. The two profiles keep their original active
 zones, control bindings, analog descriptors and resting colors. See the
 [Saturn comparison](docs/controller-art-saturn-before-after.png).
 
+Revision 1.1.3 refines the N64 silhouette with a longer central grip, shorter
+side grips and an octagonal stick gate. Its controls follow the new geometry
+while preserving the fourteen canonical button roles and ST-X/ST-Y axes.
+The other 83 atlas slots, including both Saturn models, remain byte-identical.
+See the [N64 comparison](docs/controller-art-n64-before-after.png).
+
 Mapped inputs illuminate their corresponding controls only where their assignments
 are documented. All 32 raw input indicators remain visible, including inputs with
 no verified physical label, and invalid input clears live highlights. An image is

@@ -17,7 +17,8 @@ on the main menu. Each player explicitly selects LLAPI or SNAC, according to
 the shared native mode, or USB (MiSTer). Clearly named submenus retain adapter
 setup, controller settings, autofire, analog calibration, rumble, general
 options and BlisSTer firmware. The header shows the selected source per player.
-The refined Saturn Digital and 3D artwork is retained. See the
+The N64 drawing has a longer central grip, shorter outer grips and an octagonal
+stick gate. The refined Saturn Digital and 3D artwork is retained byte for byte. See the
 [revision notes](Utilities/LLAPI-Tool/docs/REVISION-1.1.3.md).
 
 The [atlas contains 83 original controller illustrations](Utilities/LLAPI-Tool/docs/controller-art-gallery.png).

@@ -44,7 +44,7 @@ settings, replacement fonts, HDMI/VGA scaling and system revision can change
 placement or appearance. This Python renderer does not execute Main or the
 FPGA OSD hardware.
 
-## Saturn artwork
+## Saturn artwork retained from 1.1.2
 
 | Preview | Meaning |
 | --- | --- |
@@ -54,9 +54,24 @@ FPGA OSD hardware.
 | [Comparison report](controller-art-saturn-validation.json) | Atlas, masks, metadata and fixture checks |
 
 These are code-generated artwork views, not photos or physical input tests.
-Only IDs 8 and 9 change. The full gallery retains 83 illustrations plus an empty
+Only IDs 8 and 9 changed in that revision. The full gallery retains 83 illustrations plus an empty
 RAW slot. Live-zone geometry, ordered bindings and analog descriptors are
 unchanged.
+
+## N64 artwork revised in 1.1.3
+
+| Preview | Meaning |
+| --- | --- |
+| [Resting](controller-art-n64.png) | Revised N64 beside the unchanged Saturn Digital, at integer zoom |
+| [Pressed](controller-art-n64-pressed.png) | The same ROM art with synthetic mapped inputs |
+| [Before/after](controller-art-n64-before-after.png) | Exact previous and current N64 ROM pixels in the same 160 x 64 slot |
+| [Comparison report](controller-art-n64-validation.json) | Only art 12 changed; the other 83 textures and metadata records match |
+
+The narrower silhouette gives the N64 a longer central grip and shorter side
+grips. New button and stick coordinates retain their original canonical roles.
+The single stick still uses ST-X/ST-Y, with no click or additional axis.
+The native raster in [the reconnection test](controller-lab-1.1.3-reconnected.png)
+shows the new model after a valid LLAPI report replaces the waiting prompt.
 
 ## Historical RTL raster evidence
 

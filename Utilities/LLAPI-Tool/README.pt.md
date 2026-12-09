@@ -57,6 +57,12 @@ cheio e um aro estático mais claro no analógico. As zonas ativas, as associaç
 dos botões, os descritores dos eixos e as cores dos controlos em repouso mantêm
 os valores anteriores. Vê a [comparação Saturn](docs/controller-art-saturn-before-after.png).
 
+A revisão 1.1.3 melhora o N64: pega central mais comprida, pegas laterais mais
+curtas e base octogonal do analógico. Os controlos acompanham as novas proporções,
+conservando os catorze botões canónicos e os eixos ST-X/ST-Y. Os outros 83 slots,
+incluindo os dois Saturn, mantêm os mesmos píxeis e metadados. Vê a
+[comparação N64](docs/controller-art-n64-before-after.png).
+
 Só os botões com associações documentadas acendem nos controlos correspondentes.
 Os 32 indicadores RAW continuam sempre disponíveis, incluindo entradas sem nome
 físico confirmado. USB conserva um desenho genérico, sem atribuir marca ou

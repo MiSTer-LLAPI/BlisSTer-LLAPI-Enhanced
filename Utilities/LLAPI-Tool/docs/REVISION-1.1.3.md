@@ -56,9 +56,31 @@ port retains its own state. USB and passive SNAC do not gain inferred
 presence detection. Diagnostic history remains available for examining a lost
 LLAPI report segment.
 
+## N64 proportions and controls
+
+The Nintendo 64 drawing uses a narrower casing, shorter outside grips and a
+longer central grip. Its thumbstick has an octagonal gate and a small grey cap;
+the D-pad, Start, A/B and C buttons are repositioned within the new silhouette.
+The small Z test indicator represents the rear trigger. All fourteen canonical
+button roles and the single ST-X/ST-Y stick retain their existing meanings.
+
+![Previous and revised N64 drawing](controller-art-n64-before-after.png)
+
+This changes only art ID 12. The other 83 atlas slots, including the accepted
+Saturn Digital/3D drawings, retain their exact texture and metadata bytes.
+The atlas dimensions, five-bit pixel format and total ROM capacity stay fixed.
+The [artwork check record](controller-art-n64-validation.json) records the
+independent comparison, MEM/MIF agreement and targeted rendering tests.
+
+The original illustration uses the classic layout shown in Nintendo's
+[N64 manual](https://m1.nintendo.net/docvc/NUS/USA/CZLE/CZLE_E.pdf) and the
+[official front view](https://assets.nintendo.com/image/upload/ar_16:9,b_auto:border,c_lpad/b_white/f_auto/q_auto/dpr_1.0/ncom/en_US/products/accessories/nintendo-switch/controllers/other-controllers/n64-controller/128577-switch-nso-n64-controller-front-view-1200x675)
+as visual references. No reference-image pixels or vendor logos are embedded;
+the modern replica's extra controls are not part of this classic N64 diagram.
+
 ## Scope and qualification
 
-The Saturn refinements from 1.1.2 and all controller artwork are retained.
+The Saturn refinements from 1.1.2 are retained byte for byte.
 The existing Legacy, Enhanced 1.2, Enhanced 1.3 EXP, USB and SNAC transport
 paths retain their behavior. The updated source requires its own full CI
 simulation, Quartus compilation and multicorner timing qualification before
