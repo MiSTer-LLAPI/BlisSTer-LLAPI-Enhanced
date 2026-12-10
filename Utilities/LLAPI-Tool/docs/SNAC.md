@@ -1,7 +1,7 @@
 # Controller Lab: experimental native SNAC inputs
 
 This document describes the experimental native-reader integration in
-Controller Lab 1.1.1. A menu entry, illustration or passing simulation does not
+Controller Lab 1.2.0. A menu entry, illustration or passing simulation does not
 qualify a physical adapter. The final source, full FPGA build and hardware tests
 must be recorded separately; physical validation is pending.
 
@@ -16,8 +16,14 @@ The [classic protocol reference](SNAC_CLASSIC_REFERENCE.md) records the pinned
 sources, full seven-pin routing, timing, native report packing and electrical
 limits for the eleven classic selections, with portable test commands.
 
-The protocol is selected explicitly. The illustration follows that selection;
-it is not evidence that the core detected an adapter, cable or physical model.
+Set **User port mode** to **SNAC**, then open **SNAC setup**. Choose the
+system and the adapter that matches the wiring. The menu offers **Classic / Mini**,
+**PSX 2P**, **N64 4P** and **Classic 1P**. If the native player shows
+**Unavailable**, that player's input can still be switched to **USB (MiSTer)**.
+
+The illustration follows the selected protocol. **SAMPLING ONLY** indicates
+valid samples without presence evidence. **VALID SAMPLES** indicates that the
+reader also has presence evidence. LLAPI button maps do not affect SNAC.
 Only a completed native reply or protocol-specific handshake can provide
 connection evidence. A valid sample from a simple switch or shift register may
 be indistinguishable from an idle or disconnected controller.
@@ -207,7 +213,7 @@ Validation records must distinguish:
 - Physical tests: the actual adapter, I/O board, cable, controller and accessory
   combination. These remain pending until measured and recorded.
 
-The local source suite completed successfully on 8 December 2026. Its classic
+The previous local source suite completed successfully on 8 December 2026. Its classic
 reader BFM passed 995 checks with 136 reports, seven deliberately injected
 faults and 1,715 timing-edge checks. The PSX and N64 wire BFMs also passed. The
 native drawing test passed 715 checks across all thirteen selections, and the
@@ -220,12 +226,12 @@ build, Quartus fit/timing evidence or physical adapter tests.
 
 ## Visual evidence
 
-The following captures use the actual RTL renderer and synthetic test inputs:
+These archived examples use synthetic inputs and the earlier menu labels.
 
 - [SNES/classic on P1 and generic USB on P2](controller-lab-1.1.1-snac-snes-usb.png).
 - [Dedicated PSX, digital and DualShock](controller-lab-1.1.1-snac-psx.png).
 - [Dedicated N64, physical ports 3/4](controller-lab-1.1.1-snac-n64.png).
-- [SNAC OSD selection](osd-snac.png), derived from the exact menu configuration.
+- [Earlier SNAC OSD selection](osd-snac.png).
 
 They demonstrate the presentation of a selected protocol and its inputs, not a
 physical controller connection. [Preview provenance](OSD_PREVIEWS.md) separates

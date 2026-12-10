@@ -179,12 +179,11 @@ module art_select_tb;
             end
         end
 
-        // Exercise the real resolver and map. Unknown SNES firmware mapping
-        // has no button-map claim, but must retain the SNES controller body.
+        // Every map keeps the SNES body. Auto provides the shared controls.
         source_usb=0; id_legacy=0; manual_selected=0; manual_request=0;
         controller_type=27; firmware_map=0; #2;
-        require(known_id && resolved_profile==3 && !mapping_known && integrated_art==3,
-                "unknown firmware map must not hide a detected SNES body");
+        require(known_id && resolved_profile==3 && mapping_known && integrated_art==3,
+                "Auto must enable the common controls on a detected SNES body");
         firmware_map=1; #2;
         require(mapping_known && integrated_art==3,"FW3 changes labels without changing SNES identity");
         firmware_map=2; #2;

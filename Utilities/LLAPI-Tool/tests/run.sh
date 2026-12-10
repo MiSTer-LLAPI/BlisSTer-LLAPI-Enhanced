@@ -22,6 +22,7 @@ for fixture in diagnostics_tb autofire_tb axis_tb profiles_tb profile_follow_tb 
         vvp -N "$build/$fixture" +ADAPTER_PORTS
         vvp -N "$build/$fixture" +INPUT_BANNER
         vvp -N "$build/$fixture" +CONTROLLER_PRESENCE
+        vvp -N "$build/$fixture" +AUTO_MAPS "+CAPTURE=$artifacts/snes-auto.ppm"
     else
         vvp -N "$build/$fixture"
     fi
@@ -50,4 +51,5 @@ for fixture in emu_smoke_tb emu_auto_rumble_tb emu_snac_ownership_tb; do
     vvp -N "$build/$fixture"
 done
 python3 Utilities/LLAPI-Tool/capture_png.py "$artifacts/dashboard.ppm" "$artifacts/dashboard.png"
+python3 Utilities/LLAPI-Tool/capture_png.py "$artifacts/snes-auto.ppm" "$artifacts/snes-auto.png"
 printf 'PASS: standalone diagnostic suite and simulated dashboard capture\n'

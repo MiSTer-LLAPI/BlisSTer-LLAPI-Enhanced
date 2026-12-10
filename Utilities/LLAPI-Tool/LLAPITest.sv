@@ -60,52 +60,57 @@ module emu (
     // to 1 and then 0. Positive-edge qualification below is one action/click.
     // Both native inputs share status[90]. H9/h9 expose that native mode in
     // each USB selector without changing its existing status[72]/[73] bit.
+    // Only one P7 title is visible. The user port is shared by both players.
     localparam CONF_STR = {
         "Controller Lab;;",
         "-,USB / LLAPI / SNAC;",
         "DEO[90],User port mode,LLAPI,SNAC;",
-        "H9O[72],P1 input,LLAPI,USB (MiSTer);",
-        "h9O[72],P1 input,SNAC,USB (MiSTer);",
-        "H9O[73],P2 input,LLAPI,USB (MiSTer);",
-        "h9O[73],P2 input,SNAC,USB (MiSTer);",
-        "hAHB-,P1 native unavailable;",
-        "HAhB-,P2 native unavailable;",
-        "hAhB-,Both native unavailable;",
-        "P7,LLAPI / SNAC setup;",
+        "H9P7,LLAPI setup;",
+        "h9P7,SNAC setup;",
+        "H9HAO[72],P1 input,LLAPI,USB (MiSTer);",
+        "h9HAO[72],P1 input,SNAC,USB (MiSTer);",
+        "hAO[72],P1 input,Unavailable,USB (MiSTer);",
+        "H9HBO[73],P2 input,LLAPI,USB (MiSTer);",
+        "h9HBO[73],P2 input,SNAC,USB (MiSTer);",
+        "hBO[73],P2 input,Unavailable,USB (MiSTer);",
+        "hAHB-,P1 can use USB;",
+        "HAhB-,P2 can use USB;",
+        "hAhB-,Check system and adapter;",
         "H9D9DEP7O[98],LLAPI adapter,BlisSTer 2P,GPA Adv. 1P;",
-        "H9P7-,LLAPI uses BlisSTer or GPA;",
-        "H9P7-,GPA: native port 1 only;",
-        "H6D6P7O[94:91],SNAC system,NES-Famicom,SNES,MD 3 buttons,MD 6 buttons,Master System,PCE 2 buttons,PCE 6 buttons,Saturn Digital,Saturn 3D,Atari 2600,Atari 7800,PlayStation,Nintendo 64;",
-        "H6D6P7O[96:95],Adapter,Classic 7pin-mini,PSX dual port,N64 four port,Classic 1P;",
-        "H6D6P7O[97],N64 bank,Ports 1-2,Ports 3-4;",
-        "H6P7-,Protocol selects picture;",
-        "H6P7-,NES/SNES dual or Classic 1P;",
-        "H6P7-,Mini N64: port 1 only;",
-        "H6P7-,PSX needs its own adapter;",
-        "H6P7-,PCE6 needs buffered adapter;",
-        "H6P7-,Other classic pads: port 1;",
-        "H6P7-,Passive presence unknown;",
-        "H6P7-,SNAC rumble unavailable;",
+        "H9P7-,BlisSTer supports P1 and P2;",
+        "H9P7-,GPA uses P1 only;",
+        "h9P7O[94:91],SNAC system,NES-Famicom,SNES,MD 3 buttons,MD 6 buttons,Master System,PCE 2 buttons,PCE 6 buttons,Saturn Digital,Saturn 3D,Atari 2600,Atari 7800,PlayStation,Nintendo 64;",
+        "h9P7O[96:95],Adapter,Classic / Mini,PSX 2P,N64 4P,Classic 1P;",
+        "hDP7O[97],N64 bank,Ports 1-2,Ports 3-4;",
+        "h9P7-,One system for both players;",
+        "H6P7-,Single port: Classic 1P;",
+        "H6P7-,Dual port: Classic / Mini;",
+        "H6P7-,Sampling cannot detect pads;",
+        "h9h6HDP7-,PSX requires PSX 2P;",
+        "h9h6HDP7-,N64 Mini uses P1 only;",
+        "h9h6HDP7-,PCE6 needs buffered adapter;",
+        "hDP7-,Select a pair of N64 ports;",
+        "h9P7-,SNAC rumble unavailable;",
         "P7-,USB: main menu P1/P2 input;",
         "P1,Controller settings;",
         "P1O[99],Edit port,Port 1,Port 2;",
         "HFDAP1O[3],Enabled,On,Off;",
         "HFD4P1O[44:39],Diagram,",PROFILE_OPTIONS,";",
+        "HFD4P1O[75:74],Button map,Auto,3.x,4.x,Raw;",
         "HFD4P1O[6],LLAPI driver,Enhanced,Legacy + Josh;",
         "HFD4P1O[80],Driver version,1.2,1.3 EXP;",
         "HFD4P1O[8],Polling mode,Immediate,Frame sync;",
         "HFD4HCP1O[10],ACK mode,Extended,Standard;",
         "HFhCP1-,GPA ACK: Extended;",
         "HFD4P1O[51],ID table,Current,Legacy IDs;",
-        "HFD4P1O[75:74],Button map,Unknown,3.x,4.x;",
         "hFDBP1O[4],Enabled,On,Off;",
         "hFD5P1O[50:45],Diagram,",PROFILE_OPTIONS,";",
+        "hFD5P1O[77:76],Button map,Auto,3.x,4.x,Raw;",
         "hFD5P1O[7],LLAPI driver,Enhanced,Legacy + Josh;",
         "hFD5P1O[81],Driver version,1.2,1.3 EXP;",
         "hFD5P1O[9],Polling mode,Immediate,Frame sync;",
         "hFD5P1O[11],ACK mode,Extended,Standard;",
         "hFD5P1O[52],ID table,Current,Legacy IDs;",
-        "hFD5P1O[77:76],Button map,Unknown,3.x,4.x;",
         "HFH4P1-,Diagram resets Auto on swap;",
         "hFH5P1-,Diagram resets Auto on swap;",
         "HFh4H7P1-,USB generic / OSD pauses;",
@@ -184,7 +189,7 @@ module emu (
         "P6-,Tests pause in this mode;",
         "J1,South,East,West,North,L1,R1,Select,Start,L3,R3,L2,R2;",
         "v,1;",
-        "V,Controller Lab 1.1.3 ",`BUILD_DATE
+        "V,Controller Lab 1.2.0 ",`BUILD_DATE
     };
 
     wire [127:0] status, guide_status_in;
@@ -200,12 +205,16 @@ module emu (
     wire [1:0] firmware_active_port;
     wire [7:0] firmware_progress,firmware_flags,firmware_error;
     wire [3:0] firmware_menu_disable;
+    // Mask D exposes the N64 bank only when it routes a physical pair.
+    // Mask 6 hides the NES/SNES wiring help for every other protocol.
+    wire show_n64_bank = status[90] && status[94:91]==12 && status[96:95]==2;
+    wire hide_serial_help = !status[90] || status[94:91]>1;
     hps_io #(.CONF_STR(CONF_STR)) hps_io (
         .clk_sys(clk_sys), .HPS_BUS(HPS_BUS), .EXT_BUS(), .gamma_bus(),
         .buttons(hps_buttons), .status(status), .status_in(guide_status_in),
-        .status_set(guide_status_set), .status_menumask({status[99],firmware_hold_tests,1'b0,
+        .status_set(guide_status_set), .status_menumask({status[99],firmware_hold_tests,show_n64_bank,
             !status[90] && status[98] && !source_usb[0],port_unavailable,status[90],
-            source_snac[1] || port_unavailable[1],source_snac[0] || port_unavailable[0],!status[90],
+            source_snac[1] || port_unavailable[1],source_snac[0] || port_unavailable[0],hide_serial_help,
             source_usb[1] || source_snac[1] || port_unavailable[1],
             source_usb[0] || source_snac[0] || port_unavailable[0],firmware_menu_disable}),
         .forced_scandoubler(forced_scandoubler), .ps2_key(),

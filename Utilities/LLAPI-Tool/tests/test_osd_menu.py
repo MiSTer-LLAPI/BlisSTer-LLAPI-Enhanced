@@ -41,14 +41,15 @@ class OsdMenuTests(unittest.TestCase):
         root = [row for row in pages[0]["rows"] if row["source"] not in ("padding", "Main footer")]
         self.assertEqual(root[0]["text"].strip(), "USB / LLAPI / SNAC")
         self.assertFalse(root[0]["selectable"])
-        self.assertEqual([row["source"] for row in root[1:4]],
+        self.assertEqual([row["source"] for row in root[1:5]],
                          ["DEO[90],User port mode,LLAPI,SNAC",
-                          "H9O[72],P1 input,LLAPI,USB (MiSTer)",
-                          "H9O[73],P2 input,LLAPI,USB (MiSTer)"])
-        self.assertTrue(all(row["selectable"] for row in root[1:4]))
-        links = [row for row in root if re.fullmatch(r"P\d,.*", row["source"])]
+                          "H9P7,LLAPI setup",
+                          "H9HAO[72],P1 input,LLAPI,USB (MiSTer)",
+                          "H9HBO[73],P2 input,LLAPI,USB (MiSTer)"])
+        self.assertTrue(all(row["selectable"] for row in root[1:5]))
+        links = [row for row in root if re.fullmatch(r"(?:[Hh]9)?P\d,.*", row["source"])]
         self.assertEqual([row["source"] for row in links],
-                         ["P7,LLAPI / SNAC setup", "P1,Controller settings", "P3,Autofire tests",
+                         ["H9P7,LLAPI setup", "P1,Controller settings", "P3,Autofire tests",
                           "P4,Analog calibration", "P5,Rumble tests", "P2,General options",
                           "P6,BlisSTer firmware"])
         self.assertTrue(all(row["selectable"] for row in links))
@@ -60,11 +61,11 @@ class OsdMenuTests(unittest.TestCase):
         for port in range(2):
             self.assertFalse(self.has_option(self.pages(edit_port=port), 1, 72 + port))
         # Every existing functional bit still has a home. Only the source
-        # labels have aliases: one native name for each global user-port mode.
+        # labels have aliases: one alias per mode, plus the unavailable state.
         # Their visible uniqueness is checked over all visibility/source states.
         bindings = re.findall(r"([OTR])\[(\d+(?::\d+)?)\],", self.conf)
         duplicates = {binding: count for binding, count in Counter(bindings).items() if count > 1}
-        self.assertEqual(duplicates, {("O", "72"): 2, ("O", "73"): 2})
+        self.assertEqual(duplicates, {("O", "72"): 3, ("O", "73"): 3})
         used = set()
         for _, bits in bindings:
             ends = [int(value) for value in bits.split(":")]
@@ -92,6 +93,12 @@ class OsdMenuTests(unittest.TestCase):
                          preview.sample_disabled_mask(status | (1 << 99)), 0x8000)
         for page in (0, 2, 3, 4, 5, 6, 7):
             self.assertEqual(p1[page], p2[page], f"Editor selection changed P{page}")
+
+    def test_button_map_uses_the_existing_saved_values(self):
+        for port, bits in enumerate(("75:74","77:76")):
+            for value, label in enumerate(("Auto","3.x","4.x","Raw")):
+                pages = self.pages(value << (74 + 2*port), port)
+                self.assertTrue(self.option(pages, 1, bits)["text"].endswith(label))
 
     def test_generic_usb_disables_only_its_llapi_controls(self):
         for usb_port in range(2):
@@ -191,7 +198,7 @@ class OsdMenuTests(unittest.TestCase):
         # Native N64 on P1 and independent USB on P2. The physical protocol
         # and LLAPI guide are distinct settings, even when sharing one editor.
         status = (1 << 90) | (12 << 91) | (2 << 95) | (1 << 97) | (1 << 73)
-        self.assertEqual(preview.sample_disabled_mask(status), 0x2BF)
+        self.assertEqual(preview.sample_disabled_mask(status), 0x22FF)
         for port in range(2):
             pages = self.pages(status, port)
             self.assertFalse(self.has_option(pages, 7, 98))
@@ -255,6 +262,14 @@ class OsdMenuTests(unittest.TestCase):
             # Exactly one alias is visible and its native value names the
             # actual shared-bus mode; a USB selection survives a mode change.
             native = "SNAC" if (status >> 90) & 1 else "LLAPI"
+            self.assertEqual(pages[7]["title"], native + " setup")
+            protocol, adapter = (status >> 91) & 15, (status >> 95) & 3
+            self.assertEqual(self.has_option(pages, 7, 97),
+                             native == "SNAC" and protocol == 12 and adapter == 2)
+            self.assertEqual(any("Single port" in r["text"] for r in pages[7]["rows"]),
+                             native == "SNAC" and protocol <= 1)
+            self.assertEqual(sum("P7," in row["source"] for row in pages[0]["rows"]), 1)
+            unavailable = (mask >> 10) & 3
             for port in range(2):
                 token = f"O[{72 + port}],"
                 sources = [(number, row) for number, page in pages.items()
@@ -264,15 +279,16 @@ class OsdMenuTests(unittest.TestCase):
                     number, row = sources[0]
                     self.assertEqual(number, 0)
                     self.assertTrue(row["selectable"])
-                    self.assertEqual(row["source"].split(",")[2:], [native, "USB (MiSTer)"])
-                    expected = "USB (MiSTer)" if usb & (1 << port) else native
+                    base = "Unavailable" if unavailable & (1 << port) else native
+                    self.assertEqual(row["source"].split(",")[2:], [base, "USB (MiSTer)"])
+                    expected = "USB (MiSTer)" if usb & (1 << port) else base
                     self.assertTrue(row["text"].endswith(expected))
-            unavailable = (mask >> 10) & 3
-            notes = [row for row in pages[0]["rows"] if "unavailable" in row["text"].lower()]
-            self.assertEqual(len(notes), int(bool(unavailable)))
+            warnings = [row for row in pages[0]["rows"]
+                        if "can use USB" in row["text"] or "Check system" in row["text"]]
+            self.assertEqual(len(warnings), int(bool(unavailable)))
             if unavailable:
-                self.assertFalse(notes[0]["selectable"])
-                self.assertIn({1: "P1", 2: "P2", 3: "Both"}[unavailable], notes[0]["text"])
+                self.assertFalse(warnings[0]["selectable"])
+                self.assertIn({1: "P1", 2: "P2", 3: "Check system"}[unavailable], warnings[0]["text"])
             for number, page in pages.items():
                 with self.subTest(page=number, mask=hex(mask)):
                     self.assertEqual(len(page["rows"]), 16)

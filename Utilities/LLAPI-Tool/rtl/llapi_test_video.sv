@@ -433,9 +433,46 @@ module llapi_test_video (
         ~s_source_snac & ~s_switch & ~s_unavailable & {2{!s_firmware_hold}};
     // Identity chooses a distinct body. Map availability only gates highlights.
     wire [1:0][6:0] art_id, llapi_art_id;
+    // A whole permutation pressed together is unambiguous even when its
+    // individual labels differ. These display bits never reach the raw grid,
+    // diagnostics, autofire, or the adapter. Do not infer a firmware version.
+    function automatic [31:0] agreed_chord(input [5:0] guide, input [31:0] raw);
+        begin
+            agreed_chord = 0;
+            case (guide)
+                2:  if (&raw[1:0]) agreed_chord = 32'h030;   // NES A+B
+                3:  if (&raw[3:2]) agreed_chord = 32'h0c0;   // SNES X+Y
+                6:  if (&raw[7:6]) agreed_chord = 32'h30000; // MD6 C+Z
+                15: if (&{raw[7:6],raw[3]}) agreed_chord = 32'h30040; // III+IV+VI
+                32: if (&raw[5:4]) agreed_chord = 32'hc00;   // Virtual Boy Select+Start
+                default: ;
+            endcase
+        end
+    endfunction
+    // See controller_maps.json. Only offer a choice for guides where
+    // switching to a documented reference can reveal additional fields.
+    function automatic has_map_choice(input [5:0] guide);
+        case (guide)
+            2,3,5,6,13,15,16,21,29,30,32,35,36,38,39,40,41,42,43,44,45:
+                has_map_choice = 1'b1;
+            default: has_map_choice = 1'b0;
+        endcase
+    endfunction
+    wire [1:0][31:0] artwork_controls, artwork_present;
+    wire [1:0] auto_help;
     genvar art_port;
     generate for (art_port=0; art_port<2; art_port=art_port+1) begin: artwork_identity
         assign art_id[art_port] = s_source_snac[art_port] ? s_snac_art_id[art_port] : llapi_art_id[art_port];
+        wire auto_llapi = s_enabled[art_port] && s_valid[art_port] &&
+            !s_source_snac[art_port] && !s_source_usb[art_port] &&
+            s_firmware_map[art_port]==0 && !s_switch[art_port] && !s_firmware_hold;
+        wire [5:0] guide = s_effective_profile[art_port];
+        wire [31:0] chord = auto_llapi && s_mapping_known[art_port] ?
+            agreed_chord(guide, s_buttons[art_port]) : 32'd0;
+        assign artwork_controls[art_port] = diagram_controls[art_port] | chord;
+        assign artwork_present[art_port] = diagram_present[art_port] | chord;
+        assign auto_help[art_port] = auto_llapi && has_map_choice(guide) &&
+            art_id[art_port]!=7'd76; // Dreamcast ASCII Pad has no trigger zones.
         llapi_controller_art_select choose (
             .source_usb(s_source_usb[art_port]), .id_legacy(s_id_legacy[art_port]),
             .manual_selected(s_manual[art_port]), .controller_type(s_type[art_port]),
@@ -454,7 +491,7 @@ module llapi_test_video (
     llapi_controller_art artwork (
         .clk(clk), .reset(reset), .start(frame_start), .art_id(art_id),
         .valid(s_valid), .mapping_known(s_mapping_known),
-        .controls(diagram_controls), .present(diagram_present),
+        .controls(artwork_controls), .present(artwork_present),
         .axes(diagram_axes), .axes_present(diagram_axes_present),
         .request(!pixel_phase), .enable(art_region), .port_select(art_port_select),
         .pixel_x(art_local_x[7:0]), .pixel_y(art_local_y),
@@ -615,11 +652,14 @@ module llapi_test_video (
                         else if (s_source_usb[player] && s_valid[player])
                             character = text_char("STATE OBSERVED",14,column-20);
                         else if (s_source_snac[player] && s_valid[player])
-                            character = text_char("VALID SAMPLES",13,column-20);
+                            character = text_char(s_snac_presence[player] ?
+                                "VALID SAMPLES" : "SAMPLING ONLY",13,column-20);
                         else if (s_valid[player]) character = text_char("LIVE REPORTS",12,column-20);
                         else if (s_report_seen[player]) character = text_char("NO VALID REPORT",15,column-20);
                         else character = text_char("WAITING",7,column-20);
-                        foreground = s_valid[player] ? C_GREEN : C_ORANGE;
+                        foreground = s_valid[player] ?
+                            ((s_source_snac[player] && !s_snac_presence[player]) ? C_DIM : C_GREEN) :
+                            C_ORANGE;
                     end
                 end
                 9: begin
@@ -655,14 +695,32 @@ module llapi_test_video (
                 21: begin
                     if(s_source_usb[player]) character=text_char("USB HPS MAPPED / NO HID ID",26,column-1);
                     else if(s_source_snac[player]) character=text_char("SNAC / NORMALIZED BUTTONS",25,column-1);
+                    else if (auto_help[player]) begin
+                        case (view_effective_profile)
+                            2: character=text_char("AUTO  TEST A   B01=3.X  B00=4.X",31,column-1);
+                            3: character=text_char("AUTO  TEST X   B03=3.X  B02=4.X",31,column-1);
+                            5,6: character=text_char("AUTO  TEST C   B07=3.X  B06=4.X",31,column-1);
+                            15: character=text_char("AUTO  TEST VI  B03=3.X  B07=4.X",31,column-1);
+                            32: character=text_char("AUTO  TEST SEL B04=3.X  B05=4.X",31,column-1);
+                            13,29: character=text_char("AUTO  TRIGGER CLICKS NEED MAP 4.X",33,column-1);
+                            16: character=text_char("AUTO  A B C D NEED MAP 3.X",26,column-1);
+                            21: character=text_char("AUTO  STICK AXES NEED MAP 3.X",29,column-1);
+                            30: character=text_char("AUTO  HOME NEEDS MAP 4.X",24,column-1);
+                            36: character=text_char("AUTO  SET MAP FOR STICK X/Y",27,column-1);
+                            default: character=text_char("RAW   SELECT 4.X FOR LABELS",27,column-1);
+                        endcase
+                    end else if (view_firmware_map==0)
+                        character = view_mapping_known ?
+                            text_char("LLAPI / AUTO / COMMON LABELS",28,column-1) :
+                            text_char("LLAPI / AUTO / RAW",18,column-1);
+                    else if (view_firmware_map==3)
+                        character=text_char("LLAPI / RAW BUTTON MAP",22,column-1);
                     else begin
                         character=text_char(s_llapi_gpa?"GPA ADV  / MAP FW? / RAW":"BLISSTER / MAP FW? / RAW",24,column-1);
-                        if(column==18) character=view_firmware_map==1?"3":view_firmware_map==2?"4":"?";
+                        if(column==18) character=view_firmware_map==1?"3":"4";
                         if(column>=22) character=text_char(s_mapping_known[player]?"LABELS":"RAW   ",6,column-22);
-                        if(view_firmware_map==0 && s_mapping_known[player])
-                            character=text_char("LLAPI / MAP COMMON / LABELS",27,column-1);
                     end
-                    foreground=s_mapping_known[player]?C_CYAN:C_DIM;
+                    foreground=auto_help[player]?C_ORANGE:s_mapping_known[player]?C_CYAN:C_DIM;
                 end
                 22: begin
                     character = text_char(s_source_snac[player]?"NORM BIT0X":s_source_usb[player]?"HPS BIT 0X":"BUTTONS 0X",10,column-1);
@@ -925,7 +983,9 @@ module llapi_test_video (
             end
         end
         if (row == 54) begin
-            character=text_char("F12 / SOURCE, SNAC, GUIDES, CALIBRATION, RUMBLE AND FIRMWARE",60,(hcount>>3)-2);
+            if (|auto_help)
+                character=text_char("F12 > CONTROLLER SETTINGS > EDIT PORT > BUTTON MAP    AUTO USES COMMON FIELDS",77,(hcount>>3)-2);
+            else character=text_char("F12 / SOURCE, SNAC, GUIDES, CALIBRATION, RUMBLE AND FIRMWARE",60,(hcount>>3)-2);
             foreground=C_CYAN;
         end
         if (row == 56) begin
@@ -1066,7 +1126,7 @@ module llapi_test_video (
             endcase
         end
         if (row == 59) begin
-            character=text_char("CONTROLLER LAB 1.1.3 / LEGACY + JOSH / 1.2 / 1.3X EXP / SNAC / USB",66,(hcount>>3)-2);
+            character=text_char("CONTROLLER LAB 1.2.0 / LEGACY + JOSH / 1.2 / 1.3X EXP / SNAC / USB",66,(hcount>>3)-2);
             foreground=C_DIM;
         end
     end

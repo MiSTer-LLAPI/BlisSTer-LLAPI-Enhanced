@@ -40,6 +40,49 @@ module controller_maps_tb;
         begin
             axis_index = index; #1;
             check(axis_label === label && axis_known === known, "axis label and evidence flag");
+            if (index < 9) check(axis_labels[index*32 +: 32] === label, "axis bundle matches");
+        end
+    endtask
+
+    // Build the expected Auto map independently from the two manual modes.
+    // Reserved map 3 supplies the raw labels and transport-only fields.
+    task automatic check_auto_maps;
+        reg [767:0] labels [1:3];
+        reg [287:0] axes [1:3];
+        reg [31:0] bm [1:3];
+        reg [8:0] am [1:3];
+        reg agreed;
+        integer g, fw, i, full_count, partial_count;
+        begin
+            full_count=0; partial_count=0;
+            input_source=0;
+            for (g=2; g<=56; g=g+1) begin
+                effective_profile=g;
+                for (fw=1; fw<=3; fw=fw+1) begin
+                    firmware_map=fw; #1;
+                    labels[fw]=button_labels; axes[fw]=axis_labels;
+                    bm[fw]=button_known_mask; am[fw]=axis_known_mask;
+                end
+                check(!mapping_known && bm[3]==32'h0f000000 && am[3]==9'h100,
+                      "reserved map keeps only decoded directions and HAT");
+                firmware_map=0; #1;
+                for (i=0; i<32; i=i+1) begin
+                    agreed=bm[1][i] && bm[2][i] && labels[1][24*i +: 24]==labels[2][24*i +: 24];
+                    expect_button(i,agreed ? labels[1][24*i +: 24] : labels[3][24*i +: 24],agreed);
+                end
+                for (i=0; i<9; i=i+1) begin
+                    agreed=am[1][i] && am[2][i] && axes[1][32*i +: 32]==axes[2][32*i +: 32];
+                    expect_axis(i,agreed ? axes[1][32*i +: 32] : axes[3][32*i +: 32],agreed);
+                end
+                check(mapping_known == (|button_known_mask[23:0] || |axis_known_mask[7:0]),
+                      "directions and HAT alone cannot activate a guide");
+                if (mapping_known) begin
+                    if (bm[1]==bm[2] && am[1]==am[2] && labels[1]==labels[2] && axes[1]==axes[2])
+                        full_count=full_count+1;
+                    else partial_count=partial_count+1;
+                end
+            end
+            check(full_count==20 && partial_count==12, "expected 20 identical and 12 partial LLAPI maps");
         end
     endtask
 
@@ -63,12 +106,12 @@ module controller_maps_tb;
         expect_button(0, "A  ", 1);
         expect_button(1, "B  ", 1);
         firmware_map = 0; #1;
-        check(!mapping_known, "firmware Unknown never assumes the Buddy reference");
+        check(mapping_known, "NES Auto can label Select and Start");
+        expect_button(4, "SEL", 1); expect_button(5, "STA", 1);
         expect_button(0, "B00", 0);
         expect_button(24, "RGT", 1);
 
-        // A common map is allowed only when the complete FW3/FW4 references
-        // agree. It supplies PSX/N64 Auto drawings without guessing firmware.
+        // Identical FW3/FW4 references still provide every documented label.
         effective_profile=11;firmware_map=0;#1;
         check(mapping_known,"identical PSX references have a common map");
         expect_button(0,"CRS",1);expect_button(14,"L3 ",1);
@@ -77,10 +120,14 @@ module controller_maps_tb;
         check(mapping_known,"identical N64 references have a common map");
         expect_button(4,"Z  ",1);expect_button(9,"C-R",1);
         effective_profile=6;#1;
-        check(!mapping_known,"conflicting MD6 references stay raw");
+        check(mapping_known,"MD6 Auto keeps common controls and leaves C/Z raw");
+        expect_button(0,"A  ",1);expect_button(4,"MOD",1);
         expect_button(6,"B06",0);expect_button(7,"B07",0);
 
-        effective_profile = 3; firmware_map = 1;
+        effective_profile = 3; #1;
+        check(mapping_known && button_known_mask==32'h0f0000f3, "SNES Auto covers all but X/Y");
+        expect_button(2, "B02", 0); expect_button(3, "B03", 0);
+        firmware_map = 1;
         expect_button(2, "Y  ", 1);
         firmware_map = 2;
         expect_button(2, "X  ", 1);
@@ -163,6 +210,8 @@ module controller_maps_tb;
         check(!mapping_known && button_known_mask == 0 && axis_known_mask == 0,
               "reserved native USB source never applies a raw HID guess");
         expect_button(0, "B00", 0);
+
+        check_auto_maps();
 
         // No selected guide/source combination may leave unknown bits or latches.
         for (guide = 0; guide < 64; guide = guide + 1) begin

@@ -1,6 +1,6 @@
 # Cabos, perfis e limites de interpretação
 
-Este catálogo descreve o que o Controller Lab 1.1.1 consegue **identificar, apresentar e
+Este catálogo descreve o que o Controller Lab 1.2.0 consegue **identificar, apresentar e
 rotular**. A existência de um nome, de um cabo ou de um guia visual não demonstra
 que um periférico foi ensaiado na BlisSTer. Nenhum conjunto cabo/controlador foi
 validado fisicamente neste trabalho. Os ensaios incluídos verificam a lógica de
@@ -33,19 +33,23 @@ DeviceBuddy.
 |---|---|---|
 | Transporte Legacy / Enhanced 1.2 / Enhanced 1.3X | Driver que comunica pela porta LLAPI | Versão de firmware do adaptador ou disposição dos botões |
 | Namespace de IDs Current / Legacy | Interpretação explícita das colisões históricas de IDs11/12 | Deteção automática de firmware |
-| Mapa Unknown / FW3 / FW4 | Referência usada para os nomes de botões/eixos | Firmware instalado, mapa alternativo ativo ou identidade de um dispositivo USB |
+| Button map — Auto, 3.x, 4.x ou Raw | Associações de botões e eixos usadas na apresentação | Firmware instalado, mapa alternativo ativo ou identidade de um dispositivo USB |
 
-**Unknown é o valor inicial do mapa.** Quando as referências FW3 e FW4 de uma
-família têm exatamente as mesmas associações documentadas de botões **e** eixos,
-o core apresenta esse mapa com a indicação `MAP COMMON`. Isto abrange, por
-exemplo, PSX/DualShock, N64 e Saturn. Não deteta a versão de firmware instalada.
+**Auto é o mapa inicial.** O core compara a posição e o nome de cada campo nas
+duas referências. Das 55 famílias LLAPI, 20 têm conjuntos documentados iguais,
+12 partilham apenas alguns campos e 23 não têm campos em comum. As quatro
+direções descodificadas pelo driver e o byte HAT conservam os nomes do transporte.
 
-Se qualquer uma das associações divergir, o modo Unknown conserva os campos RAW
-e mantém a ilustração escolhida pelo ID/guia, acompanhada dos 32 indicadores RAW.
-NES, SNES e Mega Drive são exemplos
-em que é necessário escolher a referência para obter os nomes de faces dessa
-referência. Os quatro bits direcionais produzidos pelo driver LLAPI e o byte
-HAT mantêm os seus nomes porque esses nomes descrevem o transporte.
+Quando as referências trocam posições, premir todos os botões trocados em
+conjunto pode dar um resultado inequívoco. O desenho reconhece A+B na NES,
+X+Y na SNES, C+Z no Mega Drive de seis botões, III+IV+VI no PC Engine de seis
+botões e Select+Start no Virtual Boy. Os valores brutos não mudam.
+
+Para distinguir X de Y na SNES, prime apenas X e observa a grelha. Em **F12 →
+Controller settings**, escolhe o jogador em **Edit port**. Em **Button map**,
+escolhe **3.x** para B03 ou **4.x** para B02. O mapa **Raw** mantém a
+ilustração sem destaques. O guia **Diagram → RAW** apresenta a grelha em vez
+da ilustração. Os 32 indicadores mantêm-se disponíveis em ambos os casos.
 
 FW3 usa a folha global do fornecedor, os perfis partilhados existentes e os
 ficheiros RetroArch v3.24 ligados pela página Downloads do fornecedor. FW4 usa
@@ -104,64 +108,64 @@ significa que o comando físico possui todos esses campos; um guia de família
 pode incluir controlos opcionais. A cobertura de ensaio físico é pendente para
 todas as linhas.
 
-| Guia | Família | FW3: botões/eixos | FW4: botões/eixos | Layout Buddy associado |
-|---:|---|---:|---:|---|
-| 1 | RAW | — | — | — |
-| 2 | NES | 4/0 | 4/0 | nintendo |
-| 3 | SNES | 8/0 | 8/0 | supernintendo |
-| 4 | SNES NTT KEYPAD | 23/0 | 23/0 | — |
-| 5 | MEGA DRIVE 3BTN | 4/0 | 4/0 | genesis3 |
-| 6 | MEGA DRIVE 6BTN | 8/0 | 8/0 | genesis6 |
-| 7 | MASTER SYSTEM | 2/0 | 2/0 | — |
-| 8 | SATURN DIGITAL | 9/0 | 9/0 | saturn |
-| 9 | SATURN ANALOG | 9/4 | 9/4 | saturnanalog |
-| 10 | PSX / DUALSHOCK | 12/4 | 12/4 | playstation |
-| 11 | PSX DUALSHOCK 2 | 12/4 | 12/4 | playstation |
-| 12 | NINTENDO 64 | 10/2 | 10/2 | nintendo64 |
-| 13 | GAMECUBE | 6/6 | 8/6 | gamecube |
-| 14 | PCE / TG16 2BTN | 4/0 | 4/0 | tg16, turbografix16 |
-| 15 | PCE / TG16 6BTN | 8/0 | 8/0 | pce |
-| 16 | NEO GEO | 6/0 | 2/0 | neogeo |
-| 17 | JAGUAR | 17/0 | 17/0 | jaguar |
-| 18 | COLECOVISION | 14/0 | 14/0 | — |
-| 19 | COLECO SAC | 16/0 | 16/0 | — |
-| 20 | INTELLIVISION | 15/2 | 15/2 | — |
-| 21 | ATARI 5200 | 17/2 | 15/0 | atari5200 |
-| 22 | ATARI 7800 | 2/0 | 2/0 | atari7800 |
-| 23 | ATARI KEYPAD | 12/0 | 12/0 | — |
-| 24 | ATARI 2600 | 1/0 | 1/0 | atari2600 |
-| 25 | GX4000 | — | — | — |
-| 26 | AMIGA CD32 | 7/0 | 7/0 | — |
-| 27 | 3DO | 7/0 | 7/0 | 3do |
-| 28 | PC-FX | 8/0 | 8/0 | — |
-| 29 | DREAMCAST | 5/4 | 7/4 | dreamcast |
-| 30 | WII CLASSIC | 10/6 | 11/6 | wiicontroller |
-| 31 | NEGCON | — | — | — |
-| 32 | VIRTUAL BOY | 10/0 | 10/0 | virtualboy |
-| 33 | VECTREX | — | — | — |
-| 34 | PIPPIN ATMARK | 9/2 | 9/2 | pippin |
-| 35 | PC GAMEPORT | — | 4/4 | gameport |
-| 36 | WII NUNCHUK | 2/2 | 2/2 | nunchuck |
-| 37 | ATARI PADDLES | 2/2 | 2/2 | ataripaddles |
-| 38 | GEMINI PADDLES | — | 1/1 | geminipaddle |
-| 39 | SMS PADDLE | — | 1/1 | hpd |
-| 40 | ARKANOID / VAUS | — | 1/1 | vaus |
-| 41 | BALLY ASTROCADE | — | 1/1 | bally |
-| 42 | XE-1 AP | — | 4/2 | xe1 |
-| 43 | FM TOWNS | — | 4/0 | towns |
-| 44 | PHILIPS CD-I | — | 3/0 | cdi |
-| 45 | DC MARACAS | — | 5/2 | CD_MARACA |
-| 46 | DC TWIN STICK | — | — | — |
-| 47 | DC FISHING ROD | — | — | — |
-| 48 | GAMECUBE WHEEL | — | — | — |
-| 49 | JOGCON | — | — | — |
-| 50 | LIGHT GUN | — | — | — |
-| 51 | POWER PAD / FC | — | — | — |
-| 52 | WII GUITAR | — | — | — |
-| 53 | WII DRUMS | — | — | — |
-| 54 | DJ HERO | — | — | — |
-| 55 | UDRAW TABLET | — | — | — |
-| 56 | ATARI DRIVING | — | — | — |
+| Guia | Família | Auto: botões/eixos | FW3: botões/eixos | FW4: botões/eixos | Layout Buddy associado |
+|---:|---|---:|---:|---:|---|
+| 1 | RAW | — | — | — | — |
+| 2 | NES | 2/0 | 4/0 | 4/0 | nintendo |
+| 3 | SNES | 6/0 | 8/0 | 8/0 | supernintendo |
+| 4 | SNES NTT KEYPAD | 23/0 | 23/0 | 23/0 | — |
+| 5 | MEGA DRIVE 3BTN | 3/0 | 4/0 | 4/0 | genesis3 |
+| 6 | MEGA DRIVE 6BTN | 6/0 | 8/0 | 8/0 | genesis6 |
+| 7 | MASTER SYSTEM | 2/0 | 2/0 | 2/0 | — |
+| 8 | SATURN DIGITAL | 9/0 | 9/0 | 9/0 | saturn |
+| 9 | SATURN ANALOG | 9/4 | 9/4 | 9/4 | saturnanalog |
+| 10 | PSX / DUALSHOCK | 12/4 | 12/4 | 12/4 | playstation |
+| 11 | PSX DUALSHOCK 2 | 12/4 | 12/4 | 12/4 | playstation |
+| 12 | NINTENDO 64 | 10/2 | 10/2 | 10/2 | nintendo64 |
+| 13 | GAMECUBE | 6/6 | 6/6 | 8/6 | gamecube |
+| 14 | PCE / TG16 2BTN | 4/0 | 4/0 | 4/0 | tg16, turbografix16 |
+| 15 | PCE / TG16 6BTN | 5/0 | 8/0 | 8/0 | pce |
+| 16 | NEO GEO | 2/0 | 6/0 | 2/0 | neogeo |
+| 17 | JAGUAR | 17/0 | 17/0 | 17/0 | jaguar |
+| 18 | COLECOVISION | 14/0 | 14/0 | 14/0 | — |
+| 19 | COLECO SAC | 16/0 | 16/0 | 16/0 | — |
+| 20 | INTELLIVISION | 15/2 | 15/2 | 15/2 | — |
+| 21 | ATARI 5200 | 13/0 | 17/2 | 15/0 | atari5200 |
+| 22 | ATARI 7800 | 2/0 | 2/0 | 2/0 | atari7800 |
+| 23 | ATARI KEYPAD | 12/0 | 12/0 | 12/0 | — |
+| 24 | ATARI 2600 | 1/0 | 1/0 | 1/0 | atari2600 |
+| 25 | GX4000 | — | — | — | — |
+| 26 | AMIGA CD32 | 7/0 | 7/0 | 7/0 | — |
+| 27 | 3DO | 7/0 | 7/0 | 7/0 | 3do |
+| 28 | PC-FX | 8/0 | 8/0 | 8/0 | — |
+| 29 | DREAMCAST | 5/4 | 5/4 | 7/4 | dreamcast |
+| 30 | WII CLASSIC | 10/6 | 10/6 | 11/6 | wiicontroller |
+| 31 | NEGCON | — | — | — | — |
+| 32 | VIRTUAL BOY | 8/0 | 10/0 | 10/0 | virtualboy |
+| 33 | VECTREX | — | — | — | — |
+| 34 | PIPPIN ATMARK | 9/2 | 9/2 | 9/2 | pippin |
+| 35 | PC GAMEPORT | — | — | 4/4 | gameport |
+| 36 | WII NUNCHUK | 2/0 | 2/2 | 2/2 | nunchuck |
+| 37 | ATARI PADDLES | 2/2 | 2/2 | 2/2 | ataripaddles |
+| 38 | GEMINI PADDLES | — | — | 1/1 | geminipaddle |
+| 39 | SMS PADDLE | — | — | 1/1 | hpd |
+| 40 | ARKANOID / VAUS | — | — | 1/1 | vaus |
+| 41 | BALLY ASTROCADE | — | — | 1/1 | bally |
+| 42 | XE-1 AP | — | — | 4/2 | xe1 |
+| 43 | FM TOWNS | — | — | 4/0 | towns |
+| 44 | PHILIPS CD-I | — | — | 3/0 | cdi |
+| 45 | DC MARACAS | — | — | 5/2 | CD_MARACA |
+| 46 | DC TWIN STICK | — | — | — | — |
+| 47 | DC FISHING ROD | — | — | — | — |
+| 48 | GAMECUBE WHEEL | — | — | — | — |
+| 49 | JOGCON | — | — | — | — |
+| 50 | LIGHT GUN | — | — | — | — |
+| 51 | POWER PAD / FC | — | — | — | — |
+| 52 | WII GUITAR | — | — | — | — |
+| 53 | WII DRUMS | — | — | — | — |
+| 54 | DJ HERO | — | — | — | — |
+| 55 | UDRAW TABLET | — | — | — | — |
+| 56 | ATARI DRIVING | — | — | — | — |
 
 ## Diferenças e lacunas que não devem ser escondidas
 
@@ -238,7 +242,7 @@ O painel USB mantém estes nomes lógicos para todos os dispositivos. Os antigos
 sete guias USB por marca não aparecem no menu e uma seleção antiga guardada não
 altera a apresentação genérica. Os dados de referência desses guias permanecem
 no catálogo de origem para rastreabilidade; não identificam nem selecionam um
-modelo USB no Controller Lab 1.1.1. Os papéis podem não ter um botão físico
+modelo USB no Controller Lab 1.2.0. Os papéis podem não ter um botão físico
 equivalente em determinado comando. Os bits 16–31 permanecem numerados e ativos.
 
 Os oito valores USB normalizados são LX, LY, LT, RX, RY, RT, paddle e delta
@@ -260,7 +264,7 @@ atual e é descartada quando a lógica de seguimento identifica uma nova ligaç�
 ou outro tipo; o próximo comando volta a Auto. A identidade bruta recebida
 permanece visível mesmo durante uma seleção manual.
 
-Na revisão 1.1.1, a ilustração de família vem de um atlas original e é escolhida
+Na revisão 1.2.0, a ilustração de família vem de um atlas original e é escolhida
 pelo ID/guia, independentemente do mapa do firmware. O mapa documentado continua
 a determinar que entradas podem acender as faces, Start/Select, ombros,
 gatilhos, cliques dos sticks e teclas. Os pads de seis botões e as quatro teclas
@@ -278,8 +282,8 @@ botões do frame anterior.
 ## Verificação e atualização
 
 Os testes simulados verificam separadamente resolução de Auto, preservação da
-identidade recebida, as entradas do catálogo, divergências FW3/FW4, mapas comuns
-estritamente iguais, posições do teclado NTT, lacunas explícitas, nomes USB
+identidade recebida, as entradas do catálogo, divergências FW3/FW4, associações
+comuns por campo, posições do teclado NTT, lacunas explícitas, nomes USB
 normalizados e isolamento das fontes. O teste de mapas percorre todas as 64
 entradas internas por quatro fontes e quatro referências para detetar saídas
 indefinidas ou retenção acidental; isto inclui entradas históricas que o menu

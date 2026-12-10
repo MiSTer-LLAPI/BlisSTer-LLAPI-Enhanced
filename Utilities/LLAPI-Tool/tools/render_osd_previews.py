@@ -159,10 +159,11 @@ def sample_disabled_mask(status, firmware_wait_reset=False):
     firmware = (0b1001 if package_allowed else 0b1011) if firmware_wait_reset else 0b1111
     hold = bool((status >> 82) & 1) or firmware_wait_reset
     gpa_ack = gpa and not native_mode and not (usb & 1)
+    n64_pair = native_mode and protocol == 12 and adapter == 2
     return (firmware | ((usb | snac | unavailable) << 4)
-            | (int(not native_mode) << 6) | ((snac | unavailable) << 7)
+            | (int(not native_mode or protocol > 1) << 6) | ((snac | unavailable) << 7)
             | (int(native_mode) << 9) | (unavailable << 10)
-            | (int(gpa_ack) << 12) | (int(hold) << 14)
+            | (int(gpa_ack) << 12) | (int(n64_pair) << 13) | (int(hold) << 14)
             | (((status >> 99) & 1) << 15))
 
 
@@ -248,6 +249,8 @@ def main():
     parser.add_argument("--llapi-second", action="store_true", help="Use the two-LLAPI example instead of mixed USB")
     parser.add_argument("--v13", action="store_true", help="Show experimental 1.3 selected on Port 1")
     parser.add_argument("--firmware", action="store_true", help="Show firmware mode with a WAIT_RESET helper sample")
+    parser.add_argument("--auto-maps", action="store_true", help="Match video_tb +AUTO_MAPS (two SNES, P1 Auto, P2 3.x)")
+    parser.add_argument("--snac-psx", action="store_true", help="Match video_tb +SNAC_PSX (dual PSX)")
     parser.add_argument("--snac", action="store_true", help="Show a SNES/classic native selection on Port 1 and generic USB on Port 2")
     parser.add_argument("--snac-single", action="store_true", help="Show SNES with the explicit Classic 1P adapter and unavailable physical P2")
     parser.add_argument("--gpa", action="store_true", help="Select GPA Advanced 1P; combine with --llapi-second to show unavailable P2")
@@ -274,6 +277,12 @@ def main():
         status |= 1 << 73
     if args.defaults:
         status = 0
+    if args.auto_maps or args.snac_psx:
+        if any((args.snac, args.snac_single, args.gpa, args.defaults, args.llapi_second,
+                args.v13, args.firmware, args.auto_maps and args.snac_psx)):
+            parser.error("Select only one input fixture with --auto-maps or --snac-psx")
+        status = ((1 << 14) | (2 << 17) | (2 << 33) | (4 << 36))
+        status |= (1 << 76) if args.auto_maps else ((1 << 90) | (11 << 91) | (1 << 95))
     if args.v13:
         status |= 1 << 80
     if args.firmware:

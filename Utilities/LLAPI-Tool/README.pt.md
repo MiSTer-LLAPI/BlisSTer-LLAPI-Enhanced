@@ -1,4 +1,4 @@
-# Controller Lab 1.1.3 — laboratório de comandos para MiSTer
+# Controller Lab 1.2.0 — laboratório de comandos para MiSTer
 
 O Controller Lab é um core independente de diagnóstico. Apresenta **P1 e P2 no mesmo
 ecrã**, com botões, analógicos, identificação disponível, estatísticas, autofire
@@ -8,24 +8,23 @@ experimental** para as portas nativas. Não precisa de ROM nem de SDRAM.
 
 O pacote destina-se a:
 
-`_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_YYYYMMDD.rbf`
+`_Enhanced SNAC+LLAPI/_Utilities/Controller_Lab_YYYYMMDD.rbf`
 
 `YYYYMMDD` corresponde à data do pacote de distribuição qualificado.
 
-Depois de instalado, abre **SNAC+LLAPI Enhanced → Utilities → Controller Lab**.
+Depois de instalado, abre **Enhanced SNAC+LLAPI → Utilities → Controller Lab**.
 O catálogo distribui apenas a revisão mais recente do Controller Lab.
 Legacy, Enhanced 1.2 e Enhanced 1.3 EXP são opções dentro desse único core.
 Na instalação manual, coloca o conteúdo do pacote na raiz do cartão da MiSTer.
 As fontes, licenças e resultados da compilação acompanham o pacote. O estado
 experimental e os testes físicos pendentes estão registados por build.
 
-![Ecrã do Controller Lab 1.1.3 capturado na simulação RTL](docs/controller-lab-1.1.3-simulation.png)
+![SNES nas duas portas do Controller Lab 1.2.0](docs/controller-lab-1.2.0-auto.png)
 
-Esta imagem é uma captura da simulação real do renderer com dados de teste,
-não uma fotografia da MiSTer. A revisão 1.1.3 mostra a escolha USB/LLAPI/SNAC
-logo no menu principal e identifica a origem selecionada de P1 e P2 no
-cabeçalho. Vê o [menu principal](docs/osd-main.png) e as
-[notas da revisão 1.1.3](docs/REVISION-1.1.3.md).
+*Simulação RTL com dados de teste. No P1, em Auto, o valor `0x8F` acende A,
+B, X, Y e R. No P2, com o mapa 3.x, o X está premido.*
+
+Consulta as [notas da versão 1.2.0](docs/REVISION-1.2.0.md).
 
 O cabeçalho apresenta **Controller Lab** uma única vez, num título grande e
 inclinado de inspiração demoscene, com acabamento cromado estático em ciano e
@@ -38,8 +37,8 @@ cabeçalho.
 O ecrã usa um atlas original de ilustrações de comandos. O tipo recebido por
 LLAPI e a escolha do guia determinam o desenho, independentemente do mapa de
 botões do firmware. Em Auto, a troca de família de comando atualiza a imagem;
-um guia manual escolhe a ilustração correspondente. Um mapa desconhecido ou
-ambíguo conserva a imagem do perfil e mostra as entradas na grelha RAW.
+um guia manual escolhe a ilustração correspondente. O mapa Auto identifica cada
+botão e eixo comum às duas referências. A grelha mantém os 32 bits visíveis.
 A [galeria do atlas](docs/controller-art-gallery.png) reúne as 83 ilustrações;
 existe ainda uma entrada RAW sem imagem de modelo.
 
@@ -89,7 +88,7 @@ dos diagnósticos continua disponível.
 
 ### Adaptador e disponibilidade de P2
 
-Em **LLAPI / SNAC setup**, o modo LLAPI distingue **BlisSTer 2P** de **GPA Adv. 1P**.
+Em **LLAPI setup**, escolhe **BlisSTer 2P** ou **GPA Adv. 1P**.
 O GPA com level shifter usa apenas P1 e, nos drivers Enhanced, força o ACK
 Extended. A escolha do adaptador é independente da versão do driver.
 
@@ -125,7 +124,10 @@ nativo é apresentado separadamente. Rumble SNAC, cartões/Paks, posição de ar
 de luz e o modo SNAC8/DB9 de oito sinais não estão implementados. Os ensaios físicos continuam
 pendentes para cada combinação de adaptador, cabo e comando.
 
-Vê as capturas reais da simulação de [SNES/USB](docs/controller-lab-1.1.1-snac-snes-usb.png),
+**SAMPLING ONLY** indica que há leituras sem confirmação da presença do comando.
+**VALID SAMPLES** indica que o protocolo também forneceu indícios de presença.
+
+Exemplos de simulações anteriores incluem [SNES/USB](docs/controller-lab-1.1.1-snac-snes-usb.png),
 [PSX](docs/controller-lab-1.1.1-snac-psx.png),
 [N64 nas portas 3/4](docs/controller-lab-1.1.1-snac-n64.png) e o
 [OSD SNAC](docs/osd-snac-main.png). Os dados são exemplos de teste, sem comandos
@@ -136,7 +138,7 @@ físicos ligados nestas imagens.
 Uma revisão futura deverá permitir escolher **Português de Portugal** ou
 **English** para o ecrã, OSD, avisos e instruções, guardando a última escolha.
 Os nomes dos modelos, protocolos e códigos técnicos conservam a grafia original.
-A opção de idioma ainda não está implementada na 1.1.3 e não tem data definida.
+A opção de idioma continua por implementar na versão 1.2.0.
 
 ## Começar a testar
 
@@ -144,16 +146,15 @@ A opção de idioma ainda não está implementada na 1.1.3 e não tem data defin
    **USB / LLAPI / SNAC**.
 2. Escolhe **User port mode: LLAPI** para BlisSTer/GPA, ou **SNAC** para um
    adaptador SNAC. Esta escolha aplica-se ao conector nativo partilhado.
-3. Nas linhas **P1 input** e **P2 input**, escolhe diretamente a origem de cada
-   jogador: **LLAPI**, **SNAC** ou **USB (MiSTer)**, conforme o modo nativo.
-   Podes combinar uma entrada LLAPI/SNAC com uma entrada USB.
-4. Em **LLAPI / SNAC setup**, escolhe **BlisSTer 2P** ou **GPA Adv. 1P** para
-   LLAPI. Para SNAC, escolhe **SNAC system**, **Adapter** e o banco N64 aplicável.
-5. Em **Controller settings**, **Edit port** escolhe P1 ou P2. Aí tens
-   **Enabled**, **Diagram**, **LLAPI driver**, **Driver version**,
-   **Polling mode**, **ACK mode**, **ID table** e **Button map**.
-   Mantém **Diagram: Auto** para acompanhar a identificação LLAPI. A escolha
-   de mapa 3.x/4.x/Unknown é independente da versão do driver.
+3. Em **LLAPI setup**, escolhe **BlisSTer 2P** ou **GPA Adv. 1P**. No modo
+   SNAC, o mesmo submenu chama-se **SNAC setup**. Escolhe o **SNAC system**,
+   o **Adapter** e, se aplicável, o banco de portas N64.
+4. Nas linhas **P1 input** e **P2 input**, escolhe a entrada nativa do modo
+   selecionado ou **USB (MiSTer)**. Se aparecer **Unavailable**, podes escolher
+   USB nessa mesma linha.
+5. Em **Controller settings**, escolhe o jogador em **Edit port**. Mantém
+   **Diagram → Auto** para o desenho acompanhar a identificação LLAPI.
+   A seguir, **Button map** controla os nomes e os destaques dos botões.
 6. Para USB, usa **Define joystick buttons** da MiSTer. O desenho USB é
    genérico e as definições específicas de LLAPI ficam desativadas nessa porta.
 7. Fecha o OSD para observar as entradas. Os resultados dos testes ficam
@@ -176,7 +177,7 @@ Os submenus mantêm todas as opções:
 
 | Submenu | Conteúdo |
 | --- | --- |
-| LLAPI / SNAC setup | Adaptador, sistema SNAC, cablagem e banco N64 |
+| LLAPI setup ou SNAC setup | Adaptador LLAPI ou sistema SNAC, cablagem e banco N64 |
 | Controller settings | Definições independentes de P1/P2, diagrama e driver |
 | Autofire tests | Gerador, bit e frequência para cada jogador |
 | Analog calibration | Centro, deadzone, inversões e troca de sticks |
@@ -184,9 +185,25 @@ Os submenus mantêm todas as opções:
 | General options | Inputs, comportamento com OSD aberto, sincronização, estatísticas e reset |
 | BlisSTer firmware | Verificação do pacote e procedimento protegido de atualização |
 
-**Edit port** muda apenas os campos apresentados. As escolhas de entrada
-ficam no menu principal. **Button map** é a referência de botões
-3.x/4.x/Unknown; a atualização real pertence a **BlisSTer firmware**.
+### Como escolher o mapa de botões LLAPI
+
+Em **F12 → Controller settings**, escolhe a porta em **Edit port** e muda
+**Button map**. Esta escolha afeta a apresentação de cada porta e deixa o
+firmware do adaptador intacto.
+
+| Button map | Resultado |
+| --- | --- |
+| Auto | Mostra as associações comuns às referências 3.x e 4.x. Quando há mais campos identificáveis, o ecrã dá uma pista para escolher o mapa. |
+| 3.x ou 4.x | Aplica os nomes e destaques documentados nessa referência. |
+| Raw | Mantém o desenho sem destaques e mostra os 32 bits na grelha. |
+
+No **SNES**, o modo Auto acende X e Y quando os primes em conjunto. Para
+distinguir os dois, prime apenas **X**. Se acender **B03**, escolhe **3.x**.
+Se acender **B02**, escolhe **4.x**. Se aparecer outro valor, confirma o mapa
+do adaptador na grelha antes de escolher a referência.
+
+As escolhas 3.x e 4.x já guardadas mantêm-se. A antiga opção Unknown passa
+a Auto. USB e SNAC mantêm os seus próprios mapas.
 
 ## Cabos, perfis e identificação
 
@@ -197,9 +214,9 @@ As sete antigas etiquetas USB continuam apenas no catálogo de referência;
 a apresentação USB é sempre genérica. Inclui SNES NTT, Jaguar, Coleco, Intellivision, Atari 5200,
 Virtual Boy, Vectrex, Pippin, GamePort, paddles e periféricos especiais.
 
-Quarenta e uma famílias LLAPI têm algum conjunto de botões/eixos documentado;
-catorze conservam os campos RAW. Um guia não certifica todas as combinações de
-cabo, firmware, acessório ou comando. A [matriz completa](docs/CABLE_PROFILE_COVERAGE.md)
+Das 55 famílias LLAPI, 20 têm campos documentados iguais nas duas referências,
+12 partilham alguns campos e 23 não têm campos em comum. A cobertura física
+depende do cabo, firmware, acessório e comando. A [matriz completa](docs/CABLE_PROFILE_COVERAGE.md)
 indica as associações conhecidas, divergências e limitações por família.
 
 **Pela BlisSTer, o core identifica o tipo/ID enviado pelo adaptador.** O nome
@@ -245,7 +262,7 @@ novo teste. Mudar apenas o modo digital/analógico do PSX não repete o rumble;
 o ID do PSX digital não o inicia. O teste automático Enhanced usa os bytes
 `duration=08` e `level=20`, sem alterar as opções dos testes manuais.
 
-![Avisos simulados de deteção PSX e N64](docs/controller-lab-1.1.1-auto-rumble.png)
+![Simulação anterior da versão 1.1.1 com avisos de deteção PSX e N64](docs/controller-lab-1.1.1-auto-rumble.png)
 
 Em USB, a observação pausa com o OSD aberto porque o Main suspende ou neutraliza
 entradas durante a navegação. **Capture Center usa o último estado observado
@@ -313,7 +330,7 @@ A versão 1.1.1 publicada, com desenhos arredondados, corresponde à fonte
 [`41089ed65db38fa9b6977198ce5862eeb06f6c1d`](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/commit/41089ed65db38fa9b6977198ce5862eeb06f6c1d)
 e passou a qualificação FPGA no [run 48258382272](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48258382272),
 com todas as categorias de timing aprovadas e margem mínima de setup de
-**+0,202 ns**. Esses resultados pertencem à 1.1.1. Cada pacote 1.1.3 tem de passar
+**+0,202 ns**. Esses resultados pertencem à 1.1.1. Cada pacote 1.2.0 tem de passar
 uma nova compilação completa e os mesmos testes de timing para a sua fonte
 exata. O recibo do pacote e os artefactos CI correspondentes conservam a
 identidade da fonte, os relatórios originais e o hash do binário.
@@ -346,5 +363,5 @@ as cores dos botões em repouso. As 83 ilustrações conservam essa capacidade;
 as curvas das carcaças e os contornos discretos ficam gravados na ROM, mantendo
 as posições, os mapeamentos e as cores dos controlos que respondem à entrada.
 
-Consulta também o [manual técnico](README.md), as [imagens do OSD](docs/OSD_PREVIEWS.md)
+Consulta também o [manual técnico](README.md), as [imagens antigas do OSD](docs/OSD_PREVIEWS.md)
 e os [créditos e licenças](NOTICE.md).

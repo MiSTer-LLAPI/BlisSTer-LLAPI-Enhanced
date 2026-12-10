@@ -4,7 +4,7 @@ A compact, robust LLAPI driver for MiSTer, with coherent controller readings, bo
 
 ## Standalone Controller Lab core
 
-The experimental [Controller Lab 1.1.3 core](Utilities/LLAPI-Tool/README.md) provides one
+The experimental [Controller Lab 1.2.0 core](Utilities/LLAPI-Tool/README.md) provides one
 640×480 dashboard for two controller slots with BlisSTer/LLAPI, MiSTer USB and
 experimental native SNAC inputs. LLAPI offers Legacy + Josh rumble, Enhanced 1.2 and a separate experimental 1.3. The interface includes
 56 LLAPI/raw manual guides plus Auto, a generic USB diagram, firmware-specific button labels where documented,
@@ -12,22 +12,22 @@ raw inputs, calibration, autofire, link/state-change statistics and explicit
 rumble tests, including separate USB motors. USB model and presence information
 are not exposed by the standard Main interface; USB remains explicitly generic.
 
-Revision 1.1.3 puts **User port mode**, **P1 input** and **P2 input** directly
-on the main menu. Each player explicitly selects LLAPI or SNAC, according to
-the shared native mode, or USB (MiSTer). Clearly named submenus retain adapter
-setup, controller settings, autofire, analog calibration, rumble, general
-options and BlisSTer firmware. The header shows the selected source per player.
-The N64 drawing has a longer central grip, shorter outer grips and an octagonal
-stick gate. The refined Saturn Digital and 3D artwork is retained byte for byte. See the
-[revision notes](Utilities/LLAPI-Tool/docs/REVISION-1.1.3.md).
+Choose **User port mode** on the main menu. Open **LLAPI setup** or **SNAC setup**
+to configure the selected adapter. **P1 input** and **P2 input** each offer
+**USB (MiSTer)** even when the native slot reads **Unavailable**.
+
+In 1.2.0, **Button map → Auto** lights controls wherever the LLAPI 3.x and 4.x
+references agree. On an SNES, press X alone and check the grid. If X lights
+B03, choose **3.x** for that port. If it lights B02, choose **4.x**.
+See the [SNES simulation](Utilities/LLAPI-Tool/docs/controller-lab-1.2.0-auto.png)
+and [revision notes](Utilities/LLAPI-Tool/docs/REVISION-1.2.0.md).
 
 The [atlas contains 83 original controller illustrations](Utilities/LLAPI-Tool/docs/controller-art-gallery.png).
 The LLAPI identity or manual guide chooses the picture independently of the
-firmware button map. Unknown mappings keep the selected body and expose inputs
-through the full 32-bit display; documented controls light at their corresponding
-positions. USB always uses the same generic picture. The existing automatic
-PSX/N64 rumble test remains a short request with an on-screen notice, not physical
-confirmation of a motor or Rumble Pak.
+firmware button map. **Raw** keeps the selected body without highlights.
+All 32 input bits remain visible. USB always uses the same generic picture.
+The automatic PSX/N64 rumble test reports when it sends a short request.
+Physical motor or Rumble Pak movement still needs to be checked separately.
 
 The [SNAC integration](Utilities/LLAPI-Tool/docs/SNAC.md) adds explicitly selected
 classic protocols and dedicated PSX/N64 readers. It suspends both LLAPI hosts
@@ -41,7 +41,7 @@ cards and diagnostic readings retain their existing positions below it.
 
 Source, simulations, visual previews, the complete cable/profile coverage matrix
 and the reproducible Quartus build are in `Utilities/LLAPI-Tool/`. The utility's
-distribution target is `_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_YYYYMMDD.rbf`.
+distribution target is `_Enhanced SNAC+LLAPI/_Utilities/Controller_Lab_YYYYMMDD.rbf`.
 `YYYYMMDD` is the date of the qualified distribution package.
 Only the latest Controller Lab binary is distributed in the active catalogue. The released 1.2
 and Legacy drivers remain unchanged. The integrated BlisSTer firmware helper

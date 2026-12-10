@@ -29,6 +29,7 @@ module video_tb;
     wire [1:0][767:0] llapi_button_labels, snac_button_labels;
     wire [1:0][287:0] llapi_axis_labels, snac_axis_labels;
     wire [1:0] llapi_mapping_known, snac_mapping_known;
+    reg [1:0][7:0] controller_type=0,modes=0;
     genvar p;
     generate for(p=0;p<2;p=p+1) begin: maps
         llapi_snac_map snac_map (
@@ -59,7 +60,6 @@ module video_tb;
         .cable_name(llapi_cable_name[1]),.mapping_known(llapi_mapping_known[1]),
         .button_known(),.axis_known(),.source_kind()
     );
-    reg [1:0][7:0] controller_type=0,modes=0;
     reg [1:0][191:0] controller_name=0;
     reg [1:0][127:0] profile_name=0;
     reg [1:0][127:0] guide_name=0;
@@ -123,6 +123,8 @@ module video_tb;
     reg [31:0] expected_port_buttons;
     reg [23:0] expected_lamp;
     string capture_path;
+    reg auto_maps_test=0;
+    integer snes_cyan1=0, snes_cyan2=0;
     reg adapter_port_test=0;
     reg input_banner_test=0;
     reg controller_presence_test=0;
@@ -284,6 +286,19 @@ module video_tb;
         if(controller_presence_test)manual_selected[0]=1;
         if(adapter_port_test)buttons[1]=32'hffffffff;
         if ($test$plusargs("RAW_FIRST")) firmware_map[0]=0;
+        // Reproduce the reported 0x8f and held-X cases using the same SNES
+        // on both ports. P1 uses the shared fields, P2 keeps the saved 3.x.
+        auto_maps_test=$test$plusargs("AUTO_MAPS");
+        if(auto_maps_test)begin
+            controller_type={8'h1b,8'h1b};effective_profile={6'd3,6'd3};
+            controller_name[0]="NINTENDO SNES           ";controller_name[1]=controller_name[0];
+            profile_name[0]="ENH1.2 IMM/EXT  ";profile_name[1]=profile_name[0];
+            guide_name[1]=guide_name[0];layout_kind[1]=1;
+            firmware_map={2'd1,2'd0};manual_selected=0;legacy_mode=0;
+            immediate_mode=3;extended_ack_mode=3;
+            modes_valid=3;modes={8'h1b,8'h1b};
+            buttons={32'h08,32'h8f};
+        end
         if ($test$plusargs("V13_FIRST")) profile_name[0]="ENH1.3X IMM/EXT ";
         if ($test$plusargs("FIRMWARE_UPDATE") || $test$plusargs("FIRMWARE_PREVIEW")) begin
             firmware_hold=1;firmware_linked=1;firmware_state=3;
@@ -337,6 +352,14 @@ module video_tb;
                 if(frame==capture_frame && ppm!=0)$fwrite(ppm,"%c%c%c",red,green,blue);
                 if(frame==9 && reconnect_ppm!=0)$fwrite(reconnect_ppm,"%c%c%c",red,green,blue);
                 if(frame>=1) begin
+                    if(auto_maps_test && y>=88 && y<152 && {red,green,blue}==24'h59d8db)begin
+                        if(x>=80 && x<240)snes_cyan1=snes_cyan1+1;
+                        if(x>=400 && x<560)begin
+                            if(x<519 || x>527 || y<106 || y>114)
+                                $fatal(1,"P2 FW3 highlighted outside X");
+                            snes_cyan2=snes_cyan2+1;
+                        end
+                    end
                     if(controller_presence_test && y>=88 && y<152 && x>=16 && x<304)begin
                         controller_region_hash=(controller_region_hash*64'd1099511628211)^{40'd0,red,green,blue};
                         if(frame==2 || frame==3)begin
@@ -412,7 +435,7 @@ module video_tb;
             end
             // A mid-frame P2 change must not tear the current frame.
             if(!adapter_port_test && !input_banner_test && !controller_presence_test && frame==2 && x==400 && y==240) begin
-                buttons[1]=32'h04000001;
+                buttons[1]=auto_maps_test?32'd0:32'h04000001;
                 analog[1]=72'h08000080808080ff00;
                 report_count[1]=32'd4294967295;
                 if(firmware_hold)begin
@@ -479,6 +502,14 @@ module video_tb;
                     if(frame>=1 && (title_pixels<30 || card_pixels<3000 ||
                                    button_pixels<500 || axis_pixels<500))
                         $fatal(1,"missing title/card/raw buttons/axes graphics");
+                    if(auto_maps_test && frame>=1)begin
+                        // SNES A+B+X+Y+R is identical in both references.
+                        // A lone B03 stays raw in Auto. P2 lights X until release.
+                        if(snes_cyan1!=(frame==1 ? 294 : 0) || snes_cyan2!=(frame<3 ? 60 : 0))
+                            $fatal(1,"SNES frame %0d cyan pixels P1 %0d P2 %0d",frame,snes_cyan1,snes_cyan2);
+                        snes_cyan1=0;snes_cyan2=0;
+                        if(frame==3)$display("PASS SNES Auto 0x8f, disputed B03, P2 FW3 held X and release");
+                    end
                     if(frame==capture_frame && $test$plusargs("CAPTURE_ONLY"))begin
                         if(ppm!=0)$fclose(ppm);
                         $display("CAPTURE frame %0d complete: deterministic RTL frame; full regression is a separate run",capture_frame);
@@ -488,7 +519,7 @@ module video_tb;
                         baseline_left=left_hash;baseline_right=right_hash;
                         baseline_firmware=firmware_hash;
                         if(!adapter_port_test && !input_banner_test && !controller_presence_test)begin
-                            buttons[0]=32'h090003af;
+                            buttons[0]=auto_maps_test?32'd8:32'h090003af;
                             analog[0]=72'h08000080c02080ff00;
                             autofire_enabled[0]=1;autofire_armed[0]=1;
                             autofire_running[0]=1;autofire_output[0]=1;

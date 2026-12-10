@@ -76,6 +76,11 @@ module diagram_tb;
         buttons=0;adjusted_analog=72'h08000000808000e020;capture();
         if(axes[7:0]!==8'he0 || axes[15:8]!==8'h20 || axes_present!==8'h03)
             $fatal(1,"namedLLAPIaxeswereignoredorswappedincorrectly %h %h",axes,axes_present);
+        firmware_map=0;one_button(0,17);one_button(1,16);
+        if(axes_present!==0)$fatal(1,"Auto guessed Nunchuk axis order");
+        effective_profile=13;one_button(0,4);
+        if(axes_present!==8'h3f || present[9:8]!==0)
+            $fatal(1,"GameCube Auto lost shared axes or guessed L/R clicks");
         // Generic USB: every logical direction/button including L3/R3/L2/R2.
         source_usb=1;effective_profile=1;layout_kind=2;
         for(i=0;i<16;i=i+1)one_button(i,i);
@@ -89,14 +94,25 @@ module diagram_tb;
         buttons=1;capture();held=controls;buttons=32'hffff;
         repeat(5)@(negedge clk);
         if(controls!==held)$fatal(1,"diagramchangedoutsidecapture");
-        // Unknown firmware can use an identical reference, never a conflicting one.
+        // Auto lights only shared slots even when the other bits are high.
         source_usb=0;effective_profile=11;firmware_map=0;one_button(14,12);
         effective_profile=6;buttons=32'hffffffff;capture();
-        if(controls!==32'h0000000f || present!==32'h0000000f)
-            $fatal(1,"unknownfirmwareguessedamap");
+        if(controls!==32'h000408ff || present!==32'h000408ff)
+            $fatal(1,"MD6 Auto must leave C/Z unassigned");
+        effective_profile=3;layout_kind=1;
+        one_button(0,4);one_button(1,5);one_button(4,10);one_button(5,11);
+        one_button(6,8);one_button(7,9);
+        for(i=2;i<=3;i=i+1)begin
+            buttons=32'b1<<i;capture();
+            if(controls!==0 || present!==32'h00000f3f)$fatal(1,"Auto guessed SNES X/Y");
+        end
+        firmware_map=1;one_button(3,7);capture();
+        if(controls!==32'h80)$fatal(1,"held SNES X lost its highlight");
         valid=0;capture();
         if(controls!==0)$fatal(1,"staleinputlitdisconnecteddiagram");
-        valid=1;
+        valid=1;firmware_map=0;buttons=0;capture();
+        if(controls!==0 || present[7:6]!==0)$fatal(1,"reconnect retained previous X/Y state");
+        one_button(1,5);
         // Catch distinct documented controls aliasing one schematic button,
         // e.g. Jaguar A/B and Pippin colour/shape buttons. Unmapped raw controls
         // remain independently visible in the renderer's32-lamp bank.

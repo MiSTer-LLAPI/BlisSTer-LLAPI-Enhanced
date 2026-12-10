@@ -1,4 +1,4 @@
-# Controller Lab 1.1.3 — standalone MiSTer controller laboratory
+# Controller Lab 1.2.0 — standalone MiSTer controller laboratory
 
 This experimental core puts **two controller slots on one 640×480 dashboard**.
 Each slot selects a native input or the corresponding **USB/HPS input slot
@@ -15,14 +15,12 @@ This describes the test interface and documented mappings. It does not certify
 that every physical cable, firmware, accessory or third-party controller has
 passed a hardware test. See the [coverage matrix](docs/CABLE_PROFILE_COVERAGE.md).
 
-![Controller Lab 1.1.3 RTL simulation with actual input-source labels](docs/controller-lab-1.1.3-simulation.png)
+![SNES on both ports in the Controller Lab 1.2.0 simulation](docs/controller-lab-1.2.0-auto.png)
 
-*This is an RTL testbench raster with synthetic controller data, not a physical
-MiSTer capture. Revision 1.1.3 brings USB/LLAPI/SNAC selection to the main menu
-and identifies each player's selected source in the header. See the
-[main menu](docs/osd-main.png) and [revision notes](docs/REVISION-1.1.3.md).*
+*RTL simulation with synthetic inputs. P1 uses Auto. The value `0x8F` lights
+A, B, X, Y and R. P2 uses 3.x with X held down.*
 
-[Guia rápido em português](README.pt.md) · [Revision 1.1.3](docs/REVISION-1.1.3.md) · [Cable/profile coverage](docs/CABLE_PROFILE_COVERAGE.md)
+[Guia rápido em português](README.pt.md) · [Revision 1.2.0](docs/REVISION-1.2.0.md) · [Cable/profile coverage](docs/CABLE_PROFILE_COVERAGE.md)
 
 The main header shows **Controller Lab** once, as a large slanted demoscene-style
 wordmark with a static cyan/magenta chrome finish. A small **ULTIMATEMISTER**
@@ -80,12 +78,12 @@ passive SNAC do not infer controller presence. Diagnostic history is retained.
 
 ## Adapter and port availability
 
-In **LLAPI / SNAC setup**, LLAPI mode offers **BlisSTer 2P** or **GPA Adv. 1P**.
+**LLAPI setup** offers **BlisSTer 2P** or **GPA Adv. 1P**.
 The GPA level-shifter connection uses P1 and forces Extended ACK for Enhanced;
 the driver revision remains a separate choice. See the [adapter/port table](docs/ADAPTERS.md).
 
 For a classic SNAC adapter with one physical port, choose **Classic 1P** in
-**LLAPI / SNAC setup**. This also distinguishes single-port NES/SNES wiring from a
+**SNAC setup**. This also distinguishes single-port NES/SNES wiring from a
 compatible dual adapter. It limits native polling to P1 and shades P2; the
 absence of a pad in a dual adapter does not change its port capacity.
 
@@ -117,7 +115,10 @@ control bits, while the native report remains separate. Native SNAC rumble,
 memory-card/Pak operations, lightgun position tests and an eight-signal SNAC8/DB9 mode are not
 implemented. Physical tests of the exact adapter/cable/controller remain pending.
 
-See the actual simulated [SNES/USB dashboard](docs/controller-lab-1.1.1-snac-snes-usb.png),
+**SAMPLING ONLY** means that the reader has samples without evidence of a
+connected pad. **VALID SAMPLES** indicates that presence evidence is available.
+
+Earlier simulation examples include the [SNES/USB dashboard](docs/controller-lab-1.1.1-snac-snes-usb.png),
 [PSX native reports](docs/controller-lab-1.1.1-snac-psx.png),
 [N64 bank 3/4](docs/controller-lab-1.1.1-snac-n64.png) and
 [SNAC OSD](docs/osd-snac-main.png). These use synthetic input data, not physical hardware.
@@ -138,8 +139,8 @@ See the actual simulated [SNES/USB dashboard](docs/controller-lab-1.1.1-snac-sne
 
 A pressed button lights its documented corresponding control and clears on
 release. A 32-bit activity strip covers raw inputs on every illustration.
-Unknown maps retain the selected controller artwork and expose their inputs
-through the raw indicators. Invalid data clears live highlights.
+Auto gives each documented button or axis its label when the two references
+agree. Remaining fields keep their numeric labels. Invalid data clears highlights.
 
 The report/press counts and times are decimal. IDs, buttons, axes, mode bytes,
 rumble parameters and the compact `T/R/S HEX` fault counters are hexadecimal.
@@ -180,12 +181,13 @@ PSX/N64 detection test can create one fresh request after a qualified session.
 
 ## OSD controls
 
-Open the MiSTer OSD with **F12 on a normal USB keyboard**. The first block is
-**USB / LLAPI / SNAC**, followed by three directly editable choices:
+Press **F12 on a USB keyboard**. The **USB / LLAPI / SNAC** section groups the
+shared mode, its setup page and the two independent input selectors.
 
 | Main-menu control | Meaning |
 | --- | --- |
 | User port mode | Select LLAPI or SNAC for the shared native connector |
+| LLAPI setup or SNAC setup | Configure the selected mode's adapter and wiring |
 | P1 input | Select LLAPI/SNAC, according to the native mode, or USB (MiSTer) for player 1 |
 | P2 input | Select LLAPI/SNAC, according to the native mode, or USB (MiSTer) for player 2 |
 
@@ -196,20 +198,20 @@ With both players on USB, the saved native mode does not change their USB source
 | To test | Main-menu choices | Additional setup |
 | --- | --- | --- |
 | USB controllers | P1 and/or P2 input: USB (MiSTer) | Define joystick buttons in MiSTer Main |
-| BlisSTer | User port mode: LLAPI; desired inputs: LLAPI | LLAPI / SNAC setup → LLAPI adapter: BlisSTer 2P |
-| GPA Advanced | User port mode: LLAPI; P1 input: LLAPI | LLAPI / SNAC setup → LLAPI adapter: GPA Adv. 1P; P2 can independently use USB |
-| SNAC controller | User port mode: SNAC; desired input: SNAC | LLAPI / SNAC setup → SNAC system and Adapter; N64 bank when applicable |
+| BlisSTer | LLAPI mode and LLAPI input | LLAPI setup → LLAPI adapter → BlisSTer 2P |
+| GPA Advanced | LLAPI mode and P1 on LLAPI | LLAPI setup → LLAPI adapter → GPA Adv. 1P |
+| SNAC controller | SNAC mode and SNAC input | SNAC setup → SNAC system and Adapter, plus N64 bank when applicable |
 
 LLAPI starts On for both players, using Enhanced 1.2, immediate polling,
-extended ACK and Auto diagrams. Existing saved settings retain their meanings.
-A native-port warning appears when the chosen adapter cannot serve a selected
-native player. **P2 input remains editable**, so USB can still be selected.
+extended ACK and Auto diagrams. **Unavailable** means the current configuration
+cannot serve the native slot. Select **USB (MiSTer)** on the same line to use
+that player over USB.
 
 The seven detailed pages retain the complete set of controls:
 
 | Submenu | Options |
 | --- | --- |
-| LLAPI / SNAC setup | LLAPI adapter, SNAC system, adapter wiring and N64 physical-port bank |
+| LLAPI setup or SNAC setup | LLAPI adapter, or SNAC system, adapter wiring and N64 physical-port bank |
 | Controller settings | Edit port P1/P2; enable, diagram, LLAPI driver, Enhanced version, polling, ACK, ID table and button map |
 | Autofire tests | Off/Hold, any of 32 raw button bits, 5/10/15/20/30 Hz independently per player |
 | Analog calibration | Raw/calibrated display, center capture, deadzones 0/2/4/8/16, X/Y inversion and stick swapping |
@@ -217,20 +219,27 @@ The seven detailed pages retain the complete set of controls:
 | General options | Inputs On/Off, native OSD policy, LLAPI test synchronization, statistics reset and laboratory reset |
 | BlisSTer firmware | Protected package check, prepare, RESET confirmation and cancel procedure with the ARM helper |
 
-**Edit port** selects which player's detailed settings are displayed. Input
-selection stays on the main menu. **Diagram: Auto** follows the reported LLAPI
-family; manual diagrams and the firmware button map remain separate choices.
-**Button map** selects the existing 3.x/4.x/Unknown reference; it does not flash
-firmware. USB input uses the generic Main diagram.
+### Choosing an LLAPI button map
 
-View the configuration-derived previews: [main menu](docs/osd-main.png),
-[LLAPI / SNAC setup](docs/osd-connections.png),
-[controller P1](docs/osd-controllers-p1.png),
-[controller P2](docs/osd-controllers-p2.png), [general options](docs/osd-options.png),
-[autofire](docs/osd-autofire.png), [analog calibration](docs/osd-analog.png) and
-[rumble](docs/osd-rumble.png). They use the actual menu strings and official Main
-font over simulated video. The [preview notes](docs/OSD_PREVIEWS.md) record the
-source, settings and reproduction procedure.
+Open **F12 → Controller settings**, choose the player with **Edit port**, then
+select **Button map**. **Diagram → Auto** follows the reported controller family.
+The button map controls labels and highlights independently.
+
+| Button map | Display |
+| --- | --- |
+| Auto | Uses shared fields from both references. A hint appears when choosing a reference can resolve more inputs. |
+| 3.x or 4.x | Uses that reference's documented buttons and axes for this port. |
+| Raw | Keeps the illustration with highlights off. The grid still shows all 32 bits. |
+
+On an **SNES**, Auto can light X and Y together because both references agree
+on that combination. To tell them apart, press **X alone**. Choose **3.x** if
+the grid shows **B03** or **4.x** for **B02**. If neither matches, inspect the
+raw bits before choosing a map. Changing the map leaves the adapter untouched.
+Saved 3.x and 4.x choices carry over. The former Unknown setting becomes Auto.
+USB and SNAC use their own mappings.
+
+The [archived menu previews](docs/OSD_PREVIEWS.md) show earlier revisions.
+Their setup and button-map labels differ from the 1.2.0 menu.
 
 Opening the OSD defaults to continuing native tests so measurements remain active.
 The optional suspend policy quiesces the ports first. `USER_OUT[2]` stays
@@ -278,7 +287,7 @@ new test. PSX digital/analog/pressure mode changes alone do not repeat it, and
 the digital PSX ID never starts rumble. Automatic Enhanced tests use raw bytes
 `duration=08`, `level=20`; explicit tests retain the operator's own presets.
 
-![Simulated PSX and N64 detection notices](docs/controller-lab-1.1.1-auto-rumble.png)
+![Earlier 1.1.1 simulation of PSX and N64 detection notices](docs/controller-lab-1.1.1-auto-rumble.png)
 
 
 - **Legacy:** the explicit Test action enables Josh's finite-jolt requests for
@@ -338,10 +347,10 @@ manual fallbacks and firmware restrictions.
 
 **Detected ID/name, selected guide, firmware map and transport driver are
 independent.** Legacy does not imply firmware 3.x; Enhanced 1.2/1.3 does not imply
-firmware 4.x. The Unknown firmware-map default uses only documented mappings identical
-across both firmware references. Conflicting or undocumented maps retain the
-identity-selected illustration and show those inputs as raw bits until the
-operator selects a known mapping. The optional old ID namespace remains a
+firmware 4.x. Among 55 LLAPI families, 20 have identical documented fields,
+12 share some fields and 23 share none. Auto compares each button or axis
+by index and label. The 32-bit grid remains visible even if the selected
+family lacks a map. The optional old ID namespace remains a
 separate setting. Firmware conflicts at IDs `12` and `66` stay explicit. Type
 `0` retains its documented no-detection meaning; DeviceBuddy's differing fallback
 is not sufficient evidence to change the released transport.
@@ -397,7 +406,7 @@ The published 1.1.1 rounded-artwork predecessor
 [`41089ed65db38fa9b6977198ce5862eeb06f6c1d`](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/commit/41089ed65db38fa9b6977198ce5862eeb06f6c1d)
 passed FPGA qualification in [run 48258382272](https://github.com/MiSTer-LLAPI/BlisSTer-LLAPI-Enhanced/actions/runs/48258382272),
 including all required timing categories and a worst setup margin of
-**+0.202 ns**. Those results belong to 1.1.1. Every 1.1.3 release must pass the
+**+0.202 ns**. Those results belong to 1.1.1. Every 1.2.0 release must pass the
 same complete compilation and timing gates for its own exact source commit.
 Its source identity, original timing reports and binary hash are retained in
 the corresponding CI artifacts and distribution receipt. Unchanged ROM capacity
@@ -461,9 +470,9 @@ and FPGA jobs must pass for a qualified candidate. Build success is still
 separate from physical BlisSTer/gamepad validation.
 
 The installation target for a qualified experimental RBF is
-`_SNAC+LLAPI Enhanced/_Utilities/Controller_Lab_YYYYMMDD.rbf`.
+`_Enhanced SNAC+LLAPI/_Utilities/Controller_Lab_YYYYMMDD.rbf`.
 `YYYYMMDD` is the date of the qualified distribution package.
-Launch it directly from **SNAC+LLAPI Enhanced → Utilities → Controller Lab**.
+Launch it directly from **Enhanced SNAC+LLAPI → Utilities → Controller Lab**.
 For manual installation, extract the package at the root of the MiSTer SD card.
 The Update All distribution uses the same binary and keeps its source and build
 evidence in a separate channel directory. The active catalogue retains only the latest Controller Lab RBF.

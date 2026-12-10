@@ -234,6 +234,9 @@ module emu_snac_ownership_tb;
                   dut.video.port_unavailable==unavailable &&
                   dut.hps_io.status_menumask[11:10]==unavailable,
                    "native port availability disagrees between input/video/OSD");
+            check(dut.hps_io.status_menumask[13] == (dut.hps_io.status[94:91]==12 && dut.hps_io.status[96:95]==2) &&
+                  dut.hps_io.status_menumask[6] == (dut.hps_io.status[94:91]>1),
+                  "SNAC wiring notes and N64 bank must follow the protocol and adapter");
             check(dut.hps_io.status_menumask[8:7]==motors_disabled &&
                   dut.hps_io.status_menumask[5:4]==3 &&
                   dut.hps_io.status_menumask[9] && !dut.hps_io.status_menumask[12],
