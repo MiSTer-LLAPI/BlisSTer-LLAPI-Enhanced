@@ -1,9 +1,143 @@
 // SPDX-License-Identifier: MIT
+// Sample at the original 1 ms cadence. For real clocks, pipeline the
+// sample arithmetic and reduce the visited-sector peaks serially.
+// All diagnostics are committed within 11 clocks of an accepted sample;
+// state/arming/invalidation remain immediate. No timing exceptions.
+module llapi_lab_stick #(
+    parameter integer CLK_HZ=50000000,
+    parameter integer CENTER_SAMPLES=512,
+    parameter integer OUTER_RADIUS_SQ=4096
+)(
+    input wire clk,reset,enable,valid,pause,type_changed,start,
+    input wire [8:0] config_tag,
+    input wire [7:0] raw_x,raw_y,
+    output wire [1:0] state,
+    output wire [7:0] center_dx,center_dy,sectors,
+    output wire [15:0] min_radius_sq,max_radius_sq
+);
+    generate if(CLK_HZ/1000 >= 16) begin: pipelined
+        llapi_lab_stick_pipeline #(
+            .CLK_HZ(CLK_HZ),.CENTER_SAMPLES(CENTER_SAMPLES),
+            .OUTER_RADIUS_SQ(OUTER_RADIUS_SQ)) impl(.*);
+    end else begin: short_interval
+        llapi_lab_stick_short #(
+            .CLK_HZ(CLK_HZ),.CENTER_SAMPLES(CENTER_SAMPLES),
+            .OUTER_RADIUS_SQ(OUTER_RADIUS_SQ)) impl(.*);
+    end endgenerate
+endmodule
+
+module llapi_lab_stick_pipeline #(
+    parameter integer CLK_HZ=50000000,
+    parameter integer CENTER_SAMPLES=512,
+    parameter integer OUTER_RADIUS_SQ=4096
+)(
+    input wire clk,reset,enable,valid,pause,type_changed,start,
+    input wire [8:0] config_tag,
+    input wire [7:0] raw_x,raw_y,
+    output reg [1:0] state=0,
+    output reg [7:0] center_dx=0,center_dy=0,sectors=0,
+    output reg [15:0] min_radius_sq=0,max_radius_sq=0
+);
+    localparam integer SAMPLE_TICKS=CLK_HZ/1000;
+    localparam integer TW=$clog2(SAMPLE_TICKS);
+    localparam integer CW=CENTER_SAMPLES<2?1:$clog2(CENTER_SAMPLES);
+    reg [TW-1:0] timer=0;
+    reg [CW-1:0] count=0;
+    reg old_start=0;
+    reg [8:0] active_config=0;
+    reg [3:0] phase=0; // 0 idle, 1 abs, 2 radius, 3 update, 4..11 scan
+    reg [7:0] x=128,y=128,dx=0,dy=0;
+    reg is_center=0;
+    reg [15:0] radius=0;
+    reg [2:0] sector=0;
+    reg [7:0] visited=0;
+    reg [15:0] peaks[0:7];
+    reg [15:0] scan_min=16'hffff,scan_max=0;
+    wire [2:0] scan_index=phase[2:0]-3'd4;
+    wire [2:0] read_index=phase==3?sector:scan_index;
+    wire [15:0] peak=peaks[read_index];
+    wire [15:0] next_min=visited[scan_index] && peak<scan_min?peak:scan_min;
+    wire [15:0] next_max=visited[scan_index] && peak>scan_max?peak:scan_max;
+    wire [15:0] xx=dx*dx,yy=dy*dy;
+    integer i;
+    initial begin for(i=0;i<8;i=i+1)peaks[i]=0;end
+    task automatic clear_measurement;
+        begin
+            timer<=0;count<=0;phase<=0;center_dx<=0;center_dy<=0;
+            sectors<=0;visited<=0;min_radius_sq<=0;max_radius_sq<=0;
+            for(i=0;i<8;i=i+1)peaks[i]<=0;
+        end
+    endtask
+    always @(posedge clk) begin
+        old_start<=start;
+        if(reset || !enable || type_changed ||
+           (state!=0 && config_tag!=active_config)) begin
+            state<=0;clear_measurement();
+        end else if(start && !old_start) begin
+            state<=1;active_config<=config_tag;clear_measurement();
+        end else if(!pause && !valid && state>=2) begin
+            state<=0;clear_measurement();
+        end else begin
+            // Pause prevents future samples, not completion of an accepted one.
+            if(pause || !valid)timer<=0;
+            else if(state!=0)begin
+                if(timer==SAMPLE_TICKS-1)begin
+                    timer<=0;x<=raw_x;y<=raw_y;phase<=1;
+                    is_center<=state!=3;
+                    if(state!=3)begin
+                        if(count==CENTER_SAMPLES-1)begin state<=3;count<=0;end
+                        else begin state<=2;count<=count+1'b1;end
+                    end
+                end else timer<=timer+1'b1;
+            end
+            case(phase)
+                1:begin
+                    dx<=x>=128?x-8'd128:8'd128-x;
+                    dy<=y>=128?y-8'd128:8'd128-y;
+                    phase<=2;
+                end
+                2:begin
+                    if(is_center)begin
+                        if(dx>center_dx)center_dx<=dx;
+                        if(dy>center_dy)center_dy<=dy;
+                        phase<=0;
+                    end else begin
+                        radius<=xx+yy;
+                        if(dy<=(dx>>1))sector<=x>=128?3'd0:3'd4;
+                        else if(dx<=(dy>>1))sector<=y>=128?3'd2:3'd6;
+                        else case({x>=128,y>=128})
+                            2'b11:sector<=1;2'b01:sector<=3;
+                            2'b00:sector<=5;default:sector<=7;
+                        endcase
+                        phase<=3;
+                    end
+                end
+                3:begin
+                    if(radius>=OUTER_RADIUS_SQ)begin
+                        visited[sector]<=1;
+                        if(radius>peak)peaks[sector]<=radius;
+                        scan_min<=16'hffff;scan_max<=0;phase<=4;
+                    end else phase<=0;
+                end
+                4,5,6,7,8,9,10,11:begin
+                    scan_min<=next_min;scan_max<=next_max;
+                    if(phase==11)begin
+                        sectors<=visited;min_radius_sq<=next_min;max_radius_sq<=next_max;
+                        phase<=0;
+                    end else phase<=phase+1'b1;
+                end
+                default:begin end
+            endcase
+        end
+    end
+endmodule
+
+// SPDX-License-Identifier: MIT
 // Observe the raw normalized stick, not its calibrated display position.
 // After explicit Start, collect a neutral window then eight outer sectors.
 // Radial values are squared raw units, not a circularity error percentage:
 // different original controllers have different gates and usable ranges.
-module llapi_lab_stick #(
+module llapi_lab_stick_short #(
     parameter integer CLK_HZ=50000000,
     parameter integer CENTER_SAMPLES=512,
     parameter integer OUTER_RADIUS_SQ=4096
