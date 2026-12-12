@@ -40,14 +40,58 @@ module llapi_lab_stick #(
     wire sample_tick=timer==SAMPLE_TICKS-1;
     integer i;
     wire [7:0] next_sectors=sectors | (8'b1<<sector);
+    wire [15:0] low, high, selected_peak;
+    wire invalidate = reset || !enable || type_changed ||
+                      (state!=0 && config_tag!=active_config) ||
+                      (start && !old_start);
+    wire accept_peak = !invalidate && !pause && valid && state==3 &&
+                       sample_tick && radius_sq>=OUTER_RADIUS_SQ;
+    genvar k;
+    generate if(SAMPLE_TICKS >= 9) begin: serial_extrema
+        // At most one sector changes at a sample. Its peak cannot decrease.
+        // Scan the previous eight peaks between samples (8 of 50000 clocks
+        // in hardware), maintaining the two smallest and the first's index.
+        // This allows exact same-cycle output at the next accepted sample:
+        // min(new peak, smallest other sector); max(old maximum, new peak).
+        // Unvisited sectors are represented by 0xffff, outside the radius range.
+        reg [15:0] first_min=16'hffff, second_min=16'hffff;
+        reg [2:0] first_index=0, scan_index=0;
+        reg scanning=0;
+        wire [2:0] read_index=scanning?scan_index:sector;
+        assign selected_peak=sector_peak[read_index];
+        wire [15:0] candidate=radius_sq>selected_peak?radius_sq:selected_peak;
+        wire [15:0] other_min=first_index==sector?second_min:first_min;
+        assign low=candidate<other_min?candidate:other_min;
+        assign high=radius_sq>max_radius_sq?radius_sq:max_radius_sq;
+        always @(posedge clk) begin
+            if(invalidate || (!valid && !pause) || sectors==0 && !accept_peak) begin
+                first_min<=16'hffff;second_min<=16'hffff;
+                first_index<=0;scan_index<=0;scanning<=0;
+            end else if(accept_peak) begin
+                first_min<=16'hffff;second_min<=16'hffff;
+                first_index<=0;scan_index<=0;scanning<=1;
+            end else if(scanning) begin
+                if(sectors[scan_index]) begin
+                    if(selected_peak<first_min) begin
+                        second_min<=first_min;first_min<=selected_peak;
+                        first_index<=scan_index;
+                    end else if(selected_peak<second_min) second_min<=selected_peak;
+                end
+                if(scan_index==7) scanning<=0;
+                else scan_index<=scan_index+1'b1;
+            end
+        end
+    end else begin: parallel_extrema
+        // The small-clock simulation configuration can sample every clock.
+        // Keep the original exact parallel reduction for intervals <9 clocks.
+        assign selected_peak=sector_peak[sector];
     // Compare the candidate peak of each visited sector. Mask unvisited
     // sectors to neutral extrema and use a balanced three-level tree instead
     // of a serial eight-element priority chain.
     wire [15:0] min_leaf[0:7],max_leaf[0:7];
     wire [15:0] min_pair[0:3],max_pair[0:3];
     wire [15:0] min_half[0:1],max_half[0:1];
-    genvar k;
-    generate for(k=0;k<8;k=k+1)begin: peak_leaf
+    for(k=0;k<8;k=k+1)begin: peak_leaf
         wire [15:0] peak=(sector==k && radius_sq>sector_peak[k]) ?
             radius_sq : sector_peak[k];
         assign min_leaf[k]=next_sectors[k]?peak:16'hffff;
@@ -60,9 +104,10 @@ module llapi_lab_stick #(
     for(k=0;k<2;k=k+1)begin: peak_half
         assign min_half[k]=min_pair[2*k]<min_pair[2*k+1]?min_pair[2*k]:min_pair[2*k+1];
         assign max_half[k]=max_pair[2*k]>max_pair[2*k+1]?max_pair[2*k]:max_pair[2*k+1];
+    end
+    assign low=min_half[0]<min_half[1]?min_half[0]:min_half[1];
+    assign high=max_half[0]>max_half[1]?max_half[0]:max_half[1];
     end endgenerate
-    wire [15:0] low=min_half[0]<min_half[1]?min_half[0]:min_half[1];
-    wire [15:0] high=max_half[0]>max_half[1]?max_half[0]:max_half[1];
     task automatic clear_measurement;
         begin
             timer<=0;count<=0;center_dx<=0;center_dy<=0;
@@ -93,7 +138,7 @@ module llapi_lab_stick #(
                     else begin state<=2;count<=count+1'b1;end
                 end else if(radius_sq>=OUTER_RADIUS_SQ)begin
                     sectors<=next_sectors;
-                    if(radius_sq>sector_peak[sector])sector_peak[sector]<=radius_sq;
+                    if(radius_sq>selected_peak)sector_peak[sector]<=radius_sq;
                     min_radius_sq<=low;max_radius_sq<=high;
                 end
             end

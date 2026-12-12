@@ -359,11 +359,17 @@ module llapi_test_video (
     function automatic [7:0] dec_char(input [39:0] bcd, input integer index);
         dec_char = 8'd48 + {4'd0, bcd[(9-index)*4 +: 4]};
     endfunction
+    // Every call uses a length <=80 and a raster column in -64..99.
+    // Constrain the index explicitly instead of synthesizing an integer shift.
     function automatic [7:0] text_char(input [639:0] value,
-                                      input integer length,
-                                      input integer column);
-        if (column < 0 || column >= length) text_char = " ";
-        else text_char = value[(length-1-column)*8 +: 8];
+                                      input [6:0] length,
+                                      input signed [7:0] column);
+        reg [6:0] offset;
+        begin
+            offset=length-7'd1-column[6:0];
+            if (column < 0 || column >= $signed({1'b0,length})) text_char = " ";
+            else text_char = value[{offset,3'b000} +: 8];
+        end
     endfunction
     // Five fixed columns keep both selected inputs visible on the status line.
     // A USB input remains usable even when the native adapter lacks that port.
@@ -543,6 +549,56 @@ module llapi_test_video (
         .pixel_x(art_local_x[7:0]), .pixel_y(art_local_y),
         .opaque(art_opaque), .color(art_color), .busy()
     );
+
+    // All numeric rows use the same ten digit positions. Select the metric
+    // directly by raster row/view, then read the BCD array only once. The
+    // original view-specific validity, colors, labels and overlays are intact.
+    reg [4:0] decimal_metric;
+    wire [6:0] decimal_row=vcount[9:3];
+    always @* begin
+        decimal_metric=0;
+        if(performance_view && s_performance_analog) begin
+            case(decimal_row)
+                31:decimal_metric=17;
+                33:decimal_metric=18;
+                39:decimal_metric=19;
+                41:decimal_metric=20;
+                default:decimal_metric=0;
+            endcase
+        end else if(performance_view) begin
+            case(decimal_row)
+                29:decimal_metric=13;
+                31:decimal_metric=14;
+                33:decimal_metric=15;
+                35:decimal_metric=16;
+                43:decimal_metric=22;
+                45:decimal_metric=21;
+                47:decimal_metric=9;
+                default:decimal_metric=0;
+            endcase
+        end else begin
+            case(decimal_row)
+                35:decimal_metric=3;
+                36:decimal_metric=1;
+                37:decimal_metric=2;
+                38:decimal_metric=0;
+                39:decimal_metric=4;
+                41:decimal_metric=8;
+                45:decimal_metric=10;
+                46:decimal_metric=9;
+                47:decimal_metric=11;
+                52:decimal_metric=12;
+                default:decimal_metric=0;
+            endcase
+        end
+    end
+    wire [5:0] decimal_addr={1'b0,decimal_metric}+(hcount>=320?6'd23:6'd0);
+    // hcount modulo the two panel origins; numeric columns 17..26 only.
+    wire [9:0] decimal_local_x=hcount-(hcount>=320?10'd328:10'd8);
+    wire [3:0] decimal_digit=decimal_local_x[6:3]-4'd1;
+    wire [3:0] decimal_nibble=4'd9-decimal_digit;
+    wire [39:0] view_decimal=decimal[decimal_addr];
+    wire [7:0] view_decimal_char=8'd48+{4'd0,view_decimal[{decimal_nibble,2'b00}+:4]};
 
     reg [7:0] character;
     reg [23:0] foreground, background;
@@ -973,7 +1029,7 @@ module llapi_test_video (
                     if ((metric==0 && !s_report_seen[player]) ||
                         (metric==1 && !s_interval_valid[player]) ||
                         (metric==11 && !s_input_interval_valid[player])) character="-";
-                    else character = dec_char(decimal[player*METRICS+metric],column-17);
+                    else character = view_decimal_char;
                 end
                 foreground = (metric==4 && s_fault_seen[player]) ? C_ORANGE : C_TEXT;
             end
@@ -1123,7 +1179,7 @@ module llapi_test_video (
                     if((metric>=13 && metric<=16 && !s_performance_ready[player]) ||
                         (metric>=21 && !s_repeat_ready[player]) ||
                         (metric==11 && !s_input_interval_valid[player])) character="-";
-                    else character=dec_char(decimal[player*METRICS+metric],column-17);
+                    else character=view_decimal_char;
                 end
             end
             // Four bounded bars; 8 microseconds per pixel, saturated at 2048.
@@ -1185,7 +1241,7 @@ module llapi_test_video (
                 if(column>=17 && column<27)begin
                     if((metric<=18 && (player?s_stick_state[1]:s_stick_state[0])<2) ||
                         (metric>=19 && !(|(player?s_stick_sectors[1]:s_stick_sectors[0]))))character="-";
-                    else character=dec_char(decimal[player*METRICS+metric],column-17);
+                    else character=view_decimal_char;
                 end
             end
         end
