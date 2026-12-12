@@ -39,22 +39,30 @@ module llapi_lab_stick #(
     end
     wire sample_tick=timer==SAMPLE_TICKS-1;
     integer i;
-    reg [15:0] candidate,low,high;
-    reg [7:0] next_sectors;
-    // Only the maximum radius seen in each reached sector is compared.
-    // Intermediate travel across the center cannot reduce a sector peak.
-    always @* begin
-        next_sectors=sectors | (8'b1<<sector);
-        low=16'hffff;high=0;candidate=0;
-        for(integer k=0;k<8;k=k+1) begin
-            candidate=sector_peak[k];
-            if(k==sector && radius_sq>candidate)candidate=radius_sq;
-            if(next_sectors[k]) begin
-                if(candidate<low)low=candidate;
-                if(candidate>high)high=candidate;
-            end
-        end
+    wire [7:0] next_sectors=sectors | (8'b1<<sector);
+    // Compare the candidate peak of each visited sector. Mask unvisited
+    // sectors to neutral extrema and use a balanced three-level tree instead
+    // of a serial eight-element priority chain.
+    wire [15:0] min_leaf[0:7],max_leaf[0:7];
+    wire [15:0] min_pair[0:3],max_pair[0:3];
+    wire [15:0] min_half[0:1],max_half[0:1];
+    genvar k;
+    generate for(k=0;k<8;k=k+1)begin: peak_leaf
+        wire [15:0] peak=(sector==k && radius_sq>sector_peak[k]) ?
+            radius_sq : sector_peak[k];
+        assign min_leaf[k]=next_sectors[k]?peak:16'hffff;
+        assign max_leaf[k]=next_sectors[k]?peak:16'd0;
     end
+    for(k=0;k<4;k=k+1)begin: peak_pair
+        assign min_pair[k]=min_leaf[2*k]<min_leaf[2*k+1]?min_leaf[2*k]:min_leaf[2*k+1];
+        assign max_pair[k]=max_leaf[2*k]>max_leaf[2*k+1]?max_leaf[2*k]:max_leaf[2*k+1];
+    end
+    for(k=0;k<2;k=k+1)begin: peak_half
+        assign min_half[k]=min_pair[2*k]<min_pair[2*k+1]?min_pair[2*k]:min_pair[2*k+1];
+        assign max_half[k]=max_pair[2*k]>max_pair[2*k+1]?max_pair[2*k]:max_pair[2*k+1];
+    end endgenerate
+    wire [15:0] low=min_half[0]<min_half[1]?min_half[0]:min_half[1];
+    wire [15:0] high=max_half[0]>max_half[1]?max_half[0]:max_half[1];
     task automatic clear_measurement;
         begin
             timer<=0;count<=0;center_dx<=0;center_dy<=0;

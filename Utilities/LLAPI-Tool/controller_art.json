@@ -6902,12 +6902,12 @@
   ],
   "generated_files": {
     "rtl/controller_art_pixels.mem": {
-      "sha256": "9ed7fe1c36526ac9e449ee8a593f73880c33ac88a173191b6e61e80f60333331",
+      "sha256": "e8e9e3c62ee5d3b52001022e7a0cf3c0c2f245fdbac05fa9a2e2d000d05d980e",
       "words": 901120,
       "word_bits": 5
     },
     "rtl/controller_art_pixels.mif": {
-      "sha256": "641f20939af843255d7d312b5c996697d16747f54891ba423305aca238547f65",
+      "sha256": "d6d585530b887761d1656f20a63d7f5844f16fccce7891c345486808797d8aaf",
       "words": 901120,
       "word_bits": 5
     },
