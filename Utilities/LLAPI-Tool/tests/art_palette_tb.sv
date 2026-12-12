@@ -4,7 +4,7 @@
 // state, enable or output is forced.
 `timescale 1ns/1ps
 module art_palette_tb;
-    localparam integer ART_COUNT=84;
+    localparam integer ART_COUNT=88;
     localparam PIXEL_FILE="Utilities/LLAPI-Tool/rtl/controller_art_pixels.mem";
     localparam META_FILE="Utilities/LLAPI-Tool/rtl/controller_art_metadata.hex";
     reg clk=0;
@@ -82,7 +82,7 @@ module art_palette_tb;
         end
         repeat(4)@(negedge clk);reset=0;
 
-        // Every declared zone in all 83 illustrations: rest, press and invalid
+        // Every declared zone in all 87 illustrations: rest, press and invalid
         // report. Geometry comes from the exported ROM, color from its contract.
         for(a=1;a<ART_COUNT;a=a+1)begin
             art_id[0]=a;art_id[1]=3;
@@ -148,7 +148,7 @@ module art_palette_tb;
         controls[0]=32'hffffffff;load_frame();
         for(s=0;s<24;s=s+1)check_pixel(0,4,s,24'h59d8db);
 
-        $display("PASS art palettes: %0d RGB checks, 83 illustrations, schema2 colors, eight physical color families, all24 indices, legacy fallback, frame stability, pixel latency; prep %0d clocks",checks,max_cycles);
+        $display("PASS art palettes: %0d RGB checks, 87 illustrations, schema2 colors, eight physical color families, all24 indices, legacy fallback, frame stability, pixel latency; prep %0d clocks",checks,max_cycles);
         $finish;
     end
     initial begin #20000000;$fatal(1,"art palette test timeout");end

@@ -1,3 +1,7 @@
+# Controller Lab 1.3.0-dev — development milestone
+
+See [the 1.3 development notes](docs/REVISION-1.3-DEV.md) for new views, manual USB artwork, Smart Mapping, timing, repeat and stick measurements, and remaining qualification. The following original 1.2.0 documentation remains the stable baseline; 1.3 is not a release.
+
 # Controller Lab 1.2.0 — standalone MiSTer controller laboratory
 
 This experimental core puts **two controller slots on one 640×480 dashboard**.

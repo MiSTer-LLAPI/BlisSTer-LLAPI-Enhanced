@@ -11,6 +11,10 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_test_port.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_port_diagnostics.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_autofire_test.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_axis_test.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_lab_performance.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_lab_smart_map.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_lab_stick.sv
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_lab_repeat.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_usb_input.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_usb_rumble_test.sv
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/llapi_controller_profile.sv

@@ -36,10 +36,10 @@ class OsdMenuTests(unittest.TestCase):
         token = f"P{page}{command}[{bits}]," if page else f"{command}[{bits}],"
         return any(token in row["source"] for row in pages[page]["rows"])
 
-    def test_root_exposes_inputs_and_retains_all_seven_detailed_pages(self):
+    def test_root_exposes_inputs_and_retains_all_eight_detailed_pages(self):
         pages = self.pages()
         root = [row for row in pages[0]["rows"] if row["source"] not in ("padding", "Main footer")]
-        self.assertEqual(root[0]["text"].strip(), "USB / LLAPI / SNAC")
+        self.assertEqual(root[0]["text"].strip(), "Connections: USER / USB")
         self.assertFalse(root[0]["selectable"])
         self.assertEqual([row["source"] for row in root[1:5]],
                          ["DEO[90],User port mode,LLAPI,SNAC",
@@ -50,7 +50,7 @@ class OsdMenuTests(unittest.TestCase):
         links = [row for row in root if re.fullmatch(r"(?:[Hh]9)?P\d,.*", row["source"])]
         self.assertEqual([row["source"] for row in links],
                          ["H9P7,LLAPI setup", "P1,Controller settings", "P3,Autofire tests",
-                          "P4,Analog calibration", "P5,Rumble tests", "P2,General options",
+                          "P4,Analog calibration", "P5,Rumble tests", "P8,Performance tests", "P2,General options",
                           "P6,BlisSTer firmware"])
         self.assertTrue(all(row["selectable"] for row in links))
         for bits, command in ((1, "O"), (55, "O"), ("54:53", "O"), (2, "T"), (0, "R")):
@@ -70,7 +70,40 @@ class OsdMenuTests(unittest.TestCase):
         for _, bits in bindings:
             ends = [int(value) for value in bits.split(":")]
             used.update(range(ends[-1], ends[0] + 1))
-        self.assertEqual(used, set(range(100)) - {5})
+        self.assertEqual(used, set(range(115)) - {5})
+
+    def test_analog_performance_page_and_guard(self):
+        for port in range(2):
+            pages=self.pages(1 << 110,port)
+            self.assertTrue(self.option(pages,8,110)["text"].endswith("Analog"))
+            self.assertTrue(self.option(pages,8,113+port,"T")["selectable"])
+        gpa=self.pages(1 << 98)
+        self.assertFalse(self.option(gpa,8,114,"T")["selectable"])
+        self.assertTrue(self.option(self.pages((1 << 98)|(1 << 73)),8,114,"T")["selectable"])
+
+    def test_usb_visual_profiles_are_manual_and_independent(self):
+        for port,bits in enumerate(("106:104","109:107")):
+            for style,name in enumerate(("Generic","PS4","PS5","Xbox","Switch","Generic","Generic","Generic")):
+                status=(1 << (72+port)) | (style << (104+3*port))
+                pages=self.pages(status,port)
+                self.assertTrue(self.option(pages,1,bits)["selectable"])
+                self.assertTrue(self.option(pages,1,bits)["text"].endswith(name))
+                self.assertFalse(self.has_option(self.pages(1 << 90,port),1,bits))
+                self.assertFalse(self.has_option(self.pages(status,1-port),1,bits))
+
+    def test_smart_map_actions_follow_selected_port(self):
+        for port in range(2):
+            for usb in (0,1):
+                pages=self.pages(usb << (72+port),port)
+                self.assertEqual(self.option(pages,1,102+port,"T")["selectable"],not usb)
+                self.assertFalse(self.has_option(pages,1,103-port,"T"))
+
+    def test_display_modes(self):
+        for mode, name in enumerate(("Diagnostic","Classic","Performance","Diagnostic")):
+            for source in (0, 1 << 72, 1 << 90, (1 << 90) | (1 << 73)):
+                row = self.option(self.pages(source | (mode << 100)), 0, "101:100")
+                self.assertTrue(row["selectable"])
+                self.assertTrue(row["text"].endswith(name))
 
     def test_editor_shows_only_selected_port_and_keeps_saved_values_independent(self):
         status = ((1 << 3) | (1 << 6) | (1 << 81) | (1 << 11)
@@ -91,7 +124,7 @@ class OsdMenuTests(unittest.TestCase):
             self.assertTrue(self.option(pages, 1, bits)["text"].endswith(value))
         self.assertEqual(preview.sample_disabled_mask(status) ^
                          preview.sample_disabled_mask(status | (1 << 99)), 0x8000)
-        for page in (0, 2, 3, 4, 5, 6, 7):
+        for page in (0, 2, 3, 4, 5, 6, 7, 8):
             self.assertEqual(p1[page], p2[page], f"Editor selection changed P{page}")
 
     def test_button_map_uses_the_existing_saved_values(self):
@@ -111,7 +144,7 @@ class OsdMenuTests(unittest.TestCase):
                     self.assertTrue(all(row["selectable"] == (port != usb_port) for row in options))
                     self.assertTrue(self.option(pages, 0, 72 + port)["selectable"])
                     notes = [row["text"] for row in pages[1]["rows"] if "P1-," in row["source"]]
-                    self.assertEqual(any("USB generic / OSD pauses" in line for line in notes), port == usb_port)
+                    self.assertEqual(any("USB manual / OSD pauses" in line for line in notes), port == usb_port)
                     self.assertEqual(any("Diagram resets Auto" in line for line in notes), port != usb_port)
 
     def test_gpa_disables_p2_tests_but_preserves_the_usb_source_choice(self):
@@ -235,7 +268,7 @@ class OsdMenuTests(unittest.TestCase):
                     self.assertEqual(self.option(pages, 3, port + 12)["selectable"], available)
                     self.assertEqual(self.option(pages, 4, port + 58, "T")["selectable"], available)
                     self.assertEqual(self.option(pages, 5, port + 30, "T")["selectable"], bool(usb & (1 << port)))
-                    expected_note = ("USB generic / OSD pauses" if usb & (1 << port) else
+                    expected_note = ("USB manual / OSD pauses" if usb & (1 << port) else
                                      "SNAC picture uses protocol" if available else "Native port unavailable")
                     self.assertTrue(any(expected_note in row["text"] for row in pages[1]["rows"]))
 
@@ -255,7 +288,7 @@ class OsdMenuTests(unittest.TestCase):
             variants.setdefault((mask, usb), status)
         for (mask, usb), status in variants.items():
             pages = preview.menu_pages(self.conf, status, mask)
-            self.assertEqual(set(pages), set(range(8)))
+            self.assertEqual(set(pages), set(range(9)))
             preview.validate_layout(pages)
             # Source choices are always accessible from the root, including
             # one-port GPA/SNAC and unsupported native adapter combinations.

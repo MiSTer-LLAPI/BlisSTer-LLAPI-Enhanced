@@ -105,7 +105,7 @@ class ControllerArtBuildGate(unittest.TestCase):
             original = path.read_bytes()
             self.assertIn(relative, build.validate_controller_art(root)["generated_files"])
             mutations = {
-                "wrong depth": original.replace(b"DEPTH = 860160;", b"DEPTH = 860159;", 1),
+                "wrong depth": original.replace(b"DEPTH = 901120;", b"DEPTH = 901119;", 1),
                 "wrong width": original.replace(b"WIDTH = 5;", b"WIDTH = 6;", 1),
                 "different pixels": original.replace(b" : 00000;", b" : 00001;", 1),
                 "first address missing": original.replace(b"[00000..", b"[00001..", 1),

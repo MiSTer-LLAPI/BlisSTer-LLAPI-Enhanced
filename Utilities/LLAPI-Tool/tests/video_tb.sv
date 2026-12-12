@@ -5,6 +5,17 @@ module video_tb;
     reg clk=0;
     always #10 clk=~clk;
     reg reset=1;
+    reg [1:0] display_mode=0,performance_ready=0;
+    reg [1:0] repeat_ready=0,repeat_regular=0;
+    reg [1:0][31:0] repeat_period=0;
+    reg [1:0][7:0] repeat_rate=0;
+    reg [1:0][2:0] smart_map_state=0,usb_visual=0;
+    reg performance_analog=0;
+    reg [1:0] stick_right=0;
+    reg [1:0][1:0] stick_state=0;
+    reg [1:0][7:0] stick_dx=0,stick_dy=0,stick_sectors=0;
+    reg [1:0][15:0] stick_min_sq=0,stick_max_sq=0;
+    reg [1:0][31:0] performance_min=0,performance_mean=0,performance_max=0,performance_jitter=0;
     reg [1:0] enabled=3,valid=3,report_seen=3,interval_valid=3;
     reg [1:0] port_unavailable=0;
     reg llapi_gpa=0,user_mode_snac=0;
@@ -326,7 +337,7 @@ module video_tb;
 
     // The test observes the public video interface. Raster position is a
     // test-side count of accepted pixels, never the DUT's internal counters.
-    always @(posedge clk) begin
+    always @(posedge clk) if (!$test$plusargs("LAB13_MODES")) begin
         sample_pixel=ce_pixel;
         clocks=clocks+1;
         #1;
@@ -620,4 +631,90 @@ module video_tb;
         else #105000000;
         $fatal(1,"video testbench timeout");
     end
+
+    // Fast targeted checks of the actual renderer's address and text paths.
+    // The existing full-frame tests still run unchanged in Diagnostic.
+    reg [9:0] probe_x=0,probe_y=0;
+    task probe(input integer xx, yy);
+        begin probe_x=xx; probe_y=yy; #1; end
+    endtask
+    task snapshot(input [1:0] mode);
+        begin
+            @(negedge clk); display_mode=mode;
+            probe(0,0);
+            @(posedge clk); #1;
+            probe(8,40);
+        end
+    endtask
+    initial if($test$plusargs("LAB13_MODES")) begin
+        wait(!reset); @(negedge clk);
+        force dut.hcount=probe_x;
+        force dut.vcount=probe_y;
+        force dut.pixel_phase=1'b0;
+        buttons[0]=32'h1; buttons[1]=0;
+        snapshot(1);
+        if(dut.s_display_mode!==1) $fatal(1,"Classic snapshot");
+        probe(100,110);
+        if(!dut.art_region || dut.art_local_x!==50 || dut.art_local_y!==7) $fatal(1,"Classic scale P1");
+        probe(101,111);
+        if(dut.art_local_x!==50 || dut.art_local_y!==7) $fatal(1,"Classic duplication");
+        probe(420,110);
+        if(!dut.art_region || dut.art_local_x!==50 || dut.art_local_y!==7 || !dut.art_port_select) $fatal(1,"Classic P2");
+        probe(100,224);
+        if(dut.art_region) $fatal(1,"Classic art bounds");
+        probe(32,256);
+        if(dut.background!==24'h59D8DB) $fatal(1,"Classic pressed grid");
+        probe(352,256);
+        if(dut.background!==24'h314757) $fatal(1,"Classic P2 isolation");
+        display_mode=2;
+        @(posedge clk); #1;
+        if(dut.s_display_mode!==1) $fatal(1,"midframe mode change");
+        performance_ready=1;
+        performance_min[0]=400; performance_mean[0]=500;
+        performance_max[0]=600; performance_jitter[0]=200;
+        snapshot(2);
+        if(dut.s_display_mode!==2 || dut.s_performance_ready!==1) $fatal(1,"Performance snapshot");
+        probe(24,240);
+        if(dut.background!==24'h59D8DB) $fatal(1,"Performance bar");
+        probe(100,240);
+        if(dut.background!==24'h314757) $fatal(1,"Performance bar cap");
+        probe(344,240);
+        if(dut.background!==24'h314757) $fatal(1,"Performance P2 not ready");
+        repeat_ready=1;repeat_regular=1;repeat_period[0]=50000;repeat_rate[0]=20;
+        snapshot(2);
+        if(dut.s_repeat_ready!==1 || dut.s_repeat_regular!==1) $fatal(1,"Repeat snapshot");
+        if(dut.metrics[21]!==50000 || dut.metrics[22]!==20) $fatal(1,"Repeat measurement");
+        performance_analog=1;stick_state[0]=3;stick_dx[0]=4;stick_dy[0]=3;stick_sectors[0]=8'h05;
+        stick_min_sq[0]=9800;stick_max_sq[0]=10000;
+        snapshot(2);
+        if(!dut.s_performance_analog || dut.metrics[17]!==4 || dut.metrics[20]!==10000)
+            $fatal(1,"Analog snapshot");
+        probe(32,288);if(dut.background!==24'h59D8DB)$fatal(1,"Analog first sector");
+        probe(64,288);if(dut.background!==24'h314757)$fatal(1,"Analog second sector");
+        probe(96,288);if(dut.background!==24'h59D8DB)$fatal(1,"Analog third sector");
+        probe(352,288);if(dut.background!==24'h314757)$fatal(1,"Analog P2 isolation");
+        performance_analog=0;
+        snapshot(3);
+        if(dut.s_display_mode!==0) $fatal(1,"Reserved mode fallback");
+        probe(100,110);
+        if(!dut.art_region || dut.art_local_x!==20 || dut.art_local_y!==22) $fatal(1,"Diagnostic scale");
+        source_usb=2;usb_visual[1]=1; snapshot(1);
+        probe(420,110); if(dut.view_art_id!==84) $fatal(1,"USB PS4 art");
+        usb_visual[1]=2;snapshot(1);if(dut.art_id[1]!==85)$fatal(1,"USB PS5 art");
+        usb_visual[1]=3;snapshot(1);if(dut.art_id[1]!==86)$fatal(1,"USB Xbox art");
+        usb_visual[1]=4;snapshot(1);if(dut.art_id[1]!==87)$fatal(1,"USB Switch art");
+        usb_visual[1]=7;snapshot(1);if(dut.art_id[1]!==1)$fatal(1,"USB reserved style");
+        source_usb=0;port_unavailable=2; snapshot(1);
+        probe(420,110);
+        if(dut.art_region) $fatal(1,"Classic unavailable P2");
+        probe(352,256);
+        if(dut.background!==24'h101820) $fatal(1,"Classic unavailable panel");
+        valid=0; port_unavailable=0; snapshot(1);
+        probe(100,110);
+        if(dut.art_region) $fatal(1,"Classic stale LLAPI art");
+        release dut.hcount;release dut.vcount;release dut.pixel_phase;
+        $display("PASS 1.3 views: frame snapshot, 2x address, independent raw grid, performance bar, fallback, unavailable and disconnect");
+        $finish;
+    end
+
 endmodule

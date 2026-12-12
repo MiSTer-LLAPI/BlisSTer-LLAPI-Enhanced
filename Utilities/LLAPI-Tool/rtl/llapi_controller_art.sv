@@ -86,10 +86,11 @@ module llapi_controller_art #(
     // The verified maps bind LT/RT to physical L/R on these four families.
     // USB's generic logical pad instead binds them to L2/R2. In particular,
     // Wii Classic's ZL/ZR must not light up when its analog L/R are squeezed.
-    wire analog_trigger_art = loading_art == 1 || loading_art == 9 || loading_art == 11 ||
+    wire usb_family_art = loading_art==1 || (loading_art>=84 && loading_art<=87);
+    wire analog_trigger_art = usb_family_art || loading_art == 9 || loading_art == 11 ||
         loading_art == 13 || loading_art == 29 || loading_art == 30;
-    wire [5:0] left_trigger_control = loading_art == 1 || loading_art == 11 ? 6'd14 : 6'd8;
-    wire [5:0] right_trigger_control = loading_art == 1 || loading_art == 11 ? 6'd15 : 6'd9;
+    wire [5:0] left_trigger_control = usb_family_art || loading_art == 11 ? 6'd14 : 6'd8;
+    wire [5:0] right_trigger_control = usb_family_art || loading_art == 11 ? 6'd15 : 6'd9;
     wire analog_trigger_active = analog_trigger_art &&
         ((canonical_control == left_trigger_control && loading_axes_present[2] && loading_axes[23:16] != 0) ||
          (canonical_control == right_trigger_control && loading_axes_present[5] && loading_axes[47:40] != 0));

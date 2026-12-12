@@ -21,7 +21,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, __version__ as PILLOW_VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
-WIDTH, HEIGHT, ART_COUNT = 160, 64, 84
+WIDTH, HEIGHT, ART_COUNT = 160, 64, 88
 REQUIRED_PILLOW = '13.0.0'
 UNBOUND = 32
 
@@ -650,6 +650,56 @@ def usb(a):
     a.axis(62,46,7,0,1,12); a.axis(98,46,7,3,4,13)
     a.pill(67,25,10,6,10); a.pill(84,25,10,6,11)
     a.button(80,17,3,19)
+
+
+
+def modern_usb(a, style):
+    # Original family silhouettes; all button zones follow MiSTer logical
+    # positions, never USB VID/PID or assumed manufacturer HID offsets.
+    a.theme('white' if style == 'ps5' else 'black')
+    if style == 'ps5':
+        a.palette[5] = 'EDF3F7'
+        a.palette[7] = '27313D'
+        a.path([('M',35,8),('C',20,8,17,15,14,26),('L',7,49),
+                ('C',5,59,12,63,22,63),('C',31,63,35,55,42,45),
+                ('L',118,45),('C',125,55,129,63,138,63),
+                ('C',148,63,155,59,153,49),('L',146,26),
+                ('C',143,15,140,8,125,8),('L',35,8),('Z',)])
+        a.path([('M',57,27),('L',103,27),('L',120,46),
+                ('Q',104,53,80,48),('Q',56,53,40,46),('Z',)],3,1)
+    elif style == 'ps4':
+        a.path([('M',36,9),('C',20,9,16,19,14,31),('L',9,47),
+                ('C',8,60,19,63,28,58),('L',44,43),
+                ('Q',55,40,64,43),('L',96,43),('Q',105,40,116,43),
+                ('L',132,58),('C',141,63,152,60,151,47),
+                ('L',146,31),('C',144,19,140,9,124,9),('L',36,9),('Z',)])
+    elif style == 'xbox':
+        a.path([('M',36,7),('Q',56,7,67,13),('L',93,13),
+                ('Q',104,7,124,7),('C',141,7,146,23,149,39),
+                ('C',154,57,144,63,133,61),('Q',123,60,113,48),
+                ('L',47,48),('Q',37,60,27,61),
+                ('C',16,63,6,57,11,39),('C',14,23,19,7,36,7),('Z',)])
+    else:
+        a.path([('M',31,8),('L',129,8),('C',142,8,148,18,150,33),
+                ('C',153,48,150,60,139,61),('Q',130,63,121,52),
+                ('Q',115,46,105,46),('L',55,46),('Q',45,46,39,52),
+                ('Q',30,63,21,61),('C',10,60,7,48,10,33),
+                ('C',12,18,18,8,31,8),('Z',)])
+    a.shoulders(26,114,7,True)
+    if style in ('ps4','ps5'):
+        a.rect((61,13,99,30),7,1,3)
+        a.pill(50,14,8,6,10); a.pill(102,14,8,6,11)
+        a.dpad(36,28,10,3); a.faces(124,28,10,5,('X','O','[]','T'))
+        a.axis(60,45,7,0,1,12); a.axis(100,45,7,3,4,13)
+    else:
+        a.axis(36,26,8,0,1,12)
+        a.dpad(58,45,8,3)
+        a.axis(102,45,8,3,4,13)
+        a.faces(124,27,10,5,('A','B','X','Y') if style=='xbox' else ('B','A','Y','X'))
+        a.pill(65,24,10,6,10); a.pill(85,24,10,6,11)
+    # Main's J1 interface exposes only the documented logical buttons. The
+    # PS/Home/Guide button is decorative, not a fictional live logical role.
+    a.ellipse((77,32,83,38),3,1)
 
 
 def pce(a, six=False, pcfx=False):
@@ -1287,6 +1337,8 @@ EXTRA = {
     79:('Saturn Virtua Gun',[58]), 80:('SMS Light Phaser',[59]),
     81:('Dreamcast Light Gun',[60]), 82:('Family Trainer',[63]),
     83:('PlayStation Alternate Analog',[119]),
+    84:('USB PS4-style (manual)',[]), 85:('USB PS5-style (manual)',[]),
+    86:('USB Xbox-style (manual)',[]), 87:('USB Switch Pro-style (manual)',[]),
 }
 
 
@@ -1324,6 +1376,8 @@ def render(number):
         78:lambda:gun(a,'scope'), 79:lambda:gun(a,'saturn'),
         80:lambda:gun(a,'sms'), 81:lambda:gun(a,'dc'), 82:lambda:mat(a,True),
         83:lambda:psx(a,False,True),
+        84:lambda:modern_usb(a,"ps4"),85:lambda:modern_usb(a,"ps5"),
+        86:lambda:modern_usb(a,"xbox"),87:lambda:modern_usb(a,"switch"),
     }
     functions[number]()
     a.finish()

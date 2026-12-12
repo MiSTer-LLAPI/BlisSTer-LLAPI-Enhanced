@@ -6,6 +6,17 @@
 module llapi_test_video (
     input wire clk,
     input wire reset,
+    input wire [1:0] display_mode, performance_ready,
+    input wire [1:0] repeat_ready,repeat_regular,
+    input wire [1:0][31:0] repeat_period,
+    input wire [1:0][7:0] repeat_rate,
+    input wire [1:0][2:0] smart_map_state, usb_visual,
+    input wire performance_analog,
+    input wire [1:0] stick_right,
+    input wire [1:0][1:0] stick_state,
+    input wire [1:0][7:0] stick_dx,stick_dy,stick_sectors,
+    input wire [1:0][15:0] stick_min_sq,stick_max_sq,
+    input wire [1:0][31:0] performance_min,performance_mean,performance_max,performance_jitter,
     input wire [1:0] enabled,
     input wire [1:0] port_unavailable,
     input wire llapi_gpa, user_mode_snac,
@@ -107,8 +118,17 @@ module llapi_test_video (
     localparam [23:0] C_GREEN    = 24'h83DEAC;
     localparam [23:0] C_ORANGE   = 24'hFFC07D;
     localparam [23:0] C_PINK     = 24'hF17FA6;
-    localparam integer METRICS = 13;
+    localparam integer METRICS = 23;
 
+    reg [1:0] s_display_mode=0, s_performance_ready=0;
+    reg [1:0] s_repeat_ready=0,s_repeat_regular=0;
+    reg [1:0][2:0] s_smart_map=0,s_usb_visual=0;
+    reg s_performance_analog=0;
+    reg [1:0] s_stick_right=0;
+    reg [1:0][1:0] s_stick_state=0;
+    reg [1:0][7:0] s_stick_sectors=0;
+    wire classic_view=s_display_mode==1;
+    wire performance_view=s_display_mode==2;
     reg pixel_phase = 0;
     reg [9:0] hcount = 0;
     reg [9:0] vcount = 0;
@@ -176,7 +196,7 @@ module llapi_test_video (
     reg [39:0] decimal [0:2*METRICS-1];
     reg convert_pending = 0;
     reg convert_busy = 0;
-    reg [4:0] convert_index = 0;
+    reg [5:0] convert_index = 0;
     reg [5:0] convert_bit = 0;
     reg [71:0] convert_shift = 0;
     reg [71:0] convert_next;
@@ -198,6 +218,8 @@ module llapi_test_video (
     end
     always @(posedge clk) begin
         if (reset) begin
+            s_performance_analog<=0;s_stick_right<=0;s_stick_state<=0;s_stick_sectors<=0;
+            s_display_mode<=0; s_performance_ready<=0; s_repeat_ready<=0; s_repeat_regular<=0; s_smart_map<=0; s_usb_visual<=0;
             s_enabled <= 0; s_valid <= 0; s_report_seen <= 0;
             s_unavailable <= 0; s_llapi_gpa <= 0; s_user_mode_snac <= 0;
             s_source_usb <= 0; s_usb_osd_paused <= 0; s_id_legacy <= 0; s_mapping_known <= 0;
@@ -230,6 +252,13 @@ module llapi_test_video (
             end
         end else begin
             if (!pixel_phase && hcount == 0 && vcount == 0) begin
+                s_display_mode<=display_mode==3 ? 2'd0 : display_mode;
+                s_smart_map<=smart_map_state; s_usb_visual<=usb_visual;
+                s_performance_analog<=performance_analog;s_stick_right<=stick_right;
+                s_stick_state<=stick_state;s_stick_sectors<=stick_sectors;
+                s_performance_ready<=performance_ready & valid & ~port_unavailable;
+                s_repeat_ready<=repeat_ready & valid & ~port_unavailable;
+                s_repeat_regular<=repeat_regular;
                 s_enabled <= enabled & ~port_unavailable; s_valid <= valid & ~port_unavailable;
                 s_report_seen <= report_seen;
                 s_unavailable <= port_unavailable; s_llapi_gpa <= llapi_gpa;
@@ -287,6 +316,16 @@ module llapi_test_video (
                     metrics[p*METRICS+10] <= input_press_count[p];
                     metrics[p*METRICS+11] <= input_interval_us[p];
                     metrics[p*METRICS+12] <= rumble_count[p];
+                    metrics[p*METRICS+13] <= performance_min[p];
+                    metrics[p*METRICS+14] <= performance_mean[p];
+                    metrics[p*METRICS+15] <= performance_max[p];
+                    metrics[p*METRICS+16] <= performance_jitter[p];
+                    metrics[p*METRICS+17] <= {24'd0,stick_dx[p]};
+                    metrics[p*METRICS+18] <= {24'd0,stick_dy[p]};
+                    metrics[p*METRICS+19] <= {16'd0,stick_min_sq[p]};
+                    metrics[p*METRICS+20] <= {16'd0,stick_max_sq[p]};
+                    metrics[p*METRICS+21] <= repeat_period[p];
+                    metrics[p*METRICS+22] <= {24'd0,repeat_rate[p]};
                 end
                 convert_pending <= 1;
             end
@@ -462,7 +501,9 @@ module llapi_test_video (
     wire [1:0] auto_help;
     genvar art_port;
     generate for (art_port=0; art_port<2; art_port=art_port+1) begin: artwork_identity
-        assign art_id[art_port] = s_source_snac[art_port] ? s_snac_art_id[art_port] : llapi_art_id[art_port];
+        wire [2:0] style=s_usb_visual[art_port];
+        assign art_id[art_port] = s_source_snac[art_port] ? s_snac_art_id[art_port] :
+            s_source_usb[art_port] && style>=1 && style<=4 ? 7'd83+{4'd0,style} : llapi_art_id[art_port];
         wire auto_llapi = s_enabled[art_port] && s_valid[art_port] &&
             !s_source_snac[art_port] && !s_source_usb[art_port] &&
             s_firmware_map[art_port]==0 && !s_switch[art_port] && !s_firmware_hold;
@@ -481,10 +522,15 @@ module llapi_test_video (
     end endgenerate
     wire [6:0] view_art_id = hcount >= 320 ? art_id[1] : art_id[0];
     wire art_port_select = hcount >= 320;
-    wire [9:0] art_local_x = hcount - (art_port_select ? 10'd400 : 10'd80);
-    wire art_region = vcount >= 88 && vcount < 152 && art_local_x < 160 &&
+    // Classic magnifies the existing texture 2x; no additional atlas or RAM.
+    wire [9:0] art_half_x = hcount - (art_port_select ? 10'd320 : 10'd0);
+    wire [9:0] art_large_y = vcount - 10'd96;
+    wire [9:0] art_local_x = classic_view ? (art_half_x >> 1) :
+                             hcount - (art_port_select ? 10'd400 : 10'd80);
+    wire art_region = (classic_view ? (hcount<640 && vcount>=96 && vcount<224) :
+                          (vcount>=88 && vcount<152 && art_local_x<160)) &&
                       !s_unavailable[art_port_select] && !awaiting_controller[art_port_select];
-    wire [5:0] art_local_y = vcount - 10'd88;
+    wire [5:0] art_local_y = classic_view ? art_large_y[6:1] : vcount - 10'd88;
     wire art_opaque;
     wire [23:0] art_color;
     // One instance, one texture ROM: both cards share the same pixel pipeline.
@@ -982,6 +1028,191 @@ module llapi_test_video (
                 end
             end
         end
+        // Alternative views use the same frame snapshot and physical input data.
+        // Leave the common title, connection status, unavailable panels and
+        // protected firmware footer to the original renderer.
+        if (classic_view && vcount>=88 && vcount<424 && x>=0 && x<304) begin
+            character=" "; background=C_PANEL; foreground=C_TEXT;
+            font_row=vcount[2:0];
+            if(x==0 || x==303 || vcount==423) background=C_EDGE;
+            if(awaiting_controller[player] && row==19)
+                character=text_char("INSERT CONTROLLER",17,column-10);
+            if(awaiting_controller[player] && row==21)
+                character=text_char("WAITING FOR LLAPI REPORT",24,column-7);
+            if(view_art_id==0 && !awaiting_controller[player] && row==19)
+                character=text_char("RAW INPUT / NO DIAGRAM",22,column-8);
+            if(row==29) begin
+                character=text_char("LIVE BUTTONS / ALL 32 BITS",26,column-1);
+                foreground=C_CYAN;
+            end
+            if(row==30) begin
+                if(s_source_usb[player]) character=text_char("USB LOGICAL INPUTS / NO HID ID",30,column-1);
+                else if(s_source_snac[player]) character=text_char("SNAC / SELECTED PROTOCOL",24,column-1);
+                else if(auto_help[player]) begin
+                    character=text_char("MAP AMBIGUOUS / F12 SETTINGS",28,column-1);
+                    foreground=C_ORANGE;
+                end else character=text_char("RELEASE TO CLEAR HIGHLIGHTS",27,column-1);
+            end
+            if(row>=32 && row<40 && column>=3 && column<35) begin
+                bit_index=((row-32)>>1)*8+((column-3)>>2);
+                index=(column-3)&3;
+                background=view_buttons[bit_index] && s_valid[player] ? C_CYAN:C_EDGE;
+                foreground=view_buttons[bit_index] && s_valid[player] ? C_BG:C_TEXT;
+                if(row[0] && vcount[2:0]>=5) background=C_PANEL;
+                if(index==3) background=C_PANEL;
+                if(!row[0] && index<3)
+                    character=view_button_labels[bit_index*24+(2-index)*8 +: 8];
+            end
+            if(row==43) begin
+                character=text_char("STICKS MOVE WITH LIVE AXES",26,column-1);
+                foreground=C_DIM;
+            end
+            if(row==46) begin
+                character=text_char("F12 > DISPLAY MODE",18,column-1);
+                foreground=C_CYAN;
+            end
+            if(row==48) character=text_char("DIAGNOSTIC: RAW DATA / ERRORS",29,column-1);
+            if(row==49) character=text_char("PERFORMANCE: INTERVALS / TURBO",30,column-1);
+        end
+        if (performance_view && !s_performance_analog && row>=27 && row<=52 && x>=0 && x<304) begin
+            character=" "; background=C_PANEL; foreground=C_TEXT;
+            if(x==0 || x==303 || vcount==423) background=C_EDGE;
+            metric=-1; label=0; label_length=0;
+            case(row)
+                27: begin
+                    character=text_char(s_source_usb[player]?"HPS CHANGE INTERVALS":"TRANSPORT INTERVALS ",20,column-1);
+                    foreground=C_CYAN;
+                end
+                29: begin label="MIN GAP US"; label_length=10; metric=13; end
+                31: begin label="MEAN GAP US"; label_length=11; metric=14; end
+                33: begin label="MAX GAP US"; label_length=10; metric=15; end
+                35: begin label="SPREAD US"; label_length=9; metric=16; end
+                37: begin
+                    character=text_char(s_performance_ready[player]?"16 INTERVAL WINDOW READY":"WAITING FOR 16 INTERVALS",24,column-1);
+                    foreground=s_performance_ready[player]?C_GREEN:C_ORANGE;
+                end
+                38: begin
+                    character=text_char("BARS: 0 TO 2048 US",18,column-1);
+                    foreground=C_DIM;
+                end
+                40: begin
+                    character=text_char("TURBO / RAW PRESS MONITOR",25,column-1);
+                    foreground=C_CYAN;
+                end
+                41: begin
+                    character=text_char("SELECTED RAW BIT 0X00",21,column-1);
+                    if(column==20) character=hex_char({3'd0,view_auto_button[4]});
+                    if(column==21) character=hex_char(view_auto_button[3:0]);
+                end
+                43: begin label="REPEAT HZ"; label_length=9; metric=22; end
+                45: begin label="MEAN PRESS US"; label_length=13; metric=21; end
+                47: begin label="GEN. PULSES"; label_length=11; metric=9; end
+                49: begin
+                    character=text_char(!s_repeat_ready[player]?"WAITING FOR 4 PRESS GAPS  ":s_repeat_regular[player]?"REGULAR REPEAT, NOT PROOF":"IRREGULAR REPEAT         ",25,column-1);
+                    foreground=s_repeat_ready[player]&&s_repeat_regular[player]?C_GREEN:C_ORANGE;
+                end
+                51: begin
+                    character=text_char(s_source_usb[player]?"NOT USB HID POLLING     ":"NOT BUTTON-TO-SCREEN LAG",24,column-1);
+                    foreground=C_DIM;
+                end
+                default: begin end
+            endcase
+            if(metric>=0) begin
+                character=text_char(label,label_length,column-1);
+                if(column>=17 && column<27) begin
+                    if((metric>=13 && metric<=16 && !s_performance_ready[player]) ||
+                        (metric>=21 && !s_repeat_ready[player]) ||
+                        (metric==11 && !s_input_interval_valid[player])) character="-";
+                    else character=dec_char(decimal[player*METRICS+metric],column-17);
+                end
+            end
+            // Four bounded bars; 8 microseconds per pixel, saturated at 2048.
+            // No divider or history RAM added to the pixel path.
+            if(row>=30 && row<=36 && !row[0] && x>=16 && x<272 && vcount[2:0]<3) begin
+                background=C_EDGE;
+                index=13+((row-30)>>1);
+                if(s_performance_ready[player] &&
+                    ((x-16)<<3)<metrics[player*METRICS+index]) background=C_CYAN;
+            end
+        end
+
+
+        if (performance_view && s_performance_analog && row>=27 && row<=52 && x>=0 && x<304) begin
+            character=" "; background=C_PANEL;foreground=C_TEXT;
+            if(x==0 || x==303 || vcount==423)background=C_EDGE;
+            metric=-1;label=0;label_length=0;
+            case(row)
+                27:begin
+                    character=text_char(s_stick_right[player]?"RIGHT STICK / RAW AXES":"LEFT STICK / RAW AXES ",22,column-1);
+                    foreground=C_CYAN;
+                end
+                29:begin
+                    case(player ? s_stick_state[1] : s_stick_state[0])
+                        0:character=text_char("START: KNOWN STICK / F12",24,column-1);
+                        1:character=text_char("WAITING FOR VALID AXES",22,column-1);
+                        2:character=text_char("HOLD STILL / CENTER WINDOW",26,column-1);
+                        3:character=text_char("ROTATE FULL OUTER GATE",22,column-1);
+                    endcase
+                    foreground=C_ORANGE;
+                end
+                31:begin label="CENTER MAX DX";label_length=13;metric=17;end
+                33:begin label="CENTER MAX DY";label_length=13;metric=18;end
+                35:begin character=text_char("SWEEP / 8 OUTER SECTORS",23,column-1);foreground=C_CYAN;end
+                36,37:begin
+                    if(column>=3 && column<35)begin
+                        index=(column-3)&3;
+                        bit_index=(column-3)>>2;
+                        background=((player?s_stick_sectors[1]:s_stick_sectors[0]) & (8'b1<<bit_index))!=0?C_CYAN:C_EDGE;
+                        foreground=background==C_CYAN?C_BG:C_TEXT;
+                        if(index==3 || vcount[2:0]==7)background=C_PANEL;
+                        if(row==36 && index==1)character=8'd48+bit_index;
+                    end
+                end
+                39:begin label="MIN PEAK R2 ";label_length=12;metric=19;end
+                41:begin label="MAX PEAK R2 ";label_length=12;metric=20;end
+                43:character=text_char("R2 = DX*DX + DY*DY ",19,column-1);
+                45:character=text_char("CENTER: 512MS / NO MOVEMENT",27,column-1);
+                47:character=text_char("8 SECTORS IS COVERAGE, NOT PASS",31,column-1);
+                49:character=text_char("GATES DIFFER BY CONTROLLER",26,column-1);
+                51:begin
+                    character=text_char(s_source_usb[player]?"USB LOGICAL AXES / NO HID ID":"RAW OBSERVATION / NO FILTER ",28,column-1);
+                    foreground=C_DIM;
+                end
+                default:begin end
+            endcase
+            if(metric>=0)begin
+                character=text_char(label,label_length,column-1);
+                if(column>=17 && column<27)begin
+                    if((metric<=18 && (player?s_stick_state[1]:s_stick_state[0])<2) ||
+                        (metric>=19 && !(|(player?s_stick_sectors[1]:s_stick_sectors[0]))))character="-";
+                    else character=dec_char(decimal[player*METRICS+metric],column-17);
+                end
+            end
+        end
+        if (x>=0 && x<304 && s_valid[player] && !s_source_usb[player] &&
+            !s_source_snac[player] && !s_firmware_hold &&
+            (classic_view ? row==30 : row==21)) begin
+            case(player ? s_smart_map[1] : s_smart_map[0])
+                1: begin character=text_char("SMART MAP: RELEASE ALL BUTTONS",30,column-1);foreground=C_ORANGE;end
+                2: begin
+                    case(view_effective_profile)
+                        2: character=text_char("PRESS A ONLY AND HOLD",21,column-1);
+                        3: character=text_char("PRESS X ONLY AND HOLD",21,column-1);
+                        5,6: character=text_char("PRESS C ONLY AND HOLD",21,column-1);
+                        15: character=text_char("PRESS VI ONLY AND HOLD",22,column-1);
+                        32: character=text_char("PRESS SELECT ONLY AND HOLD",26,column-1);
+                        default: character=" ";
+                    endcase
+                    foreground=C_ORANGE;
+                end
+                3: begin character=text_char("RELEASE TO CONFIRM OBSERVATION",30,column-1);foreground=C_ORANGE;end
+                4: begin character=text_char("SUGGEST MAP 3.X / SET IN F12",28,column-1);foreground=C_GREEN;end
+                5: begin character=text_char("SUGGEST MAP 4.X / SET IN F12",28,column-1);foreground=C_GREEN;end
+                6: begin character=text_char("NO SINGLE MATCH / RETRY F12",27,column-1);foreground=C_ORANGE;end
+                7: begin character=text_char("NO GUIDED TEST FOR THIS PAD",27,column-1);foreground=C_DIM;end
+                default: begin end
+            endcase
+        end
         if (row == 54) begin
             if (|auto_help)
                 character=text_char("F12 > CONTROLLER SETTINGS > EDIT PORT > BUTTON MAP    AUTO USES COMMON FIELDS",77,(hcount>>3)-2);
@@ -1126,7 +1357,7 @@ module llapi_test_video (
             endcase
         end
         if (row == 59) begin
-            character=text_char("CONTROLLER LAB 1.2.0 / LEGACY + JOSH / 1.2 / 1.3X EXP / SNAC / USB",66,(hcount>>3)-2);
+            character=text_char("CONTROLLER LAB 1.3 DEV / LEGACY + JOSH / 1.2 / 1.3X EXP / SNAC / USB",68,(hcount>>3)-2);
             foreground=C_DIM;
         end
     end

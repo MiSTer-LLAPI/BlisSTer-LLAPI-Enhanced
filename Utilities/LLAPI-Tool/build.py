@@ -24,7 +24,7 @@ TEMPLATE_COMMIT = "d6324f239f43d3b357ddcd82326e10533e32af6e"
 DRIVER_SHA256 = "b03acafd0f92f50ce86f5c838a8c5bf5f6a4474bab43e2cb3181b28a9aadaf02"
 LEGACY_SHA256 = "2406eaefbb70e9b03e830ceafca8411b0c466545cce79f5979837eb50865ab10"
 EXPECTED_QUARTUS = "Version 20.1.1 Build 720"
-PROJECT_VERSION = "1.2.0"
+PROJECT_VERSION = "1.3.0-dev"
 REPORT_SUFFIXES = {".rpt", ".summary", ".smsg", ".pin", ".done"}
 ART_GENERATED_FILES = (
     "rtl/controller_art_pixels.mem",
@@ -55,7 +55,7 @@ def write_json(path: Path, value: dict) -> None:
 def validate_pixel_mif(data: bytes, pixels: bytes) -> None:
     """Independently decode every MIF address and compare with simulation MEM."""
     lines = data.decode("ascii").splitlines()
-    if (lines[:5] != ["WIDTH = 5;", "DEPTH = 860160;", "ADDRESS_RADIX = HEX;",
+    if (lines[:5] != ["WIDTH = 5;", "DEPTH = 901120;", "ADDRESS_RADIX = HEX;",
                      "DATA_RADIX = BIN;", "CONTENT BEGIN"] or
             len(lines) < 7 or lines[-1] != "END;" or not data.endswith(b"\n")):
         raise ValueError("Controller artwork MIF header or termination is invalid")
@@ -67,10 +67,10 @@ def validate_pixel_mif(data: bytes, pixels: bytes) -> None:
             raise ValueError("Controller artwork MIF record is invalid")
         first = int(record[1] or record[2], 16)
         last = int(record[1] or record[3], 16)
-        if first != len(values) or last < first or last >= 860160:
+        if first != len(values) or last < first or last >= 901120:
             raise ValueError("Controller artwork MIF has a gap, overlap or invalid address")
         values.extend([int(record[4], 2)] * (last - first + 1))
-    if len(values) != 860160 or values != bytes(int(word, 2) for word in pixels.splitlines()):
+    if len(values) != 901120 or values != bytes(int(word, 2) for word in pixels.splitlines()):
         raise ValueError("Controller artwork MIF differs from simulation MEM")
 
 
@@ -89,8 +89,8 @@ def validate_controller_art(tool_root: Path) -> dict:
              catalog.get("pixel_bits")) != (160, 64, 5)):
         raise ValueError("Unsupported controller artwork ROM layout")
     count = catalog.get("art_count")
-    if type(count) is not int or count != 84:
-        raise ValueError("Controller artwork count differs from the reviewed 84-entry atlas")
+    if type(count) is not int or count != 88:
+        raise ValueError("Controller artwork count differs from the reviewed 88-entry atlas")
     if len(catalog.get("arts", [])) != count:
         raise ValueError("Controller artwork catalogue count is inconsistent")
     contract = catalog.get("metadata_contract", {})
@@ -115,7 +115,7 @@ def validate_controller_art(tool_root: Path) -> dict:
         if path.suffix in (".mem", ".hex"):
             binary_pixels = relative == "rtl/controller_art_pixels.mem"
             bits = 5 if binary_pixels else 16
-            expected_words = 860160 if binary_pixels else count * 32
+            expected_words = 901120 if binary_pixels else count * 32
             if entry.get("words") != expected_words or entry.get("word_bits") != bits:
                 raise ValueError(f"Controller artwork ROM declaration mismatch: {relative}")
             if binary_pixels:
@@ -137,10 +137,10 @@ def validate_controller_art(tool_root: Path) -> dict:
                     raise ValueError(f"Controller artwork ROM word count or value is invalid: {relative}")
             checked[relative].update(words=expected_words, word_bits=bits)
         elif path.suffix == ".mif":
-            if entry.get("words") != 860160 or entry.get("word_bits") != 5:
+            if entry.get("words") != 901120 or entry.get("word_bits") != 5:
                 raise ValueError("Controller artwork MIF dimensions differ from the atlas")
             validate_pixel_mif(path.read_bytes(), (tool_root / "rtl/controller_art_pixels.mem").read_bytes())
-            checked[relative].update(words=860160, word_bits=5)
+            checked[relative].update(words=901120, word_bits=5)
         else:
             definition = re.search(r"^\s*`define\s+LLAPI_CONTROLLER_ART_COUNT\s+(\d+)\s*$",
                                    path.read_text(), re.MULTILINE)

@@ -63,7 +63,7 @@ module emu (
     // Only one P7 title is visible. The user port is shared by both players.
     localparam CONF_STR = {
         "Controller Lab;;",
-        "-,USB / LLAPI / SNAC;",
+        "-,Connections: USER / USB;",
         "DEO[90],User port mode,LLAPI,SNAC;",
         "H9P7,LLAPI setup;",
         "h9P7,SNAC setup;",
@@ -92,11 +92,14 @@ module emu (
         "hDP7-,Select a pair of N64 ports;",
         "h9P7-,SNAC rumble unavailable;",
         "P7-,USB: main menu P1/P2 input;",
+        "O[101:100],Display mode,Diagnostic,Classic,Performance,Diagnostic;",
         "P1,Controller settings;",
         "P1O[99],Edit port,Port 1,Port 2;",
         "HFDAP1O[3],Enabled,On,Off;",
         "HFD4P1O[44:39],Diagram,",PROFILE_OPTIONS,";",
         "HFD4P1O[75:74],Button map,Auto,3.x,4.x,Raw;",
+        "HFD4P1T[102],Smart map test;",
+        "HFh4H7P1O[106:104],USB diagram,Generic,PS4,PS5,Xbox,Switch,Generic,Generic,Generic;",
         "HFD4P1O[6],LLAPI driver,Enhanced,Legacy + Josh;",
         "HFD4P1O[80],Driver version,1.2,1.3 EXP;",
         "HFD4P1O[8],Polling mode,Immediate,Frame sync;",
@@ -106,6 +109,8 @@ module emu (
         "hFDBP1O[4],Enabled,On,Off;",
         "hFD5P1O[50:45],Diagram,",PROFILE_OPTIONS,";",
         "hFD5P1O[77:76],Button map,Auto,3.x,4.x,Raw;",
+        "hFD5P1T[103],Smart map test;",
+        "hFh5H8P1O[109:107],USB diagram,Generic,PS4,PS5,Xbox,Switch,Generic,Generic,Generic;",
         "hFD5P1O[7],LLAPI driver,Enhanced,Legacy + Josh;",
         "hFD5P1O[81],Driver version,1.2,1.3 EXP;",
         "hFD5P1O[9],Polling mode,Immediate,Frame sync;",
@@ -113,12 +118,13 @@ module emu (
         "hFD5P1O[52],ID table,Current,Legacy IDs;",
         "HFH4P1-,Diagram resets Auto on swap;",
         "hFH5P1-,Diagram resets Auto on swap;",
-        "HFh4H7P1-,USB generic / OSD pauses;",
-        "hFh5H8P1-,USB generic / OSD pauses;",
+        "HFh4H7P1-,USB manual / OSD pauses;",
+        "hFh5H8P1-,USB manual / OSD pauses;",
         "HFh7HAP1-,SNAC picture uses protocol;",
         "hFh8HBP1-,SNAC picture uses protocol;",
         "HFhAP1-,Native port unavailable;",
         "hFhBP1-,Native port unavailable;",
+        "P1-,Smart map: live LLAPI Auto;",
         "P1-,Driver/ID/map: LLAPI only;",
         "-,Tests;",
         "P3,Autofire tests;",
@@ -160,7 +166,17 @@ module emu (
         "P5-,Enhanced: params/start/stop;",
         "P5-,USB: 250ms Main request;",
         "P5-,Sent does not prove motion;",
-        "-,System;",
+        "P8,Performance tests;",
+        "P8O[110],Performance page,Timing,Analog;",
+        "P8-,Port 1;",
+        "DAP8O[111],Stick,Left,Right;",
+        "DAP8T[113],Start analog test;",
+        "P8-,Port 2;",
+        "DBP8O[112],Stick,Left,Right;",
+        "DBP8T[114],Start analog test;",
+        "P8-,Keep stick centered first;",
+        "P8-,Then sweep outer gate;",
+        "P8-,Select Performance display;",
         "P2,General options;",
         "P2O[1],Inputs,On,Off;",
         "P2O[55],User port OSD,Continue,Suspend;",
@@ -189,7 +205,7 @@ module emu (
         "P6-,Tests pause in this mode;",
         "J1,South,East,West,North,L1,R1,Select,Start,L3,R3,L2,R2;",
         "v,1;",
-        "V,Controller Lab 1.2.0 ",`BUILD_DATE
+        "V,Controller Lab 1.3.0-dev ",`BUILD_DATE
     };
 
     wire [127:0] status, guide_status_in;
@@ -421,6 +437,25 @@ module emu (
     wire [1:0][7:0] deadzone;
     wire [1:0][2:0] deadzone_select={status[65:63],status[62:60]};
 
+    wire [1:0][2:0] usb_visual={status[109:107],status[106:104]};
+    function automatic [127:0] usb_guide(input [2:0] style);
+        case(style)
+            1:usb_guide="USB PS4 GUIDE   ";
+            2:usb_guide="USB PS5 GUIDE   ";
+            3:usb_guide="USB XBOX GUIDE  ";
+            4:usb_guide="USB SWITCH GUIDE";
+            default:usb_guide="USB GENERIC PAD ";
+        endcase
+    endfunction
+    wire [1:0][2:0] smart_map_state;
+    wire [1:0][1:0] stick_state;
+    wire [1:0][7:0] stick_dx,stick_dy,stick_sectors;
+    wire [1:0][15:0] stick_min_sq,stick_max_sq;
+    wire [1:0] performance_ready;
+    wire [1:0][31:0] performance_time,repeat_period;
+    wire [1:0][7:0] repeat_rate;
+    wire [1:0] repeat_ready,repeat_regular;
+    wire [1:0][31:0] performance_min,performance_mean,performance_max,performance_jitter;
     genvar p;
     generate for(p=0;p<2;p=p+1) begin: ports
         localparam integer LATCH_PIN = p==0 ? 0 : 4;
@@ -545,6 +580,49 @@ module emu (
             .generated_count(auto_output_count[p]),.press_interval_valid(auto_interval_valid[p]),
             .last_press_interval_us(auto_interval_us[p])
         );
+        // Only offer the measured pair when its labels identify actual
+        // stick axes. USB is Main's logical pair, not a HID capability claim.
+        wire [287:0] stick_labels=axis_labels[p];
+        wire [71:0] stick_raw=selected_analog[p];
+        wire [31:0] lx=stick_labels[31:0],ly=stick_labels[63:32];
+        wire [31:0] rx=stick_labels[127:96],ry=stick_labels[159:128];
+        wire left_pair=(lx=="LX  " && ly=="LY  ") ||
+            (lx=="ST-X" && ly=="ST-Y") || (lx=="ST-Y" && ly=="ST-X") ||
+            (lx=="DS-X" && ly=="DS-Y") || (lx=="BL-X" && ly=="BL-Y") ||
+            (lx=="J1-X" && ly=="J1-Y");
+        wire right_pair=(rx=="RX  " && ry=="RY  ") ||
+            (rx=="CX  " && ry=="CY  ") || (rx=="J2-X" && ry=="J2-Y");
+        wire right_stick=status[111+p];
+        wire reverse_left=lx=="ST-Y" && ly=="ST-X";
+        wire stick_known=source_usb[p] || (right_stick?right_pair:left_pair);
+        wire stick_pause=OSD_STATUS && (source_usb[p] || status[55]);
+        // In USB or explicitly suspended native mode the requested test arms
+        // while in F12 and begins only once an input sample is available.
+        llapi_lab_stick stick_test (
+            .clk(clk_sys),.reset(input_reset),.enable(slot_enabled && (stick_known || stick_pause)),
+            .valid(selected_valid[p] && stick_known),.pause(stick_pause),
+            .type_changed(selected_type_changed[p]),.start(status[113+p]),
+            .config_tag({mapped_profile[p],firmware_map[p],right_stick}),
+            .raw_x(right_stick?stick_raw[31:24]:reverse_left?stick_raw[15:8]:stick_raw[7:0]),
+            .raw_y(right_stick?stick_raw[39:32]:reverse_left?stick_raw[7:0]:stick_raw[15:8]),
+            .state(stick_state[p]),.center_dx(stick_dx[p]),.center_dy(stick_dy[p]),
+            .sectors(stick_sectors[p]),.min_radius_sq(stick_min_sq[p]),.max_radius_sq(stick_max_sq[p])
+        );
+        llapi_lab_performance performance (
+            .clk(clk_sys),.reset(input_reset),.clear_stats(clear_stats),
+            .enable(observation_enabled[p]),.valid(selected_valid[p]),
+            .update(selected_update[p]),.type_changed(selected_type_changed[p]),
+            .timestamp_us(performance_time[p]),.ready(performance_ready[p]),.minimum_us(performance_min[p]),
+            .average_us(performance_mean[p]),.maximum_us(performance_max[p]),
+            .jitter_us(performance_jitter[p])
+        );
+        llapi_lab_repeat raw_repeat (
+            .clk(clk_sys),.reset(input_reset),.clear_stats(clear_stats),
+            .enable(observation_enabled[p]),.valid(selected_valid[p]),
+            .update(selected_update[p]),.type_changed(selected_type_changed[p]),
+            .timestamp_us(performance_time[p]),.buttons(selected_buttons[p]),.button_index(auto_button[p]),
+            .ready(repeat_ready[p]),.regular(repeat_regular[p]),.period_us(repeat_period[p]),.rate_hz(repeat_rate[p])
+        );
         llapi_axis_test axes (
             .clk(clk_sys),.reset(input_reset),.clear_stats(clear_stats),
             // Capture Center is an OSD action. USB uses the held pre-OSD state,
@@ -578,7 +656,7 @@ module emu (
         );
         assign detected_name[p] = source_usb[p] ? "USB / GENERIC INPUT     " :
             source_snac[p] ? snac_name[p] : llapi_detected_name[p];
-        assign guide_name[p] = source_usb[p] ? "USB GENERIC PAD " :
+        assign guide_name[p] = source_usb[p] ? usb_guide(usb_visual[p]) :
             source_snac[p] ? snac_guide_name[p] : llapi_guide_name[p];
         assign manual_selected[p] = source_snac[p] || llapi_manual_selected[p];
         assign layout_kind[p] = source_usb[p] || source_snac[p] ? 4'd2 : llapi_layout_kind[p];
@@ -587,6 +665,13 @@ module emu (
         assign axis_labels[p] = source_snac[p] ? snac_axis_labels[p] : llapi_axis_labels[p];
         assign cable_name[p] = source_snac[p] ? snac_cable_name[p] : llapi_cable_name[p];
         assign mapping_known[p] = source_snac[p] ? snac_mapping_known[p] : llapi_mapping_known[p];
+        llapi_lab_smart_map smart_map (
+            .clk(clk_sys),.reset(input_reset),.enable(guide_observe_enable[p] && known_id[p] &&
+                !llapi_manual_selected[p] && firmware_map[p]==0 && !source_usb[p]),
+            .valid(selected_valid[p]),.update(selected_update[p]),.type_changed(selected_type_changed[p]),
+            .start(status[102+p]),.profile(effective_profile[p]),.buttons(selected_buttons[p]),
+            .state(smart_map_state[p])
+        );
         llapi_controller_map controller_map (
             .effective_profile(mapped_profile[p]),.firmware_map(firmware_map[p]),
             .input_source(source_usb[p] ? 2'd1 : 2'd0),
@@ -704,6 +789,14 @@ module emu (
     assign LED_USER=|selected_valid;
 
     llapi_test_video video (
+        .display_mode(status[101:100]),.performance_ready(performance_ready),
+        .repeat_ready(repeat_ready),.repeat_regular(repeat_regular),.repeat_period(repeat_period),.repeat_rate(repeat_rate),
+        .smart_map_state(smart_map_state),.usb_visual(usb_visual),
+        .performance_analog(status[110]),.stick_right({status[112],status[111]}),
+        .stick_state(stick_state),.stick_dx(stick_dx),.stick_dy(stick_dy),
+        .stick_sectors(stick_sectors),.stick_min_sq(stick_min_sq),.stick_max_sq(stick_max_sq),
+        .performance_min(performance_min),.performance_mean(performance_mean),
+        .performance_max(performance_max),.performance_jitter(performance_jitter),
         .clk(clk_sys),.reset(core_reset),.enabled(input_enabled),.valid(selected_valid),
         .port_unavailable(port_unavailable),.llapi_gpa(status[98]),.user_mode_snac(status[90]),
         .report_seen(selected_seen),.interval_valid(selected_interval_valid),.fault_seen(selected_fault_seen),

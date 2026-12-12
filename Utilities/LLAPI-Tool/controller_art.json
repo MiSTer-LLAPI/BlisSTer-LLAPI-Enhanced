@@ -7,7 +7,7 @@
   "sprite_width": 160,
   "sprite_height": 64,
   "pixel_bits": 5,
-  "art_count": 84,
+  "art_count": 88,
   "zone_idle_palette": 7,
   "rasterizer": {
     "library": "Pillow",
@@ -6554,26 +6554,370 @@
         7,
         7
       ]
+    },
+    {
+      "art_id": 84,
+      "name": "USB PS4-style (manual)",
+      "auto_ids": [],
+      "manual_profiles": [],
+      "palette": [
+        "000000",
+        "20252D",
+        "454B56",
+        "343A45",
+        "687281",
+        "E9ECEF",
+        "C96365",
+        "17222C"
+      ],
+      "controls": [
+        8,
+        9,
+        14,
+        15,
+        10,
+        11,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        12,
+        13,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "axes": [
+        {
+          "x": 60,
+          "y": 45,
+          "radius": 7,
+          "x_axis": 0,
+          "y_axis": 1,
+          "click": 12
+        },
+        {
+          "x": 100,
+          "y": 45,
+          "radius": 7,
+          "x_axis": 3,
+          "y_axis": 4,
+          "click": 13
+        }
+      ],
+      "zone_idle_palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ]
+    },
+    {
+      "art_id": 85,
+      "name": "USB PS5-style (manual)",
+      "auto_ids": [],
+      "manual_profiles": [],
+      "palette": [
+        "000000",
+        "7A8490",
+        "E2E5E5",
+        "B6C0C7",
+        "FAFAEF",
+        "EDF3F7",
+        "389698",
+        "27313D"
+      ],
+      "controls": [
+        8,
+        9,
+        14,
+        15,
+        10,
+        11,
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        12,
+        13,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "axes": [
+        {
+          "x": 60,
+          "y": 45,
+          "radius": 7,
+          "x_axis": 0,
+          "y_axis": 1,
+          "click": 12
+        },
+        {
+          "x": 100,
+          "y": 45,
+          "radius": 7,
+          "x_axis": 3,
+          "y_axis": 4,
+          "click": 13
+        }
+      ],
+      "zone_idle_palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ]
+    },
+    {
+      "art_id": 86,
+      "name": "USB Xbox-style (manual)",
+      "auto_ids": [],
+      "manual_profiles": [],
+      "palette": [
+        "000000",
+        "20252D",
+        "454B56",
+        "343A45",
+        "687281",
+        "E9ECEF",
+        "C96365",
+        "17222C"
+      ],
+      "controls": [
+        8,
+        9,
+        14,
+        15,
+        12,
+        0,
+        1,
+        2,
+        3,
+        13,
+        4,
+        5,
+        6,
+        7,
+        10,
+        11,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "axes": [
+        {
+          "x": 36,
+          "y": 26,
+          "radius": 8,
+          "x_axis": 0,
+          "y_axis": 1,
+          "click": 12
+        },
+        {
+          "x": 102,
+          "y": 45,
+          "radius": 8,
+          "x_axis": 3,
+          "y_axis": 4,
+          "click": 13
+        }
+      ],
+      "zone_idle_palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ]
+    },
+    {
+      "art_id": 87,
+      "name": "USB Switch Pro-style (manual)",
+      "auto_ids": [],
+      "manual_profiles": [],
+      "palette": [
+        "000000",
+        "20252D",
+        "454B56",
+        "343A45",
+        "687281",
+        "E9ECEF",
+        "C96365",
+        "17222C"
+      ],
+      "controls": [
+        8,
+        9,
+        14,
+        15,
+        12,
+        0,
+        1,
+        2,
+        3,
+        13,
+        4,
+        5,
+        6,
+        7,
+        10,
+        11,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32,
+        32
+      ],
+      "axes": [
+        {
+          "x": 36,
+          "y": 26,
+          "radius": 8,
+          "x_axis": 0,
+          "y_axis": 1,
+          "click": 12
+        },
+        {
+          "x": 102,
+          "y": 45,
+          "radius": 8,
+          "x_axis": 3,
+          "y_axis": 4,
+          "click": 13
+        }
+      ],
+      "zone_idle_palette": [
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7,
+        7
+      ]
     }
   ],
   "generated_files": {
     "rtl/controller_art_pixels.mem": {
-      "sha256": "0d04662e4b5af2da127f3da89837b7d954262871fd0e40919a5ee6445c3fa21e",
-      "words": 860160,
+      "sha256": "9ed7fe1c36526ac9e449ee8a593f73880c33ac88a173191b6e61e80f60333331",
+      "words": 901120,
       "word_bits": 5
     },
     "rtl/controller_art_pixels.mif": {
-      "sha256": "bc3e6e6aa794cfc9c48650b320e9a5bb2b3a947fe69cdf080828e92867179ff3",
-      "words": 860160,
+      "sha256": "641f20939af843255d7d312b5c996697d16747f54891ba423305aca238547f65",
+      "words": 901120,
       "word_bits": 5
     },
     "rtl/controller_art_metadata.hex": {
-      "sha256": "eee78707295b037da1df24eb4f39caf55f30d6fa336119e3f876dcc54daec4be",
-      "words": 2688,
+      "sha256": "50b0ddf5af32541d402813177831dce09bf7b27ccee4f30f86c0d30292cbc6a3",
+      "words": 2816,
       "word_bits": 16
     },
     "rtl/llapi_controller_art_catalog.svh": {
-      "sha256": "ae50403b9307ed28ae3545927c41c3f587d5c89c8127c6d403b8e4a505ec7cb1"
+      "sha256": "da2414ce01b76e7717c86b6ddaf9f4940df9dc4f580c075a1bb7676d76d0f1a9"
     }
   },
   "coverage": {
@@ -6803,7 +7147,7 @@
       45
     ],
     "maximum_zones": 24,
-    "pixel_words": 860160,
-    "metadata_words": 2688
+    "pixel_words": 901120,
+    "metadata_words": 2816
   }
 }
