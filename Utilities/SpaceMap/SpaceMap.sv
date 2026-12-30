@@ -31,14 +31,17 @@ module emu(
  `include "build_id.v"
 
 
- localparam CONF_STR={"Space Map Enhanced;;",
+ localparam CONF_STR={"Space Map Live;;",
  "F1,SPM,Load storage report;",
  "O[2:1],Video,240p,288p,480p;",
- "R[0],Reset report;V,Space Map 0.2 ",`BUILD_DATE};
+ "R[0],Reset report;V,Space Map 0.3 ",`BUILD_DATE};
  wire [127:0] status;
  wire [1:0] hps_buttons;
  wire download,wr;
  wire [31:0] joy;
+ wire live_req,live_wait,live_timeout;
+ wire [7:0] live_cmd;
+ wire [2:0] selected;
  wire [15:0] index;
  wire [26:0] addr;
  wire [7:0] data;
@@ -49,7 +52,7 @@ module emu(
  .video_rotated(1'b0),.joystick_0_rumble(16'd0),.joystick_1_rumble(16'd0),
  .joystick_2_rumble(16'd0),.joystick_3_rumble(16'd0),.joystick_4_rumble(16'd0),
  .joystick_5_rumble(16'd0),.ioctl_download(download),.ioctl_wr(wr),
- .joystick_0(joy),.ioctl_index(index),.ioctl_addr(addr),.ioctl_dout(data));
+ .joystick_0(joy),.ioctl_upload_req(live_req),.ioctl_upload_index(live_cmd),.ioctl_din(8'd0),.ioctl_index(index),.ioctl_addr(addr),.ioctl_dout(data));
  wire reset=RESET || status[0] || hps_buttons[1] || !lock_sync[1];
  wire [1:0] mode;
  wire [9:0] x,y,w,h;
@@ -72,9 +75,12 @@ module emu(
  wire legacy;
  space_report report(.clk(clk),.reset(reset),.frame_start(frame_start),
  .download(download && index[7:0]==8'd1),.wr(wr),.addr(addr),.data(data),
- .rd_addr(cell_addr),.direction(joy[3:0]),.osd(OSD_STATUS),
+ .rd_addr(cell_addr),.direction({2'b00,joy[1:0]}),.osd(OSD_STATUS),
  .rd_data(ch),.valid(valid),.failed(failed),.busy(busy),.scope(scope),.view(view),.scopes(scopes),.legacy(legacy));
- assign LED_USER=busy;
+ live_nav nav(.clk(clk),.reset(reset),.frame_start(frame_start),.osd(OSD_STATUS),.valid(valid),
+ .download(download && index[7:0]==8'd1),.joy(joy[7:0]),.req(live_req),.command(live_cmd),
+ .selected(selected),.waiting(live_wait),.timeout(live_timeout));
+ assign LED_USER=busy||live_wait;
  // Delay geometry by one master clock to align with the synchronous RAM.
  reg [2:0] fx=0,fy=0;
  reg [5:0] colq=0;
@@ -86,11 +92,11 @@ module emu(
  reg [319:0] fallback;
  always @* begin
    case(rowq)
-    1:fallback="      SPACE MAP ENHANCED / 0.2          ";
-    8:fallback="       LOAD A STORAGE REPORT            ";
-    10:fallback="     RUN SPACE-MAP.SH ON MISTER         ";
+    1:fallback="      SPACE MAP LIVE / 0.3          ";
+    8:fallback="       LIVE MAIN REQUIRED OR LOAD SPM            ";
+    10:fallback="     SCAN REQUEST SENT TO ARM         ";
     12:fallback="     F12 - LOAD STORAGE REPORT          ";
-    14:fallback="        CHOOSE A .SPM FILE              ";
+    14:fallback="        B TO RETRY / CHOOSE SPM              ";
     17:fallback=failed?"      INVALID FILE - TRY AGAIN          ":"        NO REPORT LOADED                ";
     21:fallback="       READ ONLY / NO DELETION          ";
     default:fallback={40{8'h20}};
@@ -98,10 +104,12 @@ module emu(
  end
  reg [319:0] footer;
  always @* begin
-   footer="  LEFT/RIGHT VIEW   UP/DOWN FOLDER      ";
+   footer="  A OPEN B BACK SELECT/NEXT START/PREV";
+   if(live_wait)footer="  SCANNING... PREVIOUS MAP RETAINED     ";
+   if(live_timeout)footer="  ARM NOT RESPONDING - B TO RETRY       ";
    if(failed)footer="  INVALID REPORT - PREVIOUS KEPT        ";
  end
- wire [7:0] character=valid?((!legacy && rowq==22 && colq<40)?footer[319-colq*8 -: 8]:ch):(colq<40?fallback[319-colq*8 -: 8]:8'h20);
+ wire [7:0] character=valid?((!legacy && rowq==22 && colq<40)?footer[319-colq*8 -: 8]:(rowq==15+selected && colq==0 && !legacy)?8'h3e:ch):(colq<40?fallback[319-colq*8 -: 8]:8'h20);
  wire [7:0] glyph;
  llapi_test_font font(.character(character),.row(fy),.pixels(glyph));
  reg [23:0] rgb;
@@ -109,6 +117,7 @@ module emu(
    rgb=24'h0b1325;
    if(inq) begin
      if(rowq==1) rgb=24'h19334a;
+     if(valid&&!legacy&&rowq==15+selected)rgb=24'h223753;
      if(character>="a" && character<="f") begin
        if((rowq>=6 && rowq<=13) || (fx!=0 && fy!=0)) begin
          case(character)

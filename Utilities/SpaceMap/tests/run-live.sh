@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")/.."
+t=$(mktemp -d)
+trap 'rm -rf "$t"' EXIT
+mkdir -p "$t/root/A00/Nested/Deeper" "$t/root/A01" "$t/root/A02" "$t/root/A03" "$t/root/A04" "$t/root/A05" "$t/root/Z99" "$t/outside"
+printf 'sample' > "$t/root/A00/Nested/Deeper/file"
+ln -s "$t/outside" "$t/root/Escape"
+${CXX:-c++} -std=c++14 -Wall -Wextra -Werror host/spacemap_session.cpp tests/live_session_test.cpp -o "$t/session_test"
+"$t/session_test" "$t/root"
+iverilog -g2012 -s live_nav_tb -o "$t/nav.vvp" rtl/live_nav.sv tests/live_nav_tb.sv
+vvp "$t/nav.vvp"

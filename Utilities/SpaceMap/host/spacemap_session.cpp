@@ -1,0 +1,96 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#include "spacemap_session.h"
+#include <algorithm>
+#include <array>
+#include <chrono>
+#include <cmath>
+#include <cstdio>
+#include <dirent.h>
+#include <fcntl.h>
+#include <limits>
+#include <sys/stat.h>
+#include <sys/statvfs.h>
+#include <unistd.h>
+namespace spacemap {
+namespace {
+struct Fd { int n; explicit Fd(int v=-1):n(v){} ~Fd(){if(n>=0)close(n);} Fd(const Fd&)=delete; Fd& operator=(const Fd&)=delete; void reset(int v){if(n>=0)close(n);n=v;} };
+constexpr int flags=O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC;
+struct Budget {
+ std::chrono::steady_clock::time_point deadline=std::chrono::steady_clock::now()+std::chrono::milliseconds(1800);
+ size_t remaining=100000;bool partial=false;
+ bool next(){if(!remaining||std::chrono::steady_clock::now()>=deadline){partial=true;return false;}--remaining;return true;}
+};
+uint64_t blocks(const struct stat& st){return st.st_blocks>0?uint64_t(st.st_blocks)*512:0;}
+uint64_t add(uint64_t a,uint64_t b){return b>UINT64_MAX-a?UINT64_MAX:a+b;}
+uint64_t walk(int fd,dev_t dev,Budget& b,unsigned depth){
+ struct stat st{}; if(fstat(fd,&st)||st.st_dev!=dev){b.partial=true;return 0;}
+ uint64_t sum=blocks(st);
+ if(depth>=64){b.partial=true;return sum;}
+ Fd scan(openat(fd,".",flags)); if(scan.n<0){b.partial=true;return sum;}
+ DIR* d=fdopendir(scan.n); if(!d){b.partial=true;return sum;} scan.n=-1;
+ while(b.next()){
+  errno=0; auto* e=readdir(d);if(!e){if(errno)b.partial=true;break;}
+  std::string n=e->d_name;if(n=="."||n=="..")continue;
+  struct stat s{};if(fstatat(fd,n.c_str(),&s,AT_SYMLINK_NOFOLLOW)){b.partial=true;continue;}
+  if(s.st_dev!=dev||S_ISLNK(s.st_mode))continue;
+  if(S_ISDIR(s.st_mode)){
+   Fd child(openat(fd,n.c_str(),flags));if(child.n<0){b.partial=true;continue;}
+   sum=add(sum,walk(child.n,dev,b,depth+1));
+  }else if(S_ISREG(s.st_mode))sum=add(sum,blocks(s));
+ }
+ closedir(d);return sum;
+}
+std::string safe(std::string x){for(char& c:x){unsigned char u=c;if(u>='a'&&u<='z')c=char(u-'a'+'A');else if(u<32||u>126||u=='@'||u=='~'||u=='^')c='?';}return x;}
+std::string fmt(uint64_t n){char buf[32];if(n>=uint64_t(1)<<30)snprintf(buf,sizeof(buf),"%.1f GIB",double(n)/(1ull<<30));else if(n>=uint64_t(1)<<20)snprintf(buf,sizeof(buf),"%.1f MIB",double(n)/(1ull<<20));else snprintf(buf,sizeof(buf),"%.0f KIB",double(n)/1024);return buf;}
+void row(std::vector<uint8_t>& out,std::string s){s.resize(40,' ');out.insert(out.end(),s.begin(),s.end());}
+struct Item{std::string name;uint64_t size=0;};
+std::vector<uint8_t> render(const std::string& label,const std::vector<Item>& items,size_t page,size_t pages,bool partial,bool volume,uint64_t total,uint64_t used,uint64_t free,const std::string& error){
+ std::vector<uint8_t> out={'S','P','M','2',1};
+ uint64_t shown=0;for(auto&i:items)shown=add(shown,i.size);
+ // Directories on this page are estimates. If sums overlap, show aggregate only.
+ bool overlap=volume&&shown>used;std::vector<std::pair<char,uint64_t>> weights;
+ if(!overlap)for(size_t i=0;i<items.size();i++)if(items[i].size)weights.push_back({char('a'+i),items[i].size});
+ if(volume){if(used>(overlap?0:shown))weights.push_back({'@',used-(overlap?0:shown)});if(free)weights.push_back({'~',free});if(total>used&&total-used>free)weights.push_back({'^',total-used-free});}
+ double denom=0;for(auto&w:weights)denom+=double(w.second);
+ auto color=[&](double f){double t=f*denom;for(auto&w:weights){if(t<double(w.second))return w.first;t-=double(w.second);}return ' ';};
+ for(int mode=0;mode<3;mode++){
+  row(out,"");row(out,std::string("  SPACE MAP LIVE / ")+(mode==0?"BLOCKS":mode==1?"RADIAL":"LIST"));
+  row(out,"  "+safe(label));row(out,volume?"  CAPACITY: "+fmt(total):"  VISIBLE FOLDER SUM: "+fmt(shown));
+  row(out,volume?"  USED: "+fmt(used)+" FREE: "+fmt(free):"  ALLOCATED BYTES / CURRENT PAGE");
+  row(out,"  PAGE "+std::to_string(page+1)+" / "+std::to_string(pages));
+  for(int y=0;y<8;y++){std::string line="  ";for(int x=0;x<36;x++){
+    char k=' ';if(denom>0&&mode==0)k=color((y*36+x+0.5)/288);
+    if(denom>0&&mode==1){double dx=(x-17.5)/13.5,dy=(y-3.5)/3.9,r=dx*dx+dy*dy;if(r<=1&&r>=0.15){double a=atan2(dx,-dy);if(a<0)a+=2*acos(-1);k=color(a/(2*acos(-1)));}}
+    line+=k;
+   }if(mode==2&&y==2)line="  SELECT A FOLDER BELOW";row(out,line);}
+  row(out,volume?"  @ OTHER USED ~ FREE ^ RESERVED":"  FOLDER SIZES / VISIBLE PAGE");
+  for(size_t i=0;i<6;i++){if(i>=items.size()){row(out,"");continue;}char line[64];auto n=safe(items[i].name);snprintf(line,sizeof(line),"  %c %-21.21s %12s",overlap?'@':char('a'+i),n.c_str(),fmt(items[i].size).c_str());row(out,line);}
+  row(out,!error.empty()?"  "+error:partial?"  PARTIAL SIZE / SCAN LIMIT":overlap?"  OVERLAP / TOTAL ONLY":"  READ ONLY / ESTIMATED SIZE");
+  row(out,"  A OPEN B BACK SELECT/NEXT START/PREV");row(out,"");
+ }
+ uint16_t sum=0;for(size_t i=4;i<out.size();i++)sum=uint16_t(sum+out[i]);out.push_back(sum&255);out.push_back(sum>>8);return out;
+}
+}
+Session::Session(std::string root):root_(std::move(root)){}
+std::vector<uint8_t> Session::request(uint8_t cmd){
+ if(cmd==0x80){path_.clear();page_=0;}else if(cmd==0x81){if(!path_.empty())path_.pop_back();page_=0;}else if(cmd==0x83){++page_;}else if(cmd==0x84){if(page_)--page_;}
+ else if(cmd>=0x90&&cmd<=0x95){size_t i=cmd-0x90;if(i<visible_.size()){path_.push_back(visible_[i]);page_=0;}}
+ Fd root(open(root_.c_str(),flags));struct stat rst{};
+ if(root.n<0||fstat(root.n,&rst))return render("ROOT UNAVAILABLE",{},0,1,true,false,0,0,0,"ROOT UNAVAILABLE");
+ Fd current(openat(root.n,".",flags));if(current.n<0)return render("ROOT UNAVAILABLE",{},0,1,true,false,0,0,0,"ROOT UNAVAILABLE");
+ std::string error;size_t depth=0;
+ for(auto& n:path_){Fd next(openat(current.n,n.c_str(),flags));struct stat st{};if(next.n<0||fstat(next.n,&st)||st.st_dev!=rst.st_dev){error="FOLDER DISAPPEARED / BACK";break;}current.reset(next.n);next.n=-1;++depth;}
+ if(depth!=path_.size()){path_.resize(depth);page_=0;}
+ Fd scan(openat(current.n,".",flags));DIR* d=scan.n>=0?fdopendir(scan.n):nullptr;std::vector<std::string> names;bool partial=false;
+ if(d){scan.n=-1;Budget listing;while(listing.next()){errno=0;auto* e=readdir(d);if(!e){if(errno)partial=true;break;}std::string n=e->d_name;if(n=="."||n=="..")continue;struct stat st{};if(fstatat(current.n,n.c_str(),&st,AT_SYMLINK_NOFOLLOW)){partial=true;continue;}if(S_ISDIR(st.st_mode)&&st.st_dev==rst.st_dev)names.push_back(n);}partial|=listing.partial;closedir(d);}else partial=true;
+ std::sort(names.begin(),names.end());size_t pages=std::max<size_t>(1,(names.size()+5)/6);if(page_>=pages)page_=pages-1;
+ visible_.clear();std::vector<Item> items;Budget budget;
+ for(size_t i=page_*6;i<names.size()&&i<page_*6+6;i++){
+  visible_.push_back(names[i]);Fd child(openat(current.n,names[i].c_str(),flags));uint64_t size=0;if(child.n>=0&&budget.next())size=walk(child.n,rst.st_dev,budget,0);else budget.partial=true;
+  items.push_back({names[i],size});
+ }
+ struct statvfs v{};bool volume=path_.empty()&&!fstatvfs(current.n,&v);uint64_t total=0,used=0,free=0;
+ if(volume){total=uint64_t(v.f_blocks)*v.f_frsize;free=uint64_t(v.f_bavail)*v.f_frsize;used=total-uint64_t(v.f_bfree)*v.f_frsize;}
+ std::string label=path_.empty()?root_:path_.back();return render(label,items,page_,pages,partial||budget.partial,volume,total,used,free,error);
+}
+}

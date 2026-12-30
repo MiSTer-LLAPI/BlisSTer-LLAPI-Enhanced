@@ -1,0 +1,14 @@
+--- a/user_io.cpp
++++ b/user_io.cpp
+@@ -3197,8 +3197,11 @@
+ 	res_timer = 0;
+ }
+ 
++void spacemap_live_poll(bool active);
++
+ void user_io_poll()
+ {
++	spacemap_live_poll(core_type == CORE_TYPE_8BIT && !strcasecmp(user_io_get_core_name(1), "Space Map Live"));
+ 	mt32pi_usb_poll_synth();
+ 	#ifdef PROFILING
+ 		PROFILE_FUNCTION();
