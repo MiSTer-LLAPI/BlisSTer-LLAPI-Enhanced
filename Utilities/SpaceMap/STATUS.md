@@ -24,3 +24,7 @@
   c1d24fad8afd2e1ec4ca2146bd81ef40d7e4d12b3acea406500087c47c4aae7b.
   Report remains on user's device (private directory metadata not published).
   Opening report via OSD and physical navigation still need confirmation.
+- 0.3 RBF and experimental Main built and transferred from Linux-01, hashes
+  checked; both retained in artifacts-0.3. Upstream GCC 10.2.1 toolchain
+  resolved input_event time64 incompatibility without an upstream code change.
+  Main is not installed; physical validation and runtime compatibility pending.
