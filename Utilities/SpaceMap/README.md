@@ -11,7 +11,7 @@ An original MiSTer storage visualizer inspired by our Clean Up Studio Spaces.
   The UI stays responsive while the scan runs. Each folder page shows up to six
   child directories; next/previous page reaches additional directory entries.
 - Navigation uses a dynamic directory stack; scanning is bounded by time, entry
-  count and depth. Partial totals are indicated; values are estimates.
+  count and depth. Partial totals are indicated; values are estimates. A folder total includes regular files directly inside it, shown subfolders, and other subfolders reachable within the same scan budget. The @ region represents allocated space not represented by the six visible entries. A folder with no subfolders still displays its own allocated space. Hard links may be counted more than once.
 - Read-only live root is /media/fat. Symlinks and other device mounts are excluded.
   No deletion, move, NAS scan or modification is performed by the live scanner.
 - Stock Main supports manual SPM1/SPM2 loading; live navigation requires a

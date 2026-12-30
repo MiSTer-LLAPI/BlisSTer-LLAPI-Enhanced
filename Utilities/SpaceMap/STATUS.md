@@ -47,3 +47,11 @@
   Linux-01, SHA256 0f29f76f69e4ede5e036b18bfa4ec303013054c08c08de81c56304615777ef1f.
   Original 0.3 artifact remains the earlier build. Corrected Main not installed
   or physically executed; FPGA bitstream unchanged. No NAS or FPGA changes.
+- Improved live folder accounting: direct regular files, unlisted subfolders,
+  and directory allocations now contribute to the folder total; @ represents
+  other space. Visible folders are measured first, and remaining folders use
+  the same 1.8 s / 100k-entry measurement budget. Partial/estimated totals
+  are labelled. New regression covers all three frames, a seven-child folder,
+  both pages, standalone files, a leaf, symlink exclusion and checksums.
+  All local Mac host and HDL suites passed. FPGA-01 remains reserved for
+  Memory Lab diagnosis; no production Main/core or NAS changes.

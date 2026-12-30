@@ -48,22 +48,23 @@ std::vector<uint8_t> render(const std::string& label,const std::vector<Item>& it
  std::vector<uint8_t> out={'S','P','M','2',1};
  uint64_t shown=0;for(auto&i:items)shown=add(shown,i.size);
  // Directories on this page are estimates. If sums overlap, show aggregate only.
- bool overlap=volume&&shown>used;std::vector<std::pair<char,uint64_t>> weights;
+ bool overlap=shown>used;std::vector<std::pair<char,uint64_t>> weights;
  if(!overlap)for(size_t i=0;i<items.size();i++)if(items[i].size)weights.push_back({char('a'+i),items[i].size});
- if(volume){if(used>(overlap?0:shown))weights.push_back({'@',used-(overlap?0:shown)});if(free)weights.push_back({'~',free});if(total>used&&total-used>free)weights.push_back({'^',total-used-free});}
+ if(used>(overlap?0:shown))weights.push_back({'@',used-(overlap?0:shown)});
+ if(volume){if(free)weights.push_back({'~',free});if(total>used&&total-used>free)weights.push_back({'^',total-used-free});}
  double denom=0;for(auto&w:weights)denom+=double(w.second);
  auto color=[&](double f){double t=f*denom;for(auto&w:weights){if(t<double(w.second))return w.first;t-=double(w.second);}return ' ';};
  for(int mode=0;mode<3;mode++){
   row(out,"");row(out,std::string("  SPACE MAP LIVE / ")+(mode==0?"BLOCKS":mode==1?"RADIAL":"LIST"));
-  row(out,"  "+safe(label));row(out,volume?"  CAPACITY: "+fmt(total):"  VISIBLE FOLDER SUM: "+fmt(shown));
-  row(out,volume?"  USED: "+fmt(used)+" FREE: "+fmt(free):"  ALLOCATED BYTES / CURRENT PAGE");
+  row(out,"  "+safe(label));row(out,volume?"  CAPACITY: "+fmt(total):"  FOLDER TOTAL: "+std::string(partial?"EST ":"")+fmt(used));
+  row(out,volume?"  USED: "+fmt(used)+" FREE: "+fmt(free):"  OTHER: "+fmt(used>=shown?used-shown:0));
   row(out,"  PAGE "+std::to_string(page+1)+" / "+std::to_string(pages));
   for(int y=0;y<8;y++){std::string line="  ";for(int x=0;x<36;x++){
     char k=' ';if(denom>0&&mode==0)k=color((y*36+x+0.5)/288);
     if(denom>0&&mode==1){double dx=(x-17.5)/13.5,dy=(y-3.5)/3.9,r=dx*dx+dy*dy;if(r<=1&&r>=0.15){double a=atan2(dx,-dy);if(a<0)a+=2*acos(-1);k=color(a/(2*acos(-1)));}}
     line+=k;
    }if(mode==2&&y==2)line="  SELECT A FOLDER BELOW";row(out,line);}
-  row(out,volume?"  @ OTHER USED ~ FREE ^ RESERVED":"  FOLDER SIZES / VISIBLE PAGE");
+  row(out,volume?"  @ OTHER USED ~ FREE ^ RESERVED":"  @ FILES / UNLISTED FOLDERS");
   for(size_t i=0;i<6;i++){if(i>=items.size()){row(out,"");continue;}char line[64];auto n=safe(items[i].name);snprintf(line,sizeof(line),"  %c %-21.21s %12s",overlap?'@':char('a'+i),n.c_str(),fmt(items[i].size).c_str());row(out,line);}
   row(out,!error.empty()?"  "+error:partial?"  PARTIAL SIZE / SCAN LIMIT":overlap?"  OVERLAP / TOTAL ONLY":"  READ ONLY / ESTIMATED SIZE");
   row(out,"  A OPEN B BACK SELECT/NEXT START/PREV");row(out,"");
@@ -82,15 +83,35 @@ std::vector<uint8_t> Session::request(uint8_t cmd){
  for(auto& n:path_){Fd next(openat(current.n,n.c_str(),flags));struct stat st{};if(next.n<0||fstat(next.n,&st)||st.st_dev!=rst.st_dev){error="FOLDER DISAPPEARED / BACK";break;}current.reset(next.n);next.n=-1;++depth;}
  if(depth!=path_.size()){path_.resize(depth);page_=0;}
  Fd scan(openat(current.n,".",flags));DIR* d=scan.n>=0?fdopendir(scan.n):nullptr;std::vector<std::string> names;bool partial=false;
- if(d){scan.n=-1;Budget listing;while(listing.next()){errno=0;auto* e=readdir(d);if(!e){if(errno)partial=true;break;}std::string n=e->d_name;if(n=="."||n=="..")continue;struct stat st{};if(fstatat(current.n,n.c_str(),&st,AT_SYMLINK_NOFOLLOW)){partial=true;continue;}if(S_ISDIR(st.st_mode)&&st.st_dev==rst.st_dev)names.push_back(n);}partial|=listing.partial;closedir(d);}else partial=true;
+ struct stat here{};uint64_t direct=0;
+ if(fstat(current.n,&here)==0)direct=blocks(here);else partial=true;
+ if(d){scan.n=-1;Budget listing;while(listing.next()){errno=0;auto* e=readdir(d);if(!e){if(errno)partial=true;break;}std::string n=e->d_name;if(n=="."||n=="..")continue;struct stat st{};if(fstatat(current.n,n.c_str(),&st,AT_SYMLINK_NOFOLLOW)){partial=true;continue;}if(st.st_dev!=rst.st_dev||S_ISLNK(st.st_mode))continue;if(S_ISDIR(st.st_mode))names.push_back(n);else if(S_ISREG(st.st_mode))direct=add(direct,blocks(st));}partial|=listing.partial;closedir(d);}else partial=true;
  std::sort(names.begin(),names.end());size_t pages=std::max<size_t>(1,(names.size()+5)/6);if(page_>=pages)page_=pages-1;
  visible_.clear();std::vector<Item> items;Budget budget;
- for(size_t i=page_*6;i<names.size()&&i<page_*6+6;i++){
-  visible_.push_back(names[i]);Fd child(openat(current.n,names[i].c_str(),flags));uint64_t size=0;if(child.n>=0&&budget.next())size=walk(child.n,rst.st_dev,budget,0);else budget.partial=true;
-  items.push_back({names[i],size});
+ struct statvfs v{};bool volume=path_.empty()&&!fstatvfs(current.n,&v);uint64_t total=0,used=direct,free=0;
+ if(path_.empty()&&!volume)partial=true;
+ auto measure=[&](size_t i){
+  if(!budget.next())return uint64_t(0);
+  Fd child(openat(current.n,names[i].c_str(),flags));
+  if(child.n<0){budget.partial=true;return uint64_t(0);}
+  return walk(child.n,rst.st_dev,budget,0);
+ };
+ const size_t first=page_*6,last=std::min(first+6,names.size());
+ for(size_t i=first;i<last;i++){
+  visible_.push_back(names[i]);uint64_t size=measure(i);
+  items.push_back({names[i],size});used=add(used,size);
  }
- struct statvfs v{};bool volume=path_.empty()&&!fstatvfs(current.n,&v);uint64_t total=0,used=0,free=0;
  if(volume){total=uint64_t(v.f_blocks)*v.f_frsize;free=uint64_t(v.f_bavail)*v.f_frsize;used=total-uint64_t(v.f_bfree)*v.f_frsize;}
+ else{
+  // Give the visible page priority, then count other folders with the SAME
+  // measurement budget. Report an incomplete total if the scan is bounded.
+  for(size_t i=0;i<names.size();i++){
+   if(i>=first&&i<last)continue;
+   if(!budget.remaining||std::chrono::steady_clock::now()>=budget.deadline){budget.partial=true;break;}
+   used=add(used,measure(i));
+  }
+  total=used;
+ }
  std::string label=path_.empty()?root_:path_.back();return render(label,items,page_,pages,partial||budget.partial,volume,total,used,free,error);
 }
 }
