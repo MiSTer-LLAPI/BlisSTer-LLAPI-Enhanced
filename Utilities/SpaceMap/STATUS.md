@@ -97,3 +97,4 @@
   Evidence: artifacts-0.4/identity-regression-1b2eb81.txt. New Main remains
   on Linux-01; previous published binary and timing-qualified RBF unchanged.
   No physical integration claim; FPGA-01 remains reserved for diagnosis.
+- 2026-12-30: identity-corrected Main candidate transferred from Linux-01 to a separate fresh Mac checkout and verified byte-for-byte by SHA256. Published separately in artifacts-0.4 with source pin and compatibility recorded in BUILD.md; original Main/RBF preserved. FPGA-01 remains diagnostic-only (21:43 UTC); no physical tests attempted. No merge or release.
