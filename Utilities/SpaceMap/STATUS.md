@@ -10,3 +10,11 @@
 - ARM EABI5 scanner and adapter objects compiled on Linux-01.
 - Full Quartus and patched Main build in progress on Linux-01. No hardware
   qualification or change to installed MiSTer Main yet.
+- 0.3 seed 1 FPGA build and timing gate passed: setup +0.448 ns, hold +0.075 ns,
+  recovery +3.674 ns, removal +0.263 ns, min pulse +1.122 ns. RBF SHA-256
+  2bd1cf4a731da71fc32888103411077f763ab82d899ced197aa6503eceaf1b61.
+- Full patched Main cross-build blocked by upstream input_event.time compatibility
+  with the Linux-01 toolchain; no patched Main installed.
+- 0.2 seed 2 ran on FPGA-01 via stock Main, FPGA manager operating, actual video
+  screenshot captured at 320x240. Startup screen confirmed; report navigation
+  not yet physically qualified. Memory Lab core was switched with user approval.
