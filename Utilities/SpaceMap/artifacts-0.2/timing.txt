@@ -1,0 +1,8 @@
+Quartus Lite 20.1.1 / Linux-01 / Seed 2 / 2026-12-30
+Setup worst slack 0.309 ns; 0 failing rows
+Hold 0.078 ns; 0 failing rows
+Recovery 3.437 ns; 0 failing rows
+Removal 0.374 ns; 0 failing rows
+Minimum pulse width 1.122 ns; 0 failing rows
+PASS timing gate. Seed 1 rejected: HDMI setup -0.033 ns.
+Physical verification pending. No stable distribution.
