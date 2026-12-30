@@ -8,5 +8,8 @@ printf 'sample' > "$t/root/A00/Nested/Deeper/file"
 ln -s "$t/outside" "$t/root/Escape"
 ${CXX:-c++} -std=c++14 -Wall -Wextra -Werror host/spacemap_session.cpp tests/live_session_test.cpp -o "$t/session_test"
 "$t/session_test" "$t/root"
+mkdir "$t/recovery"
+${CXX:-c++} -std=c++14 -Wall -Wextra -Werror -Ihost host/spacemap_session.cpp tests/root_recovery_test.cpp -o "$t/root_recovery_test"
+"$t/root_recovery_test" "$t/recovery"
 iverilog -g2012 -s live_nav_tb -o "$t/nav.vvp" rtl/live_nav.sv tests/live_nav_tb.sv
 vvp "$t/nav.vvp"

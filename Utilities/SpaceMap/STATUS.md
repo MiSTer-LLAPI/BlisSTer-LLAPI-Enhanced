@@ -39,3 +39,11 @@
   PASS nested navigation, pagination, symlink exclusion and checksum; exit 0.
   Core MENU and FPGA manager operating before/after; fixture cleaned up.
   Full Main + RBF 0.3 integration still pending explicit authorization.
+- Root recovery correction: clear cached selection, path and page on root access
+  failure. Baseline reproduced stale folder opening after root rename/restore
+  (exit 3); corrected source passed on Linux-01 with ASan/UBSan and on macOS
+  (exit 0). Regression included in tests/run-live.sh. Existing host and HDL
+  suites rerun on Mac. ARM GCC 10.2.1 corrected full Main build passed on
+  Linux-01, SHA256 0f29f76f69e4ede5e036b18bfa4ec303013054c08c08de81c56304615777ef1f.
+  Original 0.3 artifact remains the earlier build. Corrected Main not installed
+  or physically executed; FPGA bitstream unchanged. No NAS or FPGA changes.

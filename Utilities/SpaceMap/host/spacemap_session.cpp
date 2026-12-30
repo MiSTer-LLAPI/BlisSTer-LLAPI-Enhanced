@@ -76,8 +76,8 @@ std::vector<uint8_t> Session::request(uint8_t cmd){
  if(cmd==0x80){path_.clear();page_=0;}else if(cmd==0x81){if(!path_.empty())path_.pop_back();page_=0;}else if(cmd==0x83){++page_;}else if(cmd==0x84){if(page_)--page_;}
  else if(cmd>=0x90&&cmd<=0x95){size_t i=cmd-0x90;if(i<visible_.size()){path_.push_back(visible_[i]);page_=0;}}
  Fd root(open(root_.c_str(),flags));struct stat rst{};
- if(root.n<0||fstat(root.n,&rst))return render("ROOT UNAVAILABLE",{},0,1,true,false,0,0,0,"ROOT UNAVAILABLE");
- Fd current(openat(root.n,".",flags));if(current.n<0)return render("ROOT UNAVAILABLE",{},0,1,true,false,0,0,0,"ROOT UNAVAILABLE");
+ if(root.n<0||fstat(root.n,&rst)){visible_.clear();path_.clear();page_=0;return render("ROOT UNAVAILABLE",{},0,1,true,false,0,0,0,"ROOT UNAVAILABLE");}
+ Fd current(openat(root.n,".",flags));if(current.n<0){visible_.clear();path_.clear();page_=0;return render("ROOT UNAVAILABLE",{},0,1,true,false,0,0,0,"ROOT UNAVAILABLE");}
  std::string error;size_t depth=0;
  for(auto& n:path_){Fd next(openat(current.n,n.c_str(),flags));struct stat st{};if(next.n<0||fstat(next.n,&st)||st.st_dev!=rst.st_dev){error="FOLDER DISAPPEARED / BACK";break;}current.reset(next.n);next.n=-1;++depth;}
  if(depth!=path_.size()){path_.resize(depth);page_=0;}
