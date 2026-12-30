@@ -18,3 +18,9 @@
 - 0.2 seed 2 ran on FPGA-01 via stock Main, FPGA manager operating, actual video
   screenshot captured at 320x240. Startup screen confirmed; report navigation
   not yet physically qualified. Memory Lab core was switched with user approval.
+- Stock MiSTer BusyBox awk lacked atan2; portable angular approximation fixed
+  the scanner, tested on FPGA-01. Real SD report generated successfully:
+  7 scopes x 3 views, 20167 bytes, SHA-256
+  c1d24fad8afd2e1ec4ca2146bd81ef40d7e4d12b3acea406500087c47c4aae7b.
+  Report remains on user's device (private directory metadata not published).
+  Opening report via OSD and physical navigation still need confirmation.
