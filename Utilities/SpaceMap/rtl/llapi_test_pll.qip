@@ -1,0 +1,5 @@
+# Cyclone V direct 50 MHz PLL, following the official Template PLL settings.
+set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) "llapi_test_pll.sv"]
+set_instance_assignment -name PLL_COMPENSATION_MODE DIRECT -to "*pll|pll_inst|altera_pll_i*|*"
+set_instance_assignment -name PLL_AUTO_RESET ON -to "*pll|pll_inst|altera_pll_i*|*"
+set_instance_assignment -name PLL_BANDWIDTH_PRESET AUTO -to "*pll|pll_inst|altera_pll_i*|*"
