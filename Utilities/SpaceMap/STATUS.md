@@ -81,3 +81,12 @@
 - FPGA-01 diagnostic-only, not schedulable. No physical 0.4 test yet.
 
 - 0.4 seed1 RBF qualified on Linux-01 (2026-12-30 19:09 WET): 0 errors, 65 warnings; all five timing categories passed. RBF SHA256 3b3b91c7e9cbc852605fb5b9e71dcda10872a76ffe906e5a3f1e993b26a70864, verified again on Mac. ARM scanner standalone fixture passed physically at 19:06 without changing MEMLXD2. WINDOWS-01 independently verified the published 0.4 Main hash and three 320x240 PNG dimensions. Artifacts and evidence preserved in artifacts-0.4. FPGA-01 remained diagnostic-only at 19:42. No claim of physical 0.4 RBF or paired Main validation.
+- 0.4 host navigation identity regression (2026-12-30): a directory replaced
+  at the same name could previously be opened from a stale selection. Root
+  and directory identities now include device and inode; changed roots reset
+  navigation, replaced selected/active ancestors fall back to their valid
+  parent, and measurement checks the listed identity. Existing and new
+  regression suites passed on macOS, including all three RTL visual frames.
+  Baseline fails the stale selection assertion. No RBF changes; existing
+  artifact hashes still refer to the earlier source; rebuilt ARM Main and
+  physical integrated testing are separate validation gates.

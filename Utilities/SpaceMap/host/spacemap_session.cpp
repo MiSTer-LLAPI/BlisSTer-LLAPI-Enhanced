@@ -118,32 +118,35 @@ std::vector<uint8_t> render(const std::string& label,const std::vector<Item>& it
 }
 Session::Session(std::string root):root_(std::move(root)){}
 std::vector<uint8_t> Session::request(uint8_t cmd){
+ Fd root(open(root_.c_str(),flags));struct stat rst{};
+ if(root.n<0||fstat(root.n,&rst)){visible_.clear();path_.clear();page_=0;root_seen_=false;return render("ROOT UNAVAILABLE",{},0,1,true,false,0,0,0,"ROOT UNAVAILABLE");}
+ bool changed=root_seen_&&(root_dev_!=uint64_t(rst.st_dev)||root_ino_!=uint64_t(rst.st_ino));
+ root_dev_=uint64_t(rst.st_dev);root_ino_=uint64_t(rst.st_ino);root_seen_=true;
+ if(changed){path_.clear();visible_.clear();page_=0;cmd=0x80;}
  if(cmd==0x80){path_.clear();page_=0;}else if(cmd==0x81){if(!path_.empty())path_.pop_back();page_=0;}else if(cmd==0x83){++page_;}else if(cmd==0x84){if(page_)--page_;}
  else if(cmd>=0x90&&cmd<=0x95){size_t i=cmd-0x90;if(i<visible_.size()){path_.push_back(visible_[i]);page_=0;}}
- Fd root(open(root_.c_str(),flags));struct stat rst{};
- if(root.n<0||fstat(root.n,&rst)){visible_.clear();path_.clear();page_=0;return render("ROOT UNAVAILABLE",{},0,1,true,false,0,0,0,"ROOT UNAVAILABLE");}
  Fd current(openat(root.n,".",flags));if(current.n<0){visible_.clear();path_.clear();page_=0;return render("ROOT UNAVAILABLE",{},0,1,true,false,0,0,0,"ROOT UNAVAILABLE");}
- std::string error;size_t depth=0;
- for(auto& n:path_){Fd next(openat(current.n,n.c_str(),flags));struct stat st{};if(next.n<0||fstat(next.n,&st)||st.st_dev!=rst.st_dev){error="FOLDER DISAPPEARED / BACK";break;}current.reset(next.n);next.n=-1;++depth;}
+ std::string error=changed?"ROOT CHANGED / RESET":"";size_t depth=0;
+ for(auto& n:path_){Fd next(openat(current.n,n.name.c_str(),flags));struct stat st{};if(next.n<0||fstat(next.n,&st)||st.st_dev!=rst.st_dev||uint64_t(st.st_dev)!=n.dev||uint64_t(st.st_ino)!=n.ino){error="FOLDER DISAPPEARED / BACK";break;}current.reset(next.n);next.n=-1;++depth;}
  if(depth!=path_.size()){path_.resize(depth);page_=0;}
- Fd scan(openat(current.n,".",flags));DIR* d=scan.n>=0?fdopendir(scan.n):nullptr;std::vector<std::string> names;bool partial=false;
+ Fd scan(openat(current.n,".",flags));DIR* d=scan.n>=0?fdopendir(scan.n):nullptr;std::vector<Folder> names;bool partial=false;
  struct stat here{};uint64_t direct=0;
  if(fstat(current.n,&here)==0)direct=blocks(here);else partial=true;
- if(d){scan.n=-1;Budget listing;while(listing.next()){errno=0;auto* e=readdir(d);if(!e){if(errno)partial=true;break;}std::string n=e->d_name;if(n=="."||n=="..")continue;struct stat st{};if(fstatat(current.n,n.c_str(),&st,AT_SYMLINK_NOFOLLOW)){partial=true;continue;}if(st.st_dev!=rst.st_dev||S_ISLNK(st.st_mode))continue;if(S_ISDIR(st.st_mode))names.push_back(n);else if(S_ISREG(st.st_mode))direct=add(direct,blocks(st));}partial|=listing.partial;closedir(d);}else partial=true;
- std::sort(names.begin(),names.end());size_t pages=std::max<size_t>(1,(names.size()+5)/6);if(page_>=pages)page_=pages-1;
+ if(d){scan.n=-1;Budget listing;while(listing.next()){errno=0;auto* e=readdir(d);if(!e){if(errno)partial=true;break;}std::string n=e->d_name;if(n=="."||n=="..")continue;struct stat st{};if(fstatat(current.n,n.c_str(),&st,AT_SYMLINK_NOFOLLOW)){partial=true;continue;}if(st.st_dev!=rst.st_dev||S_ISLNK(st.st_mode))continue;if(S_ISDIR(st.st_mode))names.push_back({n,uint64_t(st.st_dev),uint64_t(st.st_ino)});else if(S_ISREG(st.st_mode))direct=add(direct,blocks(st));}partial|=listing.partial;closedir(d);}else partial=true;
+ std::sort(names.begin(),names.end(),[](const Folder& a,const Folder& b){return a.name<b.name;});size_t pages=std::max<size_t>(1,(names.size()+5)/6);if(page_>=pages)page_=pages-1;
  visible_.clear();std::vector<Item> items;Budget budget;
  struct statvfs v{};bool volume=path_.empty()&&!fstatvfs(current.n,&v);uint64_t total=0,used=direct,free=0;
  if(path_.empty()&&!volume)partial=true;
  auto measure=[&](size_t i){
   if(!budget.next())return uint64_t(0);
-  Fd child(openat(current.n,names[i].c_str(),flags));
-  if(child.n<0){budget.partial=true;return uint64_t(0);}
+  Fd child(openat(current.n,names[i].name.c_str(),flags));struct stat st{};
+  if(child.n<0||fstat(child.n,&st)||uint64_t(st.st_dev)!=names[i].dev||uint64_t(st.st_ino)!=names[i].ino){budget.partial=true;return uint64_t(0);}
   return walk(child.n,rst.st_dev,budget,0);
  };
  const size_t first=page_*6,last=std::min(first+6,names.size());
  for(size_t i=first;i<last;i++){
   visible_.push_back(names[i]);uint64_t size=measure(i);
-  items.push_back({names[i],size});used=add(used,size);
+  items.push_back({names[i].name,size});used=add(used,size);
  }
  if(volume){total=uint64_t(v.f_blocks)*v.f_frsize;free=uint64_t(v.f_bavail)*v.f_frsize;used=total-uint64_t(v.f_bfree)*v.f_frsize;}
  else{
@@ -156,6 +159,6 @@ std::vector<uint8_t> Session::request(uint8_t cmd){
   }
   total=used;
  }
- std::string label=path_.empty()?root_:path_.back();return render(label,items,page_,pages,partial||budget.partial,volume,total,used,free,error);
+ std::string label=path_.empty()?root_:path_.back().name;return render(label,items,page_,pages,partial||budget.partial,volume,total,used,free,error);
 }
 }

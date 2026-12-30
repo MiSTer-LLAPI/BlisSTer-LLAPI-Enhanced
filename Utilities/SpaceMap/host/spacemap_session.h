@@ -10,7 +10,10 @@ public:
  std::vector<uint8_t> request(uint8_t command);
 private:
  std::string root_;
- std::vector<std::string> path_, visible_;
+ struct Folder { std::string name; uint64_t dev, ino; };
+ std::vector<Folder> path_, visible_;
+ uint64_t root_dev_=0, root_ino_=0;
+ bool root_seen_=false;
  size_t page_=0;
 };
 }
