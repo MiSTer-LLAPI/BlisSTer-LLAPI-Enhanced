@@ -71,3 +71,11 @@
   viewable with their original data on the new RBF.
 - Mac host, HDL loader, live navigation and visual suites passed. Full Quartus
   and GCC ARM build pending; no claim of physical 0.4 validation yet.
+- Linux-01 simulation.exit=0; report, live and all three rendered views passed.
+- Mac native raster test verified 240p (76800 active pixels/frame), 288p
+  (92160), 480p (307200) and safe frame-boundary mode switching.
+- Full ARM Main built successfully with GCC 10.2.1; SHA256
+  8f61efc08974af237c4cd785d7b38ab1994b2e8416bcd8e67d61de3f4de6ffbd.
+  Candidate preserved under artifacts-0.4. Quartus build in progress on
+  Linux-01 under the shared GRID hardware compilation lock.
+- FPGA-01 diagnostic-only, not schedulable. No physical 0.4 test yet.
