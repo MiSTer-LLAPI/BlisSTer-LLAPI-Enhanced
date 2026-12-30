@@ -14,3 +14,8 @@
 - Separate file `MiSTer-SpaceMap-Live-0.4-identity-1b2eb81`, 1646056 bytes, SHA256 9a3e2269216b4f410163f5373f507c4525d7e49040c8f85c96a03a468db47c2a. Reconstructed on Mac from the verified original candidate and Linux-01 zstd patch; final SHA256 and ELF architecture verified independently. Original Main and RBF remain unchanged.
 - Pair with the existing timing-qualified `SpaceMap_Live_0.4_seed1.rbf` (SHA256 above); new charts require 0.4 RBF. No HDL changes in host identity fix. Previous reports remain supported by RBF 0.4.
 - Identity, root recovery and allocated totals regression evidence in identity-regression-1b2eb81.txt. This new Main has not been run on physical hardware. FPGA-01 status observed 21:43 UTC: diagnostic, schedulable=false, external SDRAM revalidation_required. No hardware takeover, no stable Main or NAS change. Physical tests require free node and explicit authorization.
+
+## Host parent-page candidate — 2026-12-30
+- Source pin: b7a53892b6cf86f77f63a413270e3a13a353ef2e. Same upstream Main and GCC ARM 10.2.1 as identity candidate.
+- Separate file `MiSTer-SpaceMap-Live-0.4-parentpage-b7a5389`, SHA256 dc40c93175dc02947666849258df5aba367458ca15b3e0e3ac1b26ffe6b68e01. Reconstructed on Mac from the verified identity candidate via zstd delta; exact SHA256 verified.
+- Pair with existing timing-qualified SpaceMap_Live_0.4_seed1.rbf. No HDL changes. Linux-01 live suite and ASan/UBSan, Mac native regression passed. Physical Main/RBF test pending free node and specific authorization. Previous binaries preserved.
