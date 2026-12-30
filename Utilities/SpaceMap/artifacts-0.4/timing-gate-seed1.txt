@@ -1,0 +1,6 @@
+Setup: worst slack 0.492 ns; 0 failing rows / 28
+Hold: worst slack 0.090 ns; 0 failing rows / 28
+Recovery: worst slack 2.286 ns; 0 failing rows / 16
+Removal: worst slack 0.462 ns; 0 failing rows / 16
+Minimum Pulse Width: worst slack 1.122 ns; 0 failing rows / 44
+PASS timing gate

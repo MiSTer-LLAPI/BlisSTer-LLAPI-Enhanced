@@ -1,0 +1,18 @@
+PASS blocks.spm
+PASS radial.spm
+PASS list.spm
+PASS: valid, 960 cells, frame commit, checksum, truncated, address, magic, recovery, reset
+tests/report_tb.sv:36: $finish called at 77476000 (1ps)
+Space Map bundle: /tmp/tmp.W6GuDeuTk8/SpaceMap.spm (4 locations, 3 views each)
+PASS bundle format / root plus three folders
+PASS SPM2 7 scopes, 21 pages, navigation, wrap, held key, OSD suppression, checksum, replacement
+tests/bundle_tb.sv:47: $finish called at 433506000 (1ps)
+PASS SPM2 live nested navigation, pagination, symlink exclusion and checksum
+PASS renamed directory recovery and checksum
+PASS no stale selection after root recovery
+PASS allocated folder totals, loose files, hidden pages, leaf folder and checksum
+PASS live request lifecycle, selection wrap, OSD, timeout and retry
+tests/live_nav_tb.sv:21: $finish called at 6446000 (1ps)
+PASS native 320x240 render: three views, defined pixels, selection, treemap edge, donut hole
+tests/visual_tb.sv:37: $finish called at 230400 (1s)
+Simulated renderer frames: <build-directory>/visual-preview

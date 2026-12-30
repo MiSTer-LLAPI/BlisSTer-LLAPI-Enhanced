@@ -79,3 +79,5 @@
   Candidate preserved under artifacts-0.4. Quartus build in progress on
   Linux-01 under the shared GRID hardware compilation lock.
 - FPGA-01 diagnostic-only, not schedulable. No physical 0.4 test yet.
+
+- 0.4 seed1 RBF qualified on Linux-01 (2026-12-30 19:09 WET): 0 errors, 65 warnings; all five timing categories passed. RBF SHA256 3b3b91c7e9cbc852605fb5b9e71dcda10872a76ffe906e5a3f1e993b26a70864, verified again on Mac. ARM scanner standalone fixture passed physically at 19:06 without changing MEMLXD2. WINDOWS-01 independently verified the published 0.4 Main hash and three 320x240 PNG dimensions. Artifacts and evidence preserved in artifacts-0.4. FPGA-01 remained diagnostic-only at 19:42. No claim of physical 0.4 RBF or paired Main validation.

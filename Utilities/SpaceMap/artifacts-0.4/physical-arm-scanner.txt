@@ -1,0 +1,9 @@
+BEFORE
+MEMLXD2
+/tmp/spm04-fixture.qX9K8F/probe: OK
+PASS allocated folder totals, loose files, hidden pages, leaf folder and checksum
+AFTER
+MEMLXD2
+operating
+
+EXIT 0
