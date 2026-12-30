@@ -1,0 +1,15 @@
+Space Map 0.4 parent-page regression; 2026-12-30 UTC
+Baseline b4397d833d233dfd75cc9575d5b31374533bb79e: new regression failed (exit 134), expected.
+Linux-01 live suite:
+PASS SPM2 live nested navigation, pagination, symlink exclusion and checksum
+PASS renamed directory recovery and checksum
+PASS no stale selection after root recovery
+PASS allocated folder totals, loose files, hidden pages, leaf folder and checksum
+PASS replaced folder selection, active ancestor and root identity; checksums
+PASS parent pagination, nested back, recovery, page clamp and checksums
+PASS live request lifecycle, selection wrap, OSD, timeout and retry
+ASan/UBSan parent-page regression: PASS
+Mac native independent parent-page regression: PASS
+GCC ARM 10.2.1 complete Main incremental rebuild: exit 0; ELF32 ARM EABI5; max GLIBC_2.29
+Main SHA256 dc40c93175dc02947666849258df5aba367458ca15b3e0e3ac1b26ffe6b68e01
+FPGA-01 diagnostic-only at 22:41 UTC; no physical validation of this candidate.

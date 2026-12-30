@@ -123,12 +123,12 @@ std::vector<uint8_t> Session::request(uint8_t cmd){
  bool changed=root_seen_&&(root_dev_!=uint64_t(rst.st_dev)||root_ino_!=uint64_t(rst.st_ino));
  root_dev_=uint64_t(rst.st_dev);root_ino_=uint64_t(rst.st_ino);root_seen_=true;
  if(changed){path_.clear();visible_.clear();page_=0;cmd=0x80;}
- if(cmd==0x80){path_.clear();page_=0;}else if(cmd==0x81){if(!path_.empty())path_.pop_back();page_=0;}else if(cmd==0x83){++page_;}else if(cmd==0x84){if(page_)--page_;}
- else if(cmd>=0x90&&cmd<=0x95){size_t i=cmd-0x90;if(i<visible_.size()){path_.push_back(visible_[i]);page_=0;}}
+ if(cmd==0x80){path_.clear();page_=0;}else if(cmd==0x81){if(!path_.empty()){page_=path_.back().parent_page;path_.pop_back();}else page_=0;}else if(cmd==0x83){++page_;}else if(cmd==0x84){if(page_)--page_;}
+ else if(cmd>=0x90&&cmd<=0x95){size_t i=cmd-0x90;if(i<visible_.size()){auto folder=visible_[i];folder.parent_page=page_;path_.push_back(folder);page_=0;}}
  Fd current(openat(root.n,".",flags));if(current.n<0){visible_.clear();path_.clear();page_=0;return render("ROOT UNAVAILABLE",{},0,1,true,false,0,0,0,"ROOT UNAVAILABLE");}
  std::string error=changed?"ROOT CHANGED / RESET":"";size_t depth=0;
  for(auto& n:path_){Fd next(openat(current.n,n.name.c_str(),flags));struct stat st{};if(next.n<0||fstat(next.n,&st)||st.st_dev!=rst.st_dev||uint64_t(st.st_dev)!=n.dev||uint64_t(st.st_ino)!=n.ino){error="FOLDER DISAPPEARED / BACK";break;}current.reset(next.n);next.n=-1;++depth;}
- if(depth!=path_.size()){path_.resize(depth);page_=0;}
+ if(depth!=path_.size()){page_=path_[depth].parent_page;path_.resize(depth);}
  Fd scan(openat(current.n,".",flags));DIR* d=scan.n>=0?fdopendir(scan.n):nullptr;std::vector<Folder> names;bool partial=false;
  struct stat here{};uint64_t direct=0;
  if(fstat(current.n,&here)==0)direct=blocks(here);else partial=true;

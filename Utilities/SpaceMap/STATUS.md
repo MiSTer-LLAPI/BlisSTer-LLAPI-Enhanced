@@ -98,3 +98,10 @@
   on Linux-01; previous published binary and timing-qualified RBF unchanged.
   No physical integration claim; FPGA-01 remains reserved for diagnosis.
 - 2026-12-30: identity-corrected Main candidate transferred from Linux-01 to a separate fresh Mac checkout and verified byte-for-byte by SHA256. Published separately in artifacts-0.4 with source pin and compatibility recorded in BUILD.md; original Main/RBF preserved. FPGA-01 remains diagnostic-only (21:43 UTC); no physical tests attempted. No merge or release.
+- 2026-12-30 22:45 UTC: navigation now remembers the originating page at
+  each level, including recovery from a vanished/replaced active folder.
+  Restored pages clamp to the last available page. Baseline b4397d8 failed
+  the new regression; Linux-01 live suite and ASan/UBSan regression passed,
+  and Mac native independently passed the parent-page regression. No HDL
+  changes. FPGA-01 status 22:41 UTC diagnostic, schedulable=false, external
+  SDRAM revalidation_required. No physical load attempted, no NAS change.
