@@ -28,3 +28,8 @@
   checked; both retained in artifacts-0.3. Upstream GCC 10.2.1 toolchain
   resolved input_event time64 incompatibility without an upstream code change.
   Main is not installed; physical validation and runtime compatibility pending.
+- FPGA-01 stock runtime is glibc 2.31. The experimental Main was staged in
+  /tmp, verified by SHA256, and checked with the stock dynamic loader --list.
+  All required libraries resolved, exit 0. Temporary file removed. The stable
+  Main remained untouched and Space Map Enhanced 0.2 remained operational.
+  This is a dependency check, not execution of Main or proof of live navigation.
