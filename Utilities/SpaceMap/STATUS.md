@@ -55,3 +55,8 @@
   both pages, standalone files, a leaf, symlink exclusion and checksums.
   All local Mac host and HDL suites passed. FPGA-01 remains reserved for
   Memory Lab diagnosis; no production Main/core or NAS changes.
+- Linux-01 ASan/UBSan allocated totals and root recovery tests passed; full
+  GCC 10.2.1 Main build for source 7b36b6e passed, new Main SHA256
+  5107639adb9a54b89a957c33b1c595dfd0a86a88b2f4376dfe6e3707dd81b93c.
+  New candidate retained separately in artifacts-0.3, same timing-qualified
+  RBF; no physical integration test while FPGA-01 is diagnostic-only.

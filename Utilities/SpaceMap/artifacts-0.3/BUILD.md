@@ -7,3 +7,13 @@
 - Main ELF32 ARM EABI5, dynamic linker /lib/ld-linux-armhf.so.3; requires GLIBC through 2.29 and GLIBCXX through 3.4.22.
 - Do NOT overwrite stock Main. No runtime qualification, no stable release, no Update All integration.
 - Source under GPL-3.0-or-later for new host components; upstream licensing retained. Upstream source can be retrieved at the pinned commit.
+
+## Candidate 7b36b6e — folder totals
+- Latest host candidate source commit 7b36b6eaebd4d406025e428edf2b985b606cca64.
+- Binary: MiSTer-SpaceMap-Live-0.3-total-7b36b6e, SHA256
+  5107639adb9a54b89a957c33b1c595dfd0a86a88b2f4376dfe6e3707dd81b93c.
+- Same GCC 10.2.1 / upstream Main pin. Same 0.3 seed1 RBF and protocol.
+- Linux-01 native ASan/UBSan tests passed for allocated totals and root
+  recovery. Mac host and HDL suites passed. Full ARM Main build passed.
+- Original Main candidate retained for comparison. New Main NOT installed or
+  physically exercised; FPGA-01 reserved for Memory Lab diagnosis.
