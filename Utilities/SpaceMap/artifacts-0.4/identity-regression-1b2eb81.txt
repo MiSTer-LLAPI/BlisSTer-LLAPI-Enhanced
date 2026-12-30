@@ -1,0 +1,14 @@
+Source: 1b2eb81959aedab52dcde34d4888bac780152acb
+2026-12-30
+Baseline: e80470e fails !label(f,"ALPHA") when Alpha is replaced.
+macOS: full live, bundle, report, and three-view visual suites PASS.
+Linux-01: ASan/UBSan tests PASS for folder identity, root recovery and allocated totals.
+ARM GCC 10.2.1: standalone identity probe compiled, not physically run.
+Probe SHA256 bf9ee1e2e175bd92e68968f85d472dbca58bcb51d761f107a85f3555b07e0211
+Full Main ARM: incremental rebuild of spacemap_main.cpp and spacemap_session.cpp PASS.
+Main size 1646056 bytes; maximum referenced GLIBC version 2.29.
+Main SHA256 9a3e2269216b4f410163f5373f507c4525d7e49040c8f85c96a03a468db47c2a
+RBF unchanged: 3b3b91c7e9cbc852605fb5b9e71dcda10872a76ffe906e5a3f1e993b26a70864
+Existing published Main remains the previous candidate; rebuilt binary retained on Linux-01.
+No physical execution of this revision. FPGA-01 status diagnostic and schedulable=false
+at 20:42:23 UTC. No core, stable Main or NAS changes.

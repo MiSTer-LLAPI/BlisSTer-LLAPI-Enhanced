@@ -90,3 +90,10 @@
   Baseline fails the stale selection assertion. No RBF changes; existing
   artifact hashes still refer to the earlier source; rebuilt ARM Main and
   physical integrated testing are separate validation gates.
+- Independent Linux-01 ASan/UBSan identity, root recovery and allocated totals
+  regression tests passed. GCC 10.2.1 compiled the ARM identity probe and
+  rebuilt the complete Main (adapter and session recompiled); maximum referenced
+  GLIBC 2.29, SHA256 9a3e2269216b4f410163f5373f507c4525d7e49040c8f85c96a03a468db47c2a.
+  Evidence: artifacts-0.4/identity-regression-1b2eb81.txt. New Main remains
+  on Linux-01; previous published binary and timing-qualified RBF unchanged.
+  No physical integration claim; FPGA-01 remains reserved for diagnosis.
