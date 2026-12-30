@@ -33,3 +33,9 @@
   All required libraries resolved, exit 0. Temporary file removed. The stable
   Main remained untouched and Space Map Enhanced 0.2 remained operational.
   This is a dependency check, not execution of Main or proof of live navigation.
+- Standalone ARM scanner test compiled by GCC 10.2.1 (SHA256
+  1d2189a6868fa7dd15d51fae801e6c3d32d1ef1e957aeb338d4554d6b5a763d9)
+  ran successfully on physical FPGA-01 using an isolated /tmp synthetic tree.
+  PASS nested navigation, pagination, symlink exclusion and checksum; exit 0.
+  Core MENU and FPGA manager operating before/after; fixture cleaned up.
+  Full Main + RBF 0.3 integration still pending explicit authorization.
