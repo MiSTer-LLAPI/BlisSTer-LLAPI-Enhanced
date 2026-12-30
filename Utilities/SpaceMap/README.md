@@ -1,7 +1,15 @@
-# Space Map Enhanced 0.3 — live navigation experiment
+# Space Map Enhanced 0.4 — visual storage explorer
 
 An original MiSTer storage visualizer inspired by our Clean Up Studio Spaces.
-0.1 and 0.2 artifacts remain available. 0.3 is experimental, not in Update All.
+0.1–0.3 artifacts remain available. 0.4 is experimental, not in Update All.
+
+## Visual update
+- Dark, high-contrast 320x240 interface with persistent Blocks/Radial/List tabs, status bar, selected folder highlight, and chart legend. The existing raster supports 240p, 288p and pixel-doubled 480p.
+- Weighted rectangular treemap, pixel-clipped circular ring, and proportional list bars. A colour strip presents the allocation/share across the current scope.
+- New host and RBF retain SPM2 wire format and 960 cells per page. The printable marker (!) at cell 0 identifies new pages; Blocks encodes nine colours with two edge bits in A–Z/0–9 tiles. The 0.4 RBF supports older pages without the marker. Pair the new host with the 0.4 RBF; do not send encoded 0.4 pages to 0.3.
+- See [simulated blocks](visual-preview/view-0.png), [radial](visual-preview/view-1.png), and [list](visual-preview/view-2.png). These are actual pixel-compositor simulations at native resolution with a synthetic fixture, not physical screenshots.
+- Controls: D-pad left/right changes view; up/down chooses a folder. A opens, B backs out, Select/Start move between folder pages. F12 opens the stock MiSTer report loader.
+- Visual tests: `sh tests/run-visual.sh /path/to/preview-directory` exercises real report data and RTL compositor, including the ring hole, treemap dividers, selection and defined pixels. Physical HDMI/CRT output is pending hardware test.
 
 ## What changed
 - The FPGA can request the root, open visible child folders, go back and change

@@ -34,7 +34,7 @@ module emu(
  localparam CONF_STR={"Space Map Live;;",
  "F1,SPM,Load storage report;",
  "O[2:1],Video,240p,288p,480p;",
- "R[0],Reset report;V,Space Map 0.3 ",`BUILD_DATE};
+ "R[0],Reset report;V,Space Map 0.4 ",`BUILD_DATE};
  wire [127:0] status;
  wire [1:0] hps_buttons;
  wire download,wr;
@@ -92,7 +92,7 @@ module emu(
  reg [319:0] fallback;
  always @* begin
    case(rowq)
-    1:fallback="      SPACE MAP LIVE / 0.3          ";
+    1:fallback="      SPACE MAP LIVE / 0.4          ";
     8:fallback="       LIVE MAIN REQUIRED OR LOAD SPM            ";
     10:fallback="     SCAN REQUEST SENT TO ARM         ";
     12:fallback="     F12 - LOAD STORAGE REPORT          ";
@@ -104,35 +104,26 @@ module emu(
  end
  reg [319:0] footer;
  always @* begin
-   footer="  A OPEN B BACK SELECT/NEXT START/PREV";
+   footer="  A OPEN  B BACK  SEL/NEXT START/PREV   ";
    if(live_wait)footer="  SCANNING... PREVIOUS MAP RETAINED     ";
    if(live_timeout)footer="  ARM NOT RESPONDING - B TO RETRY       ";
    if(failed)footer="  INVALID REPORT - PREVIOUS KEPT        ";
  end
- wire [7:0] character=valid?((!legacy && rowq==22 && colq<40)?footer[319-colq*8 -: 8]:(rowq==15+selected && colq==0 && !legacy)?8'h3e:ch):(colq<40?fallback[319-colq*8 -: 8]:8'h20);
+ // Marker is read at the start of each report page, never interpreted as text.
+ reg modern=0;
+ always @(posedge clk)begin
+  if(reset||!valid)modern<=0;
+  else if(inq&&rowq==0&&colq==0)modern<=ch=="!";
+ end
+ wire [7:0] character;
+ spacemap_chrome_text chrome(.col(colq),.row(rowq),.valid(valid),.legacy(legacy),.selected(selected),
+  .raw(ch),.footer(footer),.fallback(fallback),.character(character));
  wire [7:0] glyph;
  llapi_test_font font(.character(character),.row(fy),.pixels(glyph));
- reg [23:0] rgb;
- always @* begin
-   rgb=24'h0b1325;
-   if(inq) begin
-     if(rowq==1) rgb=24'h19334a;
-     if(valid&&!legacy&&rowq==15+selected)rgb=24'h223753;
-     if(character>="a" && character<="f") begin
-       if((rowq>=6 && rowq<=13) || (fx!=0 && fy!=0)) begin
-         case(character)
-          "a":rgb=24'h597df5; "b":rgb=24'h27c8cf; "c":rgb=24'had78ec;
-          "d":rgb=24'hf0a54b; "e":rgb=24'hdf6498; "f":rgb=24'h6ebf80;
-          default:rgb=24'h344763;
-         endcase
-       end
-     end
-     else if(character=="@") rgb=(fx!=0 && fy!=0)?24'h69788b:24'h0b1325;
-     else if(character=="~") rgb=(fx!=0 && fy!=0)?24'h344763:24'h0b1325;
-     else if(character=="^") rgb=(fx!=0 && fy!=0)?24'hf0ad57:24'h0b1325;
-     else if(glyph[7-fx]) rgb=rowq==1?24'h7df4e7:rowq==17&&!valid&&failed?24'hff7a66:24'he7edf5;
-   end
- end
+ wire [23:0] rgb;
+ spacemap_visual visual(.col(colq),.row(rowq),.fx(fx),.fy(fy),.in_panel(inq),
+  .valid(valid),.modern(modern),.legacy(legacy),.view(view),.selected(selected),
+  .failed(failed),.waiting(live_wait),.character(character),.glyph(glyph),.rgb(rgb));
  reg [23:0] pixel=0;
  reg de_q=0,hs_q=1,vs_q=1;
  always @(posedge clk) if(CE_PIXEL) begin

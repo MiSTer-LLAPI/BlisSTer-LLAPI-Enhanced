@@ -44,30 +44,74 @@ std::string safe(std::string x){for(char& c:x){unsigned char u=c;if(u>='a'&&u<='
 std::string fmt(uint64_t n){char buf[32];if(n>=uint64_t(1)<<30)snprintf(buf,sizeof(buf),"%.1f GIB",double(n)/(1ull<<30));else if(n>=uint64_t(1)<<20)snprintf(buf,sizeof(buf),"%.1f MIB",double(n)/(1ull<<20));else snprintf(buf,sizeof(buf),"%.0f KIB",double(n)/1024);return buf;}
 void row(std::vector<uint8_t>& out,std::string s){s.resize(40,' ');out.insert(out.end(),s.begin(),s.end());}
 struct Item{std::string name;uint64_t size=0;};
+using Weight=std::pair<char,uint64_t>;
+using Map=std::array<std::array<char,36>,8>;
+// Split a rectangle by weight, preserving contiguous regions and the list palette.
+void partition(Map& map,const std::vector<Weight>& w,size_t lo,size_t hi,int x,int y,int width,int height){
+ if(lo>=hi||width<1||height<1)return;
+ if(hi-lo==1||width*height==1){for(int j=y;j<y+height;j++)for(int i=x;i<x+width;i++)map[j][i]=w[lo].first;return;}
+ double total=0;for(size_t i=lo;i<hi;i++)total+=double(w[i].second);
+ double left=0,best=total+1,ratio=0;size_t cut=lo+1;
+ for(size_t i=lo;i+1<hi;i++){left+=double(w[i].second);double err=std::abs(left-total/2);if(err<best){best=err;cut=i+1;ratio=left/total;}}
+ if((width>=height&&width>1)||height==1){int n=std::max(1,std::min(width-1,int(width*ratio+.5)));partition(map,w,lo,cut,x,y,n,height);partition(map,w,cut,hi,x+n,y,width-n,height);}
+ else{int n=std::max(1,std::min(height-1,int(height*ratio+.5)));partition(map,w,lo,cut,x,y,width,n);partition(map,w,cut,hi,x,y+n,width,height-n);}
+}
+// Printable, backward-safe SPM2 extension within the Blocks chart only.
+// 9 colours x 4 border combinations (top/left), encoded A-Z then 0-9.
+char tile_code(char color,bool left,bool top){
+ const std::string palette="abcdef@~^",codes="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+ auto i=palette.find(color);return i==std::string::npos?' ':codes[i*4+size_t(left)+2*size_t(top)];
+}
 std::vector<uint8_t> render(const std::string& label,const std::vector<Item>& items,size_t page,size_t pages,bool partial,bool volume,uint64_t total,uint64_t used,uint64_t free,const std::string& error){
  std::vector<uint8_t> out={'S','P','M','2',1};
  uint64_t shown=0;for(auto&i:items)shown=add(shown,i.size);
  // Directories on this page are estimates. If sums overlap, show aggregate only.
- bool overlap=shown>used;std::vector<std::pair<char,uint64_t>> weights;
+ bool overlap=shown>used;std::vector<Weight> weights;
  if(!overlap)for(size_t i=0;i<items.size();i++)if(items[i].size)weights.push_back({char('a'+i),items[i].size});
  if(used>(overlap?0:shown))weights.push_back({'@',used-(overlap?0:shown)});
  if(volume){if(free)weights.push_back({'~',free});if(total>used&&total-used>free)weights.push_back({'^',total-used-free});}
  double denom=0;for(auto&w:weights)denom+=double(w.second);
  auto color=[&](double f){double t=f*denom;for(auto&w:weights){if(t<double(w.second))return w.first;t-=double(w.second);}return ' ';};
+ Map map{};for(auto& r:map)r.fill(' ');
+ auto ordered=weights;
+ std::stable_sort(ordered.begin(),ordered.end(),[](const Weight& a,const Weight& b){return a.second>b.second;});
+ if(!ordered.empty())partition(map,ordered,0,ordered.size(),0,0,36,8);
  for(int mode=0;mode<3;mode++){
-  row(out,"");row(out,std::string("  SPACE MAP LIVE / ")+(mode==0?"BLOCKS":mode==1?"RADIAL":"LIST"));
+  row(out,"!");row(out,std::string("  SPACE MAP / ")+(mode==0?"BLOCKS":mode==1?"RADIAL":"LIST"));
   row(out,"  "+safe(label));row(out,volume?"  CAPACITY: "+fmt(total):"  FOLDER TOTAL: "+std::string(partial?"EST ":"")+fmt(used));
   row(out,volume?"  USED: "+fmt(used)+" FREE: "+fmt(free):"  OTHER: "+fmt(used>=shown?used-shown:0));
-  row(out,"  PAGE "+std::to_string(page+1)+" / "+std::to_string(pages));
-  for(int y=0;y<8;y++){std::string line="  ";for(int x=0;x<36;x++){
-    char k=' ';if(denom>0&&mode==0)k=color((y*36+x+0.5)/288);
-    if(denom>0&&mode==1){double dx=(x-17.5)/13.5,dy=(y-3.5)/3.9,r=dx*dx+dy*dy;if(r<=1&&r>=0.15){double a=atan2(dx,-dy);if(a<0)a+=2*acos(-1);k=color(a/(2*acos(-1)));}}
-    line+=k;
-   }if(mode==2&&y==2)line="  SELECT A FOLDER BELOW";row(out,line);}
+  std::string page_text="  PAGE "+std::to_string(page+1)+" / "+std::to_string(pages);
+  page_text.resize(20,' ');for(int i=0;i<18;i++)page_text+=denom>0?color((i+.5)/18):' ';row(out,page_text);
+  for(int y=0;y<8;y++){
+   std::string line(40,' ');
+   if(mode==0){
+    for(int x=0;x<36;x++){char k=map[y][x];line[x+2]=tile_code(k,x==0||map[y][x-1]!=k,y==0||map[y-1][x]!=k);}
+   }else if(mode==1){
+    // Colour assignments to the 8x8 ring; FPGA clips its outer and inner
+    // edges at pixel resolution. Side labels remain regular text.
+    for(int x=0;x<8;x++){
+     double dx=x-3.5,dy=y-3.5,a=atan2(dx,-dy);if(a<0)a+=2*acos(-1);
+     if(denom>0)line[x+16]=color(a/(2*acos(-1)));
+    }
+    auto put=[&](size_t x,const std::string& t){line.replace(x,std::min(t.size(),40-x),t.substr(0,40-x));};
+    if(y==1){put(2,volume?"ALLOCATED":"FOLDER");put(27,volume?"AVAILABLE":"OTHER");}
+    if(y==3){put(2,fmt(used));put(27,fmt(volume?free:(used>=shown?used-shown:0)));}
+    if(y==5&&volume&&total){put(2,std::to_string(int(100.0*double(used)/double(total)+.5))+"% USED");}
+   }else{
+    if(y==0){line.replace(2,24,"FOLDER SHARE / ALLOCATED");}
+    else if(y>=1&&y<=6&&size_t(y-1)<items.size()){
+     size_t i=y-1;line[2]=char('a'+i);
+     int n=denom>0?std::max(items[i].size?1:0,std::min(24,int(24*double(items[i].size)/denom+.5))):0;
+     for(int x=0;x<n;x++)line[4+x]=char('a'+i);
+     auto amount=fmt(items[i].size);line.replace(38-amount.size(),amount.size(),amount);
+    }
+   }
+   row(out,line);
+  }
   row(out,volume?"  @ OTHER USED ~ FREE ^ RESERVED":"  @ FILES / UNLISTED FOLDERS");
   for(size_t i=0;i<6;i++){if(i>=items.size()){row(out,"");continue;}char line[64];auto n=safe(items[i].name);snprintf(line,sizeof(line),"  %c %-21.21s %12s",overlap?'@':char('a'+i),n.c_str(),fmt(items[i].size).c_str());row(out,line);}
   row(out,!error.empty()?"  "+error:partial?"  PARTIAL SIZE / SCAN LIMIT":overlap?"  OVERLAP / TOTAL ONLY":"  READ ONLY / ESTIMATED SIZE");
-  row(out,"  A OPEN B BACK SELECT/NEXT START/PREV");row(out,"");
+  row(out,"  A OPEN  B BACK  SEL/NEXT START/PREV");row(out,"");
  }
  uint16_t sum=0;for(size_t i=4;i<out.size();i++)sum=uint16_t(sum+out[i]);out.push_back(sum&255);out.push_back(sum>>8);return out;
 }

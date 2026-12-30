@@ -5,3 +5,5 @@ set_global_assignment -name SYSTEMVERILOG_FILE rtl/space_report.sv
 set_global_assignment -name SYSTEMVERILOG_FILE SpaceMap.sv
 set_global_assignment -name SDC_FILE SpaceMap.sdc
 set_global_assignment -name SYSTEMVERILOG_FILE rtl/live_nav.sv
+
+set_global_assignment -name SYSTEMVERILOG_FILE rtl/spacemap_visual.sv

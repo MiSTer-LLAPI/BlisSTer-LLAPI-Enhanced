@@ -60,3 +60,14 @@
   5107639adb9a54b89a957c33b1c595dfd0a86a88b2f4376dfe6e3707dd81b93c.
   New candidate retained separately in artifacts-0.3, same timing-qualified
   RBF; no physical integration test while FPGA-01 is diagnostic-only.
+
+# 0.4 visual experiment — 2026-12-30
+- Original 0.4 compositor, palette, 3 tabs, selection, grouped charts, true
+  weighted treemap with pixel dividers, pixel-clipped donut, allocation strip
+  and list bars. Native 320x240 simulated on Mac; screenshots from the actual
+  RTL visual module and synthetic host-generated report saved in visual-preview.
+- Legacy SPM1/SPM2 loader preserved. New marker and printable tile encoding
+  require paired 0.4 host for the enhanced charts. Older reports remain
+  viewable with their original data on the new RBF.
+- Mac host, HDL loader, live navigation and visual suites passed. Full Quartus
+  and GCC ARM build pending; no claim of physical 0.4 validation yet.

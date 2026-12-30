@@ -24,8 +24,8 @@ int main(int argc,char** argv){
  dir(base+"/outside");file(base+"/outside/unrelated.bin",524288);assert(symlink((base+"/outside").c_str(),(parent+"/Excluded").c_str())==0);
  spacemap::Session s(root);frame(s,0x80);
  auto a=frame(s,0x90);assert_value(a,3,"  FOLDER TOTAL: "+fmt(all));assert_value(a,4,"  OTHER: "+fmt(direct+last));assert(a.find("PAGE 1 / 2")!=std::string::npos);assert(a.find("EXCLUDED")==std::string::npos);
- assert(a.substr(6*40,8*40).find('@')!=std::string::npos);
+ assert(a.substr(6*40,8*40).find_first_of("YZ01")!=std::string::npos);
  auto b=frame(s,0x83);assert_value(b,3,"  FOLDER TOTAL: "+fmt(all));assert_value(b,4,"  OTHER: "+fmt(direct+first));assert(b.find("PAGE 2 / 2")!=std::string::npos);
- auto leaf=frame(s,0x90);assert_value(leaf,3,"  FOLDER TOTAL: "+fmt(last));assert_value(leaf,4,"  OTHER: "+fmt(last));assert(leaf.substr(6*40,8*40).find('@')!=std::string::npos);
+ auto leaf=frame(s,0x90);assert_value(leaf,3,"  FOLDER TOTAL: "+fmt(last));assert_value(leaf,4,"  OTHER: "+fmt(last));assert(leaf.substr(6*40,8*40).find_first_of("YZ01")!=std::string::npos);
  std::cout<<"PASS allocated folder totals, loose files, hidden pages, leaf folder and checksum\n";
 }
