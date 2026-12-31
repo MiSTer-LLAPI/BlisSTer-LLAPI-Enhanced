@@ -22,3 +22,6 @@ ${CXX:-c++} -std=c++14 -Wall -Wextra -Werror -Ihost host/spacemap_session.cpp te
 "$t/parent_page_test" "$t/parent-page"
 iverilog -g2012 -s live_nav_tb -o "$t/nav.vvp" rtl/live_nav.sv tests/live_nav_tb.sv
 vvp "$t/nav.vvp"
+
+iverilog -g2012 -s live_nav_edges_tb -o "$t/nav-edges.vvp" rtl/live_nav.sv tests/live_nav_edges_tb.sv
+vvp "$t/nav-edges.vvp"
