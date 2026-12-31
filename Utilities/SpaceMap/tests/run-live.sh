@@ -20,6 +20,9 @@ ${CXX:-c++} -std=c++14 -Wall -Wextra -Werror -Ihost host/spacemap_session.cpp te
 mkdir "$t/parent-page"
 ${CXX:-c++} -std=c++14 -Wall -Wextra -Werror -Ihost host/spacemap_session.cpp tests/parent_page_test.cpp -o "$t/parent_page_test"
 "$t/parent_page_test" "$t/parent-page"
+mkdir "$t/chart-layout"
+${CXX:-c++} -std=c++14 -Wall -Wextra -Werror -Ihost host/spacemap_session.cpp tests/chart_layout_test.cpp -o "$t/chart_layout_test"
+"$t/chart_layout_test" "$t/chart-layout"
 iverilog -g2012 -s live_nav_tb -o "$t/nav.vvp" rtl/live_nav.sv tests/live_nav_tb.sv
 vvp "$t/nav.vvp"
 
