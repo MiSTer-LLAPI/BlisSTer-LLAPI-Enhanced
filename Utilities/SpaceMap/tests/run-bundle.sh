@@ -17,3 +17,5 @@ print('PASS bundle format / root plus three folders')
 PY
 iverilog -g2012 -s bundle_tb -o "$t/bundle.vvp" rtl/space_report.sv tests/bundle_tb.sv
 vvp "$t/bundle.vvp"
+iverilog -g2012 -s protocol_atomic_tb -o "$t/protocol.vvp" rtl/space_report.sv tests/protocol_atomic_tb.sv
+vvp "$t/protocol.vvp"
