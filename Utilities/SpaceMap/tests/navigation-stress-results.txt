@@ -1,0 +1,6 @@
+Space Map 0.4 navigation stress — 2026-12-30 23:43 UTC
+Source pin: 355e6bea4d13d85a4c8b8a67b99e45aff5e564a9
+Linux-01 native: PASS 810 commands / 2430 SPM2 views
+Linux-01 ASan/UBSan: PASS 810 commands / 2430 SPM2 views
+FPGA-01 diagnostic, schedulable=false; no physical takeover.
+No product source or binary changes.
