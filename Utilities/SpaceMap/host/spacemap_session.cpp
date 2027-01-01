@@ -8,6 +8,7 @@
 #include <dirent.h>
 #include <fcntl.h>
 #include <limits>
+#include <set>
 #include <sys/stat.h>
 #include <sys/statvfs.h>
 #include <unistd.h>
@@ -22,7 +23,14 @@ struct Budget {
 };
 uint64_t blocks(const struct stat& st){return st.st_blocks>0?uint64_t(st.st_blocks)*512:0;}
 uint64_t add(uint64_t a,uint64_t b){return b>UINT64_MAX-a?UINT64_MAX:a+b;}
-uint64_t walk(int fd,dev_t dev,Budget& b,unsigned depth){
+// Scoped to one report, not a persistent cache. Count multi-linked regular
+// files only once per scan, with device/inode identity.
+using Seen = std::set<std::pair<uint64_t,uint64_t>>;
+uint64_t file_blocks(const struct stat& st, Seen& seen){
+ if(st.st_nlink>1&&!seen.emplace(uint64_t(st.st_dev),uint64_t(st.st_ino)).second)return 0;
+ return blocks(st);
+}
+uint64_t walk(int fd,dev_t dev,Budget& b,unsigned depth,Seen& seen){
  struct stat st{}; if(fstat(fd,&st)||st.st_dev!=dev){b.partial=true;return 0;}
  uint64_t sum=blocks(st);
  if(depth>=64){b.partial=true;return sum;}
@@ -35,8 +43,8 @@ uint64_t walk(int fd,dev_t dev,Budget& b,unsigned depth){
   if(s.st_dev!=dev||S_ISLNK(s.st_mode))continue;
   if(S_ISDIR(s.st_mode)){
    Fd child(openat(fd,n.c_str(),flags));if(child.n<0){b.partial=true;continue;}
-   sum=add(sum,walk(child.n,dev,b,depth+1));
-  }else if(S_ISREG(s.st_mode))sum=add(sum,blocks(s));
+   sum=add(sum,walk(child.n,dev,b,depth+1,seen));
+  }else if(S_ISREG(s.st_mode))sum=add(sum,file_blocks(s,seen));
  }
  closedir(d);return sum;
 }
@@ -130,9 +138,9 @@ std::vector<uint8_t> Session::request(uint8_t cmd){
  for(auto& n:path_){Fd next(openat(current.n,n.name.c_str(),flags));struct stat st{};if(next.n<0||fstat(next.n,&st)||st.st_dev!=rst.st_dev||uint64_t(st.st_dev)!=n.dev||uint64_t(st.st_ino)!=n.ino){error="FOLDER DISAPPEARED / BACK";break;}current.reset(next.n);next.n=-1;++depth;}
  if(depth!=path_.size()){page_=path_[depth].parent_page;path_.resize(depth);}
  Fd scan(openat(current.n,".",flags));DIR* d=scan.n>=0?fdopendir(scan.n):nullptr;std::vector<Folder> names;bool partial=false;
- struct stat here{};uint64_t direct=0;
+ struct stat here{};uint64_t direct=0;Seen seen;
  if(fstat(current.n,&here)==0)direct=blocks(here);else partial=true;
- if(d){scan.n=-1;Budget listing;while(listing.next()){errno=0;auto* e=readdir(d);if(!e){if(errno)partial=true;break;}std::string n=e->d_name;if(n=="."||n=="..")continue;struct stat st{};if(fstatat(current.n,n.c_str(),&st,AT_SYMLINK_NOFOLLOW)){partial=true;continue;}if(st.st_dev!=rst.st_dev||S_ISLNK(st.st_mode))continue;if(S_ISDIR(st.st_mode))names.push_back({n,uint64_t(st.st_dev),uint64_t(st.st_ino)});else if(S_ISREG(st.st_mode))direct=add(direct,blocks(st));}partial|=listing.partial;closedir(d);}else partial=true;
+ if(d){scan.n=-1;Budget listing;while(listing.next()){errno=0;auto* e=readdir(d);if(!e){if(errno)partial=true;break;}std::string n=e->d_name;if(n=="."||n=="..")continue;struct stat st{};if(fstatat(current.n,n.c_str(),&st,AT_SYMLINK_NOFOLLOW)){partial=true;continue;}if(st.st_dev!=rst.st_dev||S_ISLNK(st.st_mode))continue;if(S_ISDIR(st.st_mode))names.push_back({n,uint64_t(st.st_dev),uint64_t(st.st_ino)});else if(S_ISREG(st.st_mode))direct=add(direct,file_blocks(st,seen));}partial|=listing.partial;closedir(d);}else partial=true;
  std::sort(names.begin(),names.end(),[](const Folder& a,const Folder& b){return a.name<b.name;});size_t pages=std::max<size_t>(1,(names.size()+5)/6);if(page_>=pages)page_=pages-1;
  visible_.clear();std::vector<Item> items;Budget budget;
  struct statvfs v{};bool volume=path_.empty()&&!fstatvfs(current.n,&v);uint64_t total=0,used=direct,free=0;
@@ -141,24 +149,20 @@ std::vector<uint8_t> Session::request(uint8_t cmd){
   if(!budget.next())return uint64_t(0);
   Fd child(openat(current.n,names[i].name.c_str(),flags));struct stat st{};
   if(child.n<0||fstat(child.n,&st)||uint64_t(st.st_dev)!=names[i].dev||uint64_t(st.st_ino)!=names[i].ino){budget.partial=true;return uint64_t(0);}
-  return walk(child.n,rst.st_dev,budget,0);
+  return walk(child.n,rst.st_dev,budget,0,seen);
  };
  const size_t first=page_*6,last=std::min(first+6,names.size());
- for(size_t i=first;i<last;i++){
-  visible_.push_back(names[i]);uint64_t size=measure(i);
-  items.push_back({names[i].name,size});used=add(used,size);
+ // Fixed alphabetical attribution across pages: direct files first, then
+ // each immediate child in sorted order. At volume root only the prefix
+ // through the current page is required (overall usage comes from statvfs).
+ const size_t scan_end=volume?last:names.size();
+ for(size_t i=0;i<scan_end;i++){
+  uint64_t size=measure(i);
+  if(i>=first&&i<last){visible_.push_back(names[i]);items.push_back({names[i].name,size});}
+  if(!volume)used=add(used,size);
  }
  if(volume){total=uint64_t(v.f_blocks)*v.f_frsize;free=uint64_t(v.f_bavail)*v.f_frsize;used=total-uint64_t(v.f_bfree)*v.f_frsize;}
- else{
-  // Give the visible page priority, then count other folders with the SAME
-  // measurement budget. Report an incomplete total if the scan is bounded.
-  for(size_t i=0;i<names.size();i++){
-   if(i>=first&&i<last)continue;
-   if(!budget.remaining||std::chrono::steady_clock::now()>=budget.deadline){budget.partial=true;break;}
-   used=add(used,measure(i));
-  }
-  total=used;
- }
+ else total=used;
  std::string label=path_.empty()?root_:path_.back().name;return render(label,items,page_,pages,partial||budget.partial,volume,total,used,free,error);
 }
 }
